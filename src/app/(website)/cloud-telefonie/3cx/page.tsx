@@ -95,7 +95,7 @@ const faqs = [
     },
     {
         question: 'SC-Lizenz vs Per-User: ab wann lohnt sich 3CX gegenüber Peoplefone vPBX?',
-        answer: 'Faustregel: ab etwa 25 bis 30 Mitarbeitenden mit gemischten Telefoniepensen wird 3CX wirtschaftlich. Bei einer Peoplefone vPBX Plus mit 30 Usern zahlen Sie etwa CHF 95 pro Monat plus SIP-Trunk und Flatrate. Mit 3CX Standard 16 SC plus Schweizer Cloud-Hosting plus SIP-Trunk liegen Sie bei etwa CHF 130 bis 160 pro Monat, dafür mit unbegrenzten Benutzern. Beim Wachstum auf 50 Benutzer wird der Unterschied deutlich: Peoplefone vPBX Plus 11-20 = CHF 55 + 21-30 = 75 oder hier 31-40 = 95 + 41-50 = 115... während 3CX gleich teuer bleibt. Wir rechnen Ihren konkreten Fall durch.',
+        answer: 'Faustregel: ab etwa 25 bis 30 Mitarbeitenden mit gemischten Telefoniepensen wird 3CX wirtschaftlich. Bei einer Peoplefone vPBX Plus mit 30 Usern zahlen Sie CHF 75 pro Monat plus Rufnummern und Flatrate. Mit 3CX Standard 16 SC plus Schweizer Cloud-Hosting plus SIP-Trunk liegen Sie bei etwa CHF 130 bis 160 pro Monat, dafür mit unbegrenzten Benutzern. Beim Wachstum auf 50 Benutzer wird der Unterschied deutlich: Peoplefone vPBX Plus 11-20 = CHF 55 + 21-30 = 75 oder hier 31-40 = 95 + 41-50 = 115... während 3CX gleich teuer bleibt. Wir rechnen Ihren konkreten Fall durch.',
     },
     {
         question: 'Welche Microsoft-365-Lizenz brauche ich für die Teams-Integration?',

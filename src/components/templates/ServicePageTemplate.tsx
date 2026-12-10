@@ -412,7 +412,7 @@ export function ServicePageTemplate({
                                     </div>
                                     <div className="mt-3 p-2 rounded-lg bg-primary/10">
                                         <p className="text-xs font-medium text-primary">
-                                            Kombi: Internet + IP = CHF 59.–/Mo
+                                            Kombi: 1 Gbit/s + feste IP = CHF 55.–/Mo
                                         </p>
                                     </div>
                                 </div>

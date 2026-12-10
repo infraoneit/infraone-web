@@ -17,7 +17,7 @@ Notiz: Erfasst Name, Firma, Anliegen und Rueckrufnummer; Gespraechsnotiz per E-M
 
 Termine und Weiterleitung: Nimmt Terminwuensche auf und meldet sie per E-Mail; Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald; Weiterleitung an eine Person; Notfaelle an eine Notfallnummer melden.
 
-Preise (vom Inhaber freigegeben, AUFTRAG-113): monatliche Pakete, exkl. MwSt., monatlich kuendbar: Lite CHF 49 (100 Gespraechsminuten), Starter CHF 149 (500 Gespraechsminuten), Business CHF 299 (1500 Gespraechsminuten), Enterprise auf Anfrage. Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details auf /ki-telefonassistent/preise.
+Preise (vom Inhaber freigegeben, AUFTRAG-113): monatliche Pakete, alle Preise inkl. MwSt. (auch Einrichtung und Zusatzminuten), monatlich kuendbar: Lite CHF 49 (100 Gespraechsminuten), Starter CHF 149 (500 Gespraechsminuten), Business CHF 299 (1500 Gespraechsminuten), Enterprise auf Anfrage. Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details auf /ki-telefonassistent/preise.
 
 Demo-Ablauf (Live-Test): Website-Scan und Testanruf ohne Anmeldung und kostenlos; 2 Testanrufe je Geraet und Tag. Voraussetzung: aktiver Eintrag im Schweizer Handelsregister. Ablauf: Website-Scan, dann Pruefung der Firma im Handelsregister (Zefix; bevorzugt ueber die UID im Impressum, sonst ueber den Firmennamen, sonst manuelle Eingabe) mit Bestaetigung "Ja, das ist meine Firma", dann Testanruf. Ohne aktiven Eintrag kein Testanruf; dann persoenliche Vorfuehrung ueber /kontakt.
 
@@ -56,8 +56,8 @@ Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zert
 - vPBX Plus (1-150 User, alle Funktionen inkl.): CHF 25.- bis CHF 135.-/Monat je nach Tier, ab 61 Benutzer auf Anfrage
 - Flatrate Schweiz: CHF 19.-/Monat (1000 Min Festnetz + 200 Min Mobil)
 - Flatrate CH+EU: CHF 22.-/Monat (1000 Min Festnetz + 300 Min Mobil)
-- Internet 1 Gbit/s: CHF 49.-/Monat
-- Beispielkonfiguration 20 Benutzer mit vPBX Plus: ab CHF 151.-/Monat inkl. Flatrate
+- Internet (iway Glasfaser): 1 Gbit/s CHF 45.-/Monat, 10 Gbit/s CHF 49.-/Monat, fixe IP-Adresse CHF 10.-/Monat
+- Beispielkonfiguration 20 Benutzer mit vPBX Plus, Flatrate CH+EU, 10 Rufnummern, Internet 1 Gbit/s und fixer IP: CHF 147.-/Monat (55 + 22 + 15 + 45 + 10). Der Preis der vPBX gilt pauschal pro Benutzerstufe, es gibt keine zusaetzliche Grundgebuehr.
 - Features: Handy-App (iOS/Android), Voicemail, Anrufweiterleitung, Rufgruppen, Warteschlaufe, IVR, Fax2Mail. Mit vPBX Plus zusaetzlich: Softphones, Visual Callflow, Multi-Provisioning, Analytics
 
 - [Cloud-Telefonie](https://infraone.ch/cloud-telefonie): Cloud-Telefonanlagen fuer Schweizer KMU mit Peoplefone und 3CX, Kostenrechner und Support aus Winterthur.
@@ -184,4 +184,4 @@ USPs:
 - [Sitemap](https://infraone.ch/sitemap.xml): Alle Seiten mit Aenderungsdatum.
 - [llms-full.txt](https://infraone.ch/llms-full.txt): Ausfuehrliche Fassung dieser Datei.
 
-Aktualisiert: 2026-11-01
+Aktualisiert: 2026-12-10

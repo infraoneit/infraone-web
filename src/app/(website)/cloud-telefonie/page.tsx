@@ -18,7 +18,7 @@ import { BASE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
     title: 'Cloud-Telefonanlagen Schweiz | VoIP für KMU | Peoplefone & 3CX',
-    description: 'Cloud-Telefonanlagen für Schweizer KMU: VoIP mit Peoplefone & 3CX. Komplettpaket ab CHF 176/Monat inkl. Internet & Flatrate. Kostenrechner & Support aus Winterthur.',
+    description: 'Cloud-Telefonanlagen für Schweizer KMU mit Peoplefone & 3CX. Komplettpaket für 20 Benutzer CHF 147/Monat inkl. Internet & Flatrate. Support aus Winterthur.',
     keywords: ['Cloud Telefonanlage Schweiz', 'VoIP KMU', 'Peoplefone', '3CX', 'Business Telefonie'],
     alternates: {
         canonical: 'https://infraone.ch/cloud-telefonie',
@@ -511,7 +511,7 @@ export default function CloudTelefoniePage() {
                                 </div>
                                 <div className="mt-3 p-2 rounded-lg bg-primary/10">
                                     <p className="text-xs font-medium text-primary">
-                                        Kombi: Internet + IP = CHF 59.–/Mo
+                                        Kombi: 1 Gbit/s + feste IP = CHF 55.–/Mo
                                     </p>
                                 </div>
                             </div>
@@ -543,10 +543,13 @@ export default function CloudTelefoniePage() {
                             20 Benutzer mit vPBX Plus · 10 Rufnummern · Flatrate CH+EU · 1 Gbit Internet + IP
                         </p>
                         <div className="inline-flex flex-col items-center bg-white/10 rounded-2xl px-8 py-5">
-                            <p className="text-4xl md:text-5xl font-bold">CHF 176.–</p>
+                            <p className="text-4xl md:text-5xl font-bold">CHF 147.–</p>
                             <p className="text-sm mt-1">pro Monat, Flatrate inklusive</p>
                         </div>
                         <p className="mt-4 text-xs">
+                            vPBX Plus CHF 55 · Flatrate CH+EU CHF 22 · Rufnummern CHF 15 · Internet CHF 45 · feste IP CHF 10
+                        </p>
+                        <p className="mt-1 text-xs">
                             Zzgl. einmaliger Installation und Portierung
                         </p>
                     </div>

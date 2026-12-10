@@ -59,7 +59,7 @@ export default function PreiseSeite() {
                 titel="Preise für den KI-Telefonassistenten"
                 lead={
                     <p>
-                        Der KI-Telefonassistent kostet eine monatliche Pauschale je nach Paket, dazu eine einmalige Einrichtung. Die Pakete unterscheiden sich nach enthaltenen Gesprächsminuten und Funktionen. Alle Preise verstehen sich {MWST_HINWEIS}
+                        Der KI-Telefonassistent kostet eine monatliche Pauschale je nach Paket, dazu eine einmalige Einrichtung. Die Pakete unterscheiden sich nach enthaltenen Gesprächsminuten und Funktionen. Alle Preise verstehen sich {MWST_HINWEIS}, auch die einmalige Einrichtung und zusätzliche Gesprächsminuten.
                     </p>
                 }
                 unterLead={<EntwurfsBand className="mt-8 max-w-[42rem]" />}

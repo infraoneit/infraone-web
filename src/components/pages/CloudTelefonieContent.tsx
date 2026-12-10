@@ -45,7 +45,7 @@ const baseFunctions = [
 
 // Optionale Erweiterungen (Zusatzoptionen zu vPBX Basic; bei vPBX Plus bereits inklusive)
 const extensions = [
-    { name: 'Softphone-Lizenzen (PC/Mac-App)', price: 'CHF 5.–/User/Monat (bei vPBX Plus inklusive)' },
+    { name: 'Softphone-Lizenzen (PC/Mac-App)', price: 'CHF 2.–/User/Monat (bei vPBX Plus inklusive)' },
     { name: 'Zusätzliche Warteschlaufe (Queue)', price: 'CHF 5.–/Monat' },
     { name: 'Zusätzliches IVR (Sprachmenü)', price: 'CHF 5.–/Monat' },
     { name: 'CRM-Integration', price: 'Auf Anfrage' },
@@ -251,7 +251,7 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                             </div>
                         </div>
                         <div className="bg-white/20 rounded-2xl p-6 inline-block">
-                            <p className="text-4xl md:text-5xl font-bold">CHF 176.–</p>
+                            <p className="text-4xl md:text-5xl font-bold">CHF 147.–</p>
                             <p className="text-sm opacity-80">pro Monat, Flatrate inklusive</p>
                         </div>
                         <p className="mt-4 text-sm opacity-70">
@@ -374,7 +374,7 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                     <div className="bg-card rounded-3xl border border-border p-8 lg:p-12 text-center shadow-lg">
                         <h3 className="text-2xl font-bold text-text-primary mb-4">Flatrate-Modelle für KMU</h3>
                         <p className="text-text-secondary mb-8 max-w-xl mx-auto">
-                            Kleine Setups starten bei CHF 45 pro Monat: Grundgebühr, Benutzerpaket für 1 bis 5 Benutzer und eine Rufnummer, ohne Flatrate.
+                            Kleine Setups starten bei CHF 20 pro Monat: vPBX Basic für 1 bis 5 Benutzer und eine Rufnummer, ohne Flatrate.
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">

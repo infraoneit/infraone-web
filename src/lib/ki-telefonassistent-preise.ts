@@ -28,7 +28,9 @@ export const PREISE_FREIGEGEBEN = true;
 export const ENTWURF_HINWEIS = 'Entwurf, Preise noch nicht freigegeben';
 
 export const WAEHRUNG = 'CHF';
-export const MWST_HINWEIS = 'exkl. MwSt.';
+// [10.12.2026] Inhaber: Alle Preise des KI-Telefonassistenten verstehen sich inkl. MwSt.,
+// auch die einmalige Einrichtung und die Abrechnung nach Gesprächsminute.
+export const MWST_HINWEIS = 'inkl. MwSt.';
 export const LAUFZEIT_HINWEIS = 'monatlich kündbar';
 
 export interface KiPaket {

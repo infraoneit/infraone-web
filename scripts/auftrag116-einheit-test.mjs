@@ -242,12 +242,15 @@ pruefe('P1: kein Treffer auf /gemini|openai|gpt-|chatgpt/i in llms.txt und llms-
 pruefe('P1: «Mitarbeiter: 5» entfällt', !/Mitarbeiter: 5/.test(llms));
 const zeilen = llms.split('\n');
 const letzte = zeilen[zeilen.length - 1] === '' ? zeilen[zeilen.length - 2] : zeilen[zeilen.length - 1];
-pruefe('P1: letzte Zeile «Aktualisiert: 2026-11-01»', letzte === 'Aktualisiert: 2026-11-01', letzte);
+// [10.12.2026] Preiskorrektur (peoplefone-Modell, iway 45/49, KI-Preise inkl. MwSt.): Datum nachgeführt
+pruefe('P1: letzte Zeile «Aktualisiert: 2026-12-10»', letzte === 'Aktualisiert: 2026-12-10', letzte);
 pruefe('P1: Anbieter-Satz (A-114, wortgleich) genau 2× in llms.txt, 1× in llms-full.txt', llms.split(anbieter.KI_ANBIETER_LLMS).length - 1 === 2 && lies('public/llms-full.txt').split(anbieter.KI_ANBIETER_LLMS).length - 1 === 1);
 // Fakten und Preise der alten Datei bleiben erhalten
 const alt = ausHead('public/llms.txt');
 const altPreise = [...new Set(alt.match(/CHF [\d'.,-]+[^\s,;)]*/g) ?? [])];
-const preiseFehlen = altPreise.filter((p) => !llms.includes(p));
+// [10.12.2026] Bewusst ersetzt: Beispielpaket 151 → 147 (iway 1 Gbit/s neu CHF 45 statt 49; 55 + 22 + 15 + 45 + 10)
+const PREISKORREKTUR_20261210 = ['CHF 151.-/Monat'];
+const preiseFehlen = altPreise.filter((p) => !llms.includes(p) && !PREISKORREKTUR_20261210.includes(p));
 pruefe(`P1: alle ${altPreise.length} CHF-Angaben der alten Datei (0cdaeff) unverändert enthalten`, altPreise.length >= 20 && preiseFehlen.length === 0, preiseFehlen.join(', '));
 // Pfade wie «/it-support/winterthur» (nicht Teil einer https-Adresse); Kurzformen «/sanitaer-heizung» der alten Branchenzeile zählen als Linkende
 const altPfade = [...new Set(alt.match(/(?<![\w.:/])\/[a-z0-9][a-z0-9/-]*/g) ?? [])].filter((p) => !/^\/(h|Monat|Mt)$/.test(p));
@@ -260,7 +263,8 @@ pruefe(`P1: ${FAKTEN.length} Kernfakten der alten Datei wörtlich erhalten`, fak
 const vollAlt = ausHead('public/llms-full.txt').split('\n');
 const vollNeu = lies('public/llms-full.txt').replace(/\n$/, '').split('\n');
 const vollDiff = vollNeu.map((z, i) => (z !== vollAlt[i] ? i + 1 : null)).filter(Boolean);
-pruefe('P1: llms-full.txt — genau zwei Zeilen geändert (Kopf-Spezialgebiete, Mitarbeitersatz), Länge gleich', vollNeu.length === vollAlt.length && JSON.stringify(vollDiff) === JSON.stringify([4, 15]), `geänderte Zeilen: ${vollDiff.join(', ')}`);
+// [10.12.2026] Preiskorrektur: zusätzlich Zeile 69 (Beispielpaket 147) und Zeile 91 (KI-Preise inkl. MwSt.)
+pruefe('P1: llms-full.txt — genau vier Zeilen geändert (Kopf-Spezialgebiete, Mitarbeitersatz, Beispielpaket, KI-Preise inkl. MwSt.), Länge gleich', vollNeu.length === vollAlt.length && JSON.stringify(vollDiff) === JSON.stringify([4, 15, 69, 91]), `geänderte Zeilen: ${vollDiff.join(', ')}`);
 pruefe('P1: llms-full.txt — Kopf mit KI-Telefonassistent zuerst (Reihenfolge wie llms.txt)', vollNeu[3] === '> Spezialgebiete: KI-Telefonassistent fuer Schweizer KMU (versteht und spricht Schweizerdeutsch), Cloud-Telefonie, IT-Support, Webdesign, Digital Signage.', vollNeu[3]);
 pruefe('P1: llms-full.txt — «Das Unternehmen betreut rund 100 KMU-Kunden in der IT-Betreuung in der Deutschschweiz.» wortgleich, «beschaeftigt 5» weg', vollNeu[14].includes('Das Unternehmen betreut rund 100 KMU-Kunden in der IT-Betreuung in der Deutschschweiz.') && !/beschaeftigt 5/.test(vollNeu.join('\n')) && AUFTRAG.includes('«Das Unternehmen betreut rund 100 KMU-Kunden in der\nIT-Betreuung in der Deutschschweiz.»'));
 

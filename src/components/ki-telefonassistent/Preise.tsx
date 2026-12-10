@@ -115,6 +115,7 @@ export function PreisDetails() {
                     <dt className="text-sm font-semibold text-text-secondary">Einrichtung, einmalig</dt>
                     <dd className="mt-1 text-2xl font-bold text-text-primary">
                         {WAEHRUNG} {chf(EINRICHTUNG_EINMALIG)}
+                        <span className="ml-2 text-sm font-medium text-text-secondary">{MWST_HINWEIS}</span>
                     </dd>
                     <dd className="mt-1 text-sm text-text-secondary">Website-Scan, Wissen prüfen, Begrüssung, Rufumleitung oder Nummer.</dd>
                 </div>
@@ -122,6 +123,7 @@ export function PreisDetails() {
                     <dt className="text-sm font-semibold text-text-secondary">Zusätzliche Gesprächsminute</dt>
                     <dd className="mt-1 text-2xl font-bold text-text-primary">
                         {WAEHRUNG} {chf(PREIS_ZUSATZMINUTE)}
+                        <span className="ml-2 text-sm font-medium text-text-secondary">{MWST_HINWEIS}</span>
                     </dd>
                     <dd className="mt-1 text-sm text-text-secondary">Nur, wenn die Minuten Ihres Pakets aufgebraucht sind.</dd>
                 </div>
@@ -143,7 +145,7 @@ export function PreisTeaser() {
                         <span className="text-lg font-medium text-text-secondary"> pro Monat</span>
                     </p>
                     <p className="mt-3 text-text-secondary leading-relaxed">
-                        {MWST_HINWEIS}, {LAUFZEIT_HINWEIS}. Einrichtung einmalig {WAEHRUNG} {chf(EINRICHTUNG_EINMALIG)}. Auf der Preisseite rechnen Sie aus, was Sie verpasste Anrufe heute kosten.
+                        Alle Preise {MWST_HINWEIS}, {LAUFZEIT_HINWEIS}. Einrichtung einmalig {WAEHRUNG} {chf(EINRICHTUNG_EINMALIG)}. Auf der Preisseite rechnen Sie aus, was Sie verpasste Anrufe heute kosten.
                     </p>
                     <Link
                         href={KI_PREISE_PFAD}

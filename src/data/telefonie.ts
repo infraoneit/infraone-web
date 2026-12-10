@@ -1,7 +1,7 @@
 export const globalFaqs = [
     {
         question: 'Was kostet Cloud-Telefonie für mein Unternehmen?',
-        answer: 'Ein Komplettpaket für 5 Benutzer mit Flatrate CH+EU kostet CHF 67 pro Monat: Grundgebühr, Benutzerpaket, Flatrate und eine Rufnummer. Die genauen Kosten hängen von Ihrer Benutzeranzahl, den gewünschten Rufnummern und dem Tarifmodell ab. Nutzen Sie unseren Online-Rechner oder fordern Sie eine individuelle Offerte an.'
+        answer: 'Ein Paket für 5 Benutzer mit Flatrate CH+EU und einer Rufnummer kostet mit vPBX Basic CHF 42 pro Monat, mit vPBX Plus CHF 52. Der Preis der Telefonanlage gilt pauschal für die Benutzerstufe, eine zusätzliche Grundgebühr gibt es nicht. Die genauen Kosten hängen von Ihrer Benutzeranzahl, den gewünschten Rufnummern und dem Tarifmodell ab. Nutzen Sie unseren Online-Rechner oder fordern Sie eine individuelle Offerte an.'
     },
     {
         question: 'Kann ich meine bestehende Telefonnummer behalten?',
@@ -37,7 +37,7 @@ export const globalFaqs = [
     },
     {
         question: 'Gibt es Mindestlaufzeiten oder versteckte Kosten?',
-        answer: 'Die pauschalen Benutzerpakete gelten bei einer Laufzeit von 24 Monaten. Einmalig fallen Installation und Portierung an, laufend nur die ausgewiesenen Monatspreise. Alle Preise stehen offen auf dieser Seite: Was hier nicht steht, wird auch nicht verrechnet.'
+        answer: 'Die pauschalen Preise pro Benutzerstufe gelten bei einer Laufzeit von 24 Monaten. Einmalig fallen Installation und Portierung an, laufend nur die ausgewiesenen Monatspreise. Alle Preise stehen offen auf dieser Seite: Was hier nicht steht, wird auch nicht verrechnet.'
     },
     {
         question: 'Übernehmen Sie auch bestehende Anlagen anderer Anbieter?',
@@ -86,7 +86,8 @@ export const pricingModules = {
         { name: 'Flatrate CH+EU', price: 'CHF 22.–', description: '1000 Min. Festnetz + 300 Min. Mobil CH+EU' },
     ],
     internetTV: [
-        { name: 'Internet 1 Gbit/s', price: 'CHF 49.–' },
+        { name: 'Internet 1 Gbit/s', price: 'CHF 45.–' },
+        { name: 'Internet 10 Gbit/s', price: 'CHF 49.–' },
         { name: 'Fixe IP-Adresse', price: 'CHF 10.–' },
         { name: 'TV Box', price: 'CHF 15.–' },
     ],

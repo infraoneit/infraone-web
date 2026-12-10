@@ -66,7 +66,7 @@ Kompetenzen:
 
 Peoplefone bietet zwei vPBX-Modelle: vPBX Basic (1-10 User, Standardfunktionen) und vPBX Plus (1-150 User, alle Funktionen wie Softphones, Visual Callflow, Multi-Provisioning, Analytics inklusive). vPBX Basic startet bei CHF 15 pro Monat fuer 1-5 User. vPBX Plus startet bei CHF 25 pro Monat (1-5 User) und skaliert bis CHF 135 pro Monat (51-60 User), ab 61 Benutzer auf Anfrage.
 
-Beispielkonfiguration: 20 Benutzer mit vPBX Plus plus Flatrate CH+EU plus 1 Gbit/s Internet plus fixe IP plus Nummernblock 6-10 ab CHF 151 pro Monat.
+Beispielkonfiguration: 20 Benutzer mit vPBX Plus (CHF 55) plus Flatrate CH+EU (CHF 22) plus Nummernblock 6-10 (CHF 15) plus 1 Gbit/s Internet (CHF 45) plus fixe IP (CHF 10) = CHF 147 pro Monat. Der Preis der vPBX gilt pauschal pro Benutzerstufe, es gibt keine zusaetzliche Grundgebuehr.
 
 ### 2.1a KI-Telefonassistent fuer Schweizer KMU
 
@@ -88,7 +88,7 @@ Demo (Live-Test): Auf https://infraone.ch/ki-telefonassistent gibt man die eigen
 
 Ablauf fuer Kunden: 1. Live testen (Demo: Website-Scan, Firma bestaetigen im Handelsregister, Testanruf). 2. Einrichten: Website-Scan, Wissen pruefen, Begruessung und Haltung, Regeln (Weiterleitung, Notfall, Empfaenger, SMS-Bestaetigung an Anrufende), Rufumleitung oder neue Nummer, Testen und Freigabe. 3. Betrieb: Notiz nach jedem Gespraech, Anpassungen bei Aenderungen. Eine pauschale Einrichtungsdauer wird bewusst nicht genannt. Anfrage auch direkt ohne Testanruf: Formular "Assistent anfragen" unter https://infraone.ch/ki-telefonassistent#anfrage
 
-Preise (vom Inhaber freigegeben): monatliche Pakete, alle Preise exkl. MwSt., monatlich kuendbar. Lite CHF 49 pro Monat (100 Gespraechsminuten, 1 Telefonnummer), Starter CHF 149 pro Monat (500 Gespraechsminuten, SMS-Bestaetigung an Anrufende), Business CHF 299 pro Monat (1500 Gespraechsminuten, 3 gleichzeitige Gespraeche, SMS-Bestaetigung an Anrufende, Weiterleitung an eine Person, Notfallmeldung, mehrere Agenten), Enterprise auf Anfrage (Minuten und Gespraeche nach Bedarf, SMS-Bestaetigung an Anrufende, Weiterleitung und Notfallmeldung wie Business, eigene Integrationen, Anbindung an die vPBX, mehrere Standorte). Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details: https://infraone.ch/ki-telefonassistent/preise
+Preise (vom Inhaber freigegeben): monatliche Pakete, alle Preise inkl. MwSt. (auch die einmalige Einrichtung und zusaetzliche Gespraechsminuten), monatlich kuendbar. Lite CHF 49 pro Monat (100 Gespraechsminuten, 1 Telefonnummer), Starter CHF 149 pro Monat (500 Gespraechsminuten, SMS-Bestaetigung an Anrufende), Business CHF 299 pro Monat (1500 Gespraechsminuten, 3 gleichzeitige Gespraeche, SMS-Bestaetigung an Anrufende, Weiterleitung an eine Person, Notfallmeldung, mehrere Agenten), Enterprise auf Anfrage (Minuten und Gespraeche nach Bedarf, SMS-Bestaetigung an Anrufende, Weiterleitung und Notfallmeldung wie Business, eigene Integrationen, Anbindung an die vPBX, mehrere Standorte). Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details: https://infraone.ch/ki-telefonassistent/preise
 Termine im Microsoft-365-Kalender (Pakete Starter, Business und Enterprise): in Entwicklung, kommt bald; heute nimmt der Assistent Terminwuensche auf und meldet sie per E-Mail.
 
 Seiten des Bereichs:

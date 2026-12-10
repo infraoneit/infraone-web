@@ -14,12 +14,22 @@ import {
 } from '@/lib/support-kosten';
 import {
     berechneInfraOnePaket,
+    FLATRATE_AB_BENUTZER,
     formatCHFGanz,
+    INTERNET_LABEL,
     MAX_BENUTZER,
+    MAX_BENUTZER_BASIC,
+    MODELL_NAME,
+    PREIS_FESTE_IP,
+    PREIS_INTERNET_10GBIT,
+    PREIS_INTERNET_1GBIT,
+    PREIS_SOFTPHONE_BASIC,
     RUFNUMMERN_OPTIONEN,
     rufnummernLabel,
     type FlatrateOption,
+    type InternetOption,
     type RufnummernOption,
+    type VpbxModell,
 } from '@/lib/telefonie-paket';
 
 type Modus = 'fixkosten' | 'einsatz' | 'betreuung';
@@ -54,20 +64,23 @@ function OptionButton({
     selected,
     onClick,
     children,
+    disabled = false,
 }: {
     selected: boolean;
     onClick: () => void;
     children: React.ReactNode;
+    disabled?: boolean;
 }) {
     return (
         <button
             type="button"
             aria-pressed={selected}
+            disabled={disabled}
             onClick={onClick}
-            className={`w-full p-4 rounded-xl border text-left transition-colors flex items-center gap-3 ${
+            className={`w-full p-4 rounded-xl border text-left transition-colors flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed ${
                 selected
                     ? 'border-primary bg-primary/10 text-text-primary font-medium'
-                    : 'border-border bg-card text-text-secondary hover:border-primary/50'
+                    : 'border-border bg-card text-text-secondary hover:border-primary/50 disabled:hover:border-border'
             }`}
         >
             <span
@@ -157,7 +170,12 @@ export function SupportKostenRechner({
     const [heuteTelefonie, setHeuteTelefonie] = useState<string>('');
     const [heuteInternet, setHeuteInternet] = useState<string>('');
     const [flatrate, setFlatrate] = useState<FlatrateOption>('ch');
-    const [internetDazu, setInternetDazu] = useState<boolean>(true);
+    // [10.12.2026] Modell wie bei peoplefone: vPBX BASIC (bis 10 Benutzer) oder PLUS.
+    const [modell, setModell] = useState<VpbxModell>('plus');
+    const [flatPakete, setFlatPakete] = useState<number>(1);
+    const [softphones, setSoftphones] = useState<number>(0);
+    const [internet, setInternet] = useState<InternetOption>('1g');
+    const [festeIp, setFesteIp] = useState<boolean>(true);
     const [betreuungDazu, setBetreuungDazu] = useState<boolean>(false);
 
     // Eingaben Betreuungs-Assistent (Modus «Regelmässige Betreuung» + Kombi-Pfad)
@@ -179,7 +197,21 @@ export function SupportKostenRechner({
     const [sendStatus, setSendStatus] = useState<SendStatus>('idle');
     const [richtpreisSichtbar, setRichtpreisSichtbar] = useState(false);
 
-    const fixkostenPaket = berechneInfraOnePaket(benutzer, flatrate, internetDazu, rufnummern);
+    // vPBX BASIC gibt es nur bis 10 Benutzer: darüber rechnet der Rechner mit PLUS.
+    const modellEffektiv: VpbxModell = benutzer > MAX_BENUTZER_BASIC ? 'plus' : modell;
+    const flatMoeglich = benutzer >= FLATRATE_AB_BENUTZER;
+    const flatPaketeEffektiv = Math.min(Math.max(flatPakete, 1), Math.max(benutzer, 1));
+    const softphonesEffektiv = Math.min(Math.max(softphones, 0), benutzer);
+    const fixkostenPaket = berechneInfraOnePaket({
+        modell: modellEffektiv,
+        benutzer,
+        flatrate,
+        flatPakete: flatPaketeEffektiv,
+        softphones: softphonesEffektiv,
+        rufnummern,
+        internet,
+        festeIp,
+    });
     const heuteTelefonieBetrag = parseFloat(heuteTelefonie) || 0;
     const heuteInternetBetrag = parseFloat(heuteInternet) || 0;
     const heuteGesamt = heuteTelefonieBetrag + heuteInternetBetrag;
@@ -218,8 +250,15 @@ export function SupportKostenRechner({
             `Rufnummern (DIDs): ${rufnummernLabel(rufnummern)}`,
             `Heutige Telefoniekosten: ${heuteTelefonieBetrag > 0 ? `${formatCHFGanz(heuteTelefonieBetrag)} pro Monat` : 'nicht angegeben'}`,
             `Heutige Internetkosten: ${heuteInternetBetrag > 0 ? `${formatCHFGanz(heuteInternetBetrag)} pro Monat` : 'nicht angegeben'}`,
-            `Flatrate: ${FLATRATE_LABEL[flatrate]}`,
-            `Glasfaser-Internet 1 Gbit/s mit fester IP: ${internetDazu ? 'Ja' : 'Nein'}`,
+            `Modell: ${MODELL_NAME[modellEffektiv]}`,
+            ...(modellEffektiv === 'basic' ? [`Softphone-Lizenzen: ${softphonesEffektiv}`] : []),
+            `Flatrate: ${
+                flatrate === 'keine' || !flatMoeglich
+                    ? 'Keine'
+                    : `${FLATRATE_LABEL[flatrate]}, ${flatPaketeEffektiv} ${flatPaketeEffektiv === 1 ? 'Paket' : 'Pakete'}`
+            }`,
+            `Internet: ${INTERNET_LABEL[internet]}`,
+            ...(internet !== 'kein' ? [`Feste IP-Adresse: ${festeIp ? 'Ja' : 'Nein'}`] : []),
         ];
         if (fixkostenPaket) {
             zeilen.push(
@@ -702,6 +741,59 @@ export function SupportKostenRechner({
 
                             <fieldset>
                                 <legend className="text-lg font-bold text-text-primary mb-4">
+                                    Telefonanlage
+                                </legend>
+                                <div className="grid sm:grid-cols-2 gap-3">
+                                    <OptionButton
+                                        selected={modellEffektiv === 'basic'}
+                                        disabled={benutzer > MAX_BENUTZER_BASIC}
+                                        onClick={() => setModell('basic')}
+                                    >
+                                        vPBX BASIC
+                                    </OptionButton>
+                                    <OptionButton
+                                        selected={modellEffektiv === 'plus'}
+                                        onClick={() => setModell('plus')}
+                                    >
+                                        vPBX PLUS
+                                    </OptionButton>
+                                </div>
+                                <p className="text-xs text-text-secondary mt-2">
+                                    BASIC: Grundfunktionen, bis 10 Benutzer, CHF 15.– (1–5) oder
+                                    CHF 25.– (6–10) pro Monat. PLUS: alle Funktionen inklusive
+                                    Softphone, CHF 25.– (1–5), CHF 35.– (6–10), CHF 55.– (11–20)
+                                    oder CHF 75.– (21–30) pro Monat. Der Preis gilt pauschal für
+                                    die ganze Stufe, nicht pro Benutzer.
+                                </p>
+                            </fieldset>
+
+                            {modellEffektiv === 'basic' && (
+                                <div>
+                                    <label htmlFor="softphones" className="block text-lg font-bold text-text-primary mb-4">
+                                        Softphone-Lizenzen (PC- und Mac-App)
+                                    </label>
+                                    <input
+                                        id="softphones"
+                                        type="number"
+                                        min={0}
+                                        max={benutzer}
+                                        value={softphonesEffektiv}
+                                        onChange={(e) => {
+                                            const wert = parseInt(e.target.value, 10);
+                                            if (Number.isNaN(wert)) return;
+                                            setSoftphones(Math.min(benutzer, Math.max(0, wert)));
+                                        }}
+                                        className={`${inputKlasse} sm:w-48`}
+                                    />
+                                    <p className="text-xs text-text-secondary mt-2">
+                                        Optional, CHF {PREIS_SOFTPHONE_BASIC}.– pro Benutzer und Monat.
+                                        Bei vPBX PLUS sind die Softphones inklusive.
+                                    </p>
+                                </div>
+                            )}
+
+                            <fieldset>
+                                <legend className="text-lg font-bold text-text-primary mb-4">
                                     Anzahl Rufnummern
                                 </legend>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -711,7 +803,8 @@ export function SupportKostenRechner({
                                             selected={rufnummern === n}
                                             onClick={() => setRufnummern(n)}
                                         >
-                                            {rufnummernLabel(n)}
+                                            {/* Kurzform: «1 (Einzelnummer)» lief bei 375 px über den Knopfrand */}
+                                            {n === 1 ? '1' : rufnummernLabel(n)}
                                         </OptionButton>
                                     ))}
                                 </div>
@@ -774,19 +867,75 @@ export function SupportKostenRechner({
                                         CH & EU
                                     </OptionButton>
                                 </div>
+                                <p className="text-xs text-text-secondary mt-2">
+                                    Flatrate CH: CHF 19.– pro Paket (1000 Min Festnetz / 200 Min Mobil).
+                                    Flatrate CH & EU: CHF 22.– pro Paket (1000 Min Festnetz / 300 Min Mobil).
+                                    Ohne Flatrate rechnen wir nach Minutentarif ab.
+                                </p>
+                                {flatrate !== 'keine' && !flatMoeglich && (
+                                    <p className="text-sm text-text-primary mt-3">
+                                        Flat-Pakete sind ab 2 Benutzern buchbar. Für einen einzelnen
+                                        Benutzer rechnen wir nach Minutentarif.
+                                    </p>
+                                )}
+                                {flatrate !== 'keine' && flatMoeglich && (
+                                    <div className="mt-4">
+                                        <label htmlFor="flat-pakete" className="block text-sm font-medium text-text-primary mb-2">
+                                            Anzahl Flat-Pakete
+                                        </label>
+                                        <input
+                                            id="flat-pakete"
+                                            type="number"
+                                            min={1}
+                                            max={benutzer}
+                                            value={flatPaketeEffektiv}
+                                            onChange={(e) => {
+                                                const wert = parseInt(e.target.value, 10);
+                                                if (Number.isNaN(wert)) return;
+                                                setFlatPakete(Math.min(benutzer, Math.max(1, wert)));
+                                            }}
+                                            className={`${inputKlasse} sm:w-48`}
+                                        />
+                                        <p className="text-xs text-text-secondary mt-2">
+                                            Mindestens ein Paket, höchstens eines pro Benutzer. Wie viele
+                                            Pakete zu Ihrem Gesprächsvolumen passen, klären wir in der Offerte.
+                                        </p>
+                                    </div>
+                                )}
                             </fieldset>
 
-                            <label className="flex items-center gap-3 cursor-pointer p-4 rounded-xl border border-border bg-background hover:border-primary/50 transition-colors">
-                                <input
-                                    type="checkbox"
-                                    checked={internetDazu}
-                                    onChange={(e) => setInternetDazu(e.target.checked)}
-                                    className="w-5 h-5 accent-primary flex-shrink-0"
-                                />
-                                <span className="text-text-primary">
-                                    Glasfaser-Internet 1 Gbit/s mit fester IP dazu
-                                </span>
-                            </label>
+                            <fieldset>
+                                <legend className="text-lg font-bold text-text-primary mb-4">
+                                    Glasfaser-Internet dazu?
+                                </legend>
+                                <div className="grid sm:grid-cols-3 gap-3">
+                                    <OptionButton selected={internet === 'kein'} onClick={() => setInternet('kein')}>
+                                        Kein Internet
+                                    </OptionButton>
+                                    <OptionButton selected={internet === '1g'} onClick={() => setInternet('1g')}>
+                                        1 Gbit/s
+                                    </OptionButton>
+                                    <OptionButton selected={internet === '10g'} onClick={() => setInternet('10g')}>
+                                        10 Gbit/s
+                                    </OptionButton>
+                                </div>
+                                <p className="text-xs text-text-secondary mt-2">
+                                    1 Gbit/s CHF {PREIS_INTERNET_1GBIT}.– · 10 Gbit/s CHF {PREIS_INTERNET_10GBIT}.– pro Monat (iway).
+                                </p>
+                                {internet !== 'kein' && (
+                                    <label className="mt-3 flex items-center gap-3 cursor-pointer p-4 rounded-xl border border-border bg-background hover:border-primary/50 transition-colors">
+                                        <input
+                                            type="checkbox"
+                                            checked={festeIp}
+                                            onChange={(e) => setFesteIp(e.target.checked)}
+                                            className="w-5 h-5 accent-primary flex-shrink-0"
+                                        />
+                                        <span className="text-text-primary">
+                                            Feste IP-Adresse dazu (CHF {PREIS_FESTE_IP}.– pro Monat)
+                                        </span>
+                                    </label>
+                                )}
+                            </fieldset>
 
                             <label className="flex items-center gap-3 cursor-pointer p-4 rounded-xl border border-border bg-background hover:border-primary/50 transition-colors">
                                 <input
@@ -891,7 +1040,7 @@ export function SupportKostenRechner({
                                             </ul>
                                         </details>
                                         <p className="text-xs text-text-secondary mb-6">
-                                            Preise inkl. Details bei 24 Monaten Laufzeit; zzgl. einmaliger
+                                            Listenpreise bei 24 Monaten Laufzeit, zzgl. einmaliger
                                             Einrichtung und allfälliger Portierung.
                                         </p>
                                         {ersparnis !== null && ersparnis > 0 ? (

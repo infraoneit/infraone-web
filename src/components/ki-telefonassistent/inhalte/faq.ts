@@ -20,7 +20,7 @@ import { KI_ANBIETER_SATZ } from '@/lib/ki-anbieter';
 const B = '/ki-telefonassistent';
 
 const kostenAntwort = PREISE_FREIGEGEBEN
-    ? `Die Pakete beginnen bei CHF ${chf(abPreis())} pro Monat, ${MWST_HINWEIS}, dazu kommt eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Welche Gesprächsminuten und Funktionen in welchem Paket stecken, sehen Sie auf der Preisseite.`
+    ? `Die Pakete beginnen bei CHF ${chf(abPreis())} pro Monat, dazu kommt eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Alle Preise verstehen sich ${MWST_HINWEIS} Welche Gesprächsminuten und Funktionen in welchem Paket stecken, sehen Sie auf der Preisseite.`
     : `Die Preise sind noch nicht freigegeben. Der aktuelle Entwurf beginnt bei CHF ${chf(abPreis())} pro Monat, ${MWST_HINWEIS}, plus eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Bis zur Freigabe kann sich das ändern; verbindlich ist Ihre Offerte.`;
 
 const laufzeitAntwort = PREISE_FREIGEGEBEN
@@ -28,7 +28,7 @@ const laufzeitAntwort = PREISE_FREIGEGEBEN
     : `Im aktuellen Preisentwurf sind die Pakete ${LAUFZEIT_HINWEIS}. Die definitiven Bedingungen folgen mit der Freigabe der Preise. Technisch ist der Ausstieg einfach: Sie heben die Rufumleitung auf, und Ihre Nummer klingelt wieder wie vorher.`;
 
 const minutenAntwort = PREISE_FREIGEGEBEN
-    ? `Jede zusätzliche Gesprächsminute kostet CHF ${chf(PREIS_ZUSATZMINUTE)}. Der Assistent nimmt also auch dann ab, wenn die Minuten Ihres Pakets aufgebraucht sind.`
+    ? `Jede zusätzliche Gesprächsminute kostet CHF ${chf(PREIS_ZUSATZMINUTE)} (${MWST_HINWEIS}). Der Assistent nimmt also auch dann ab, wenn die Minuten Ihres Pakets aufgebraucht sind.`
     : `Im aktuellen Preisentwurf kostet jede zusätzliche Gesprächsminute CHF ${chf(PREIS_ZUSATZMINUTE)}. Der Assistent nimmt also auch dann ab, wenn die Minuten Ihres Pakets aufgebraucht sind. Die Preise sind noch nicht freigegeben.`;
 
 export interface FaqKategorie {

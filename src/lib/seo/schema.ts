@@ -1656,7 +1656,7 @@ export function generateKiTelefonassistentOfferCatalog() {
                 price: String(p.preisMonat),
                 priceCurrency: 'CHF',
                 unitCode: 'MON',
-                valueAddedTaxIncluded: false,
+                valueAddedTaxIncluded: true, // [10.12.2026] Inhaber: alle Preise inkl. MwSt.
             },
             seller: { '@id': `${BASE_URL}/#organization` },
         })),
