@@ -17,6 +17,7 @@
  * Inhaltsfilter (lib/demo/sperrliste.ts); ein gesperrter Host wird nie geladen (ScanFehler `inhalt`).
  */
 import { holeSicher, dekodiere, NetzFehler, pruefeUrlFormal } from './netz';
+import { bereinigeAdresse } from './eingabe';
 import { analysiereBild, erkenneFormat } from './bildanalyse';
 import { bereinigeSvg, bewerteMitAnalyse, groessereVariante, kaskadenSchluessel, logosAusCss, ordneLogos, spriteEinbetten, symbolAusSprite, vorrang, type CssLogo } from './logo';
 import { ahnenFuerSelektor, analysiereSeite, bereinigeText, COOKIE_ZEILE_RE, type SeitenAnalyse } from './extraktion';
@@ -65,16 +66,14 @@ export class ScanFehler extends Error {
 /* URL                                                                 */
 /* ------------------------------------------------------------------ */
 
-/** Normalisiert die Eingabe des Besuchers (https erzwingen, Pfad behalten). */
+/**
+ * Normalisiert die Eingabe des Besuchers (https erzwingen, Pfad behalten).
+ * [10.12.2026] Das grosszügige Lesen («https:/», «https//», doppeltes «https://», Punkt am Ende …)
+ * steht in lib/demo/eingabe.ts, damit der Browser dieselbe Adresse meint wie der Server.
+ */
 export function normalisiereEingabe(roh: string): URL {
-    let s = (roh || '').trim().replace(/\s+/g, '');
-    if (!s || s.length > 300) throw new ScanFehler('eingabe', 'Ungültige Eingabe');
-    s = s.replace(/^[a-z]+:\/\//i, (m) => m.toLowerCase());
-    if (/^http:\/\//.test(s)) s = 'https://' + s.slice(7);
-    if (!/^https:\/\//.test(s)) {
-        if (/^[a-z]+:/i.test(s) && !/^[a-z0-9.-]+:\d+/i.test(s)) throw new ScanFehler('eingabe', 'Ungültige Eingabe');
-        s = 'https://' + s.replace(/^\/+/, '');
-    }
+    const s = bereinigeAdresse(roh);
+    if (!s) throw new ScanFehler('eingabe', 'Ungültige Eingabe');
     let url: URL;
     try {
         url = pruefeUrlFormal(s);

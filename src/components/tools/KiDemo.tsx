@@ -43,6 +43,7 @@ import { Handelsregister } from './ki-demo/Handelsregister';
 import { HR_CODE_ABGELAUFEN, HR_CODE_FEHLT, HR_SCHRITT, type HrAntwort, type HrBestaetigt } from '@/lib/demo/handelsregister-texte';
 import { ANFRAGE_FIRMA_SCHLUESSEL, ANFRAGE_HREF, ANFRAGE_ID } from '@/lib/ki-anfrage';
 import { kuerzeName, sprechName } from '@/lib/demo/bindung';
+import { bereinigeAdresse } from '@/lib/demo/eingabe';
 import {
     brauchtDunklenGrund,
     dominanteFarbe,
@@ -333,13 +334,16 @@ async function ladeLogo(logos: LogoVomServer[], signale: FarbSignal[]): Promise<
     return { logo: null, marke: markeOhneLogo };
 }
 
+// [10.12.2026] Gleiche Bereinigung wie der Server (lib/demo/eingabe.ts): Bei «https:/firma.ch» stand
+// sonst «https» als Host im Telefon, bis der Scan antwortete.
 function hostVon(eingabe: string): string {
     try {
-        const s = eingabe.trim();
-        return new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`).hostname.replace(/^www\./, '');
+        const s = bereinigeAdresse(eingabe);
+        if (s) return new URL(s).hostname.replace(/^www\./, '');
     } catch {
-        return eingabe.trim();
+        // unlesbare Eingabe: unten so anzeigen, wie sie getippt wurde
     }
+    return eingabe.trim();
 }
 
 function kurz(text: string, max: number): string {
