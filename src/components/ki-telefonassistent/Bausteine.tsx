@@ -11,10 +11,12 @@ import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { Brotkrumen, type Krume } from './Brotkrumen';
 import { Aktualisiert } from './Aktualisiert';
+import { ProduktNav } from './ProduktNav';
 import { InEntwicklungBadge, MitHinweis } from './InEntwicklung';
 import { MitKiAnbieterLink } from './KiAnbieter';
 import { KI_BASIS } from './seiten';
 import { ANFRAGE_HREF, ANFRAGE_TEXTE } from '@/lib/ki-anfrage';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 /* ------------------------------------------------------------------ */
 /* Seitenkopf der Unterseiten                                          */
@@ -56,11 +58,16 @@ export function SeitenKopf({
                     <Brotkrumen krumen={krumen} />
                     <Aktualisiert pfad={pfad} />
                 </div>
+                {/* [10.12.2026] S2027-C: Reiter der Produktseiten «OneCall AI» (mobil wischbar) */}
+                <ProduktNav pfad={pfad} className="-mt-3 mb-8 lg:-mt-4 lg:mb-10" />
                 <div className={cn('grid gap-10 lg:gap-14', aside && 'lg:grid-cols-12 lg:items-center')}>
                     <div className={cn(aside && 'lg:col-span-7')}>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                            <p className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary">
+                            {/* [10.12.2026] S2027-C: Produktname «OneCall AI» vor der Eyebrow auf jeder Unterseite des Bereichs */}
+                            <p className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary" data-produkt="">
                                 <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
+                                <span className="font-semibold text-text-primary">{PRODUKT}</span>
+                                <span aria-hidden="true">·</span>
                                 {eyebrow}
                             </p>
                             {hinweis}
@@ -333,7 +340,7 @@ export function FaqListe({ eintraege, zweispaltig = true }: { eintraege: FaqEint
 
 export function AbschlussCta({
     titel = 'Hören Sie selbst, wie Ihr Assistent klingt',
-    text = 'Geben Sie Ihre Website ein und lassen Sie sich anrufen – kostenlos und ohne Anmeldung. Oder besprechen Sie Ihren Betrieb direkt mit uns.',
+    text = 'Geben Sie Ihre Website ein und lassen Sie sich anrufen, kostenlos und ohne Anmeldung. Oder besprechen Sie Ihren Betrieb direkt mit uns.',
     liveHref = KI_BASIS,
     anfrageHref = ANFRAGE_HREF,
 }: {
@@ -371,13 +378,15 @@ export function AbschlussCta({
                             <ArrowRight className="w-5 h-5" aria-hidden="true" />
                         </a>
                     </Button>
-                    <Button variant="outline" size="lg" className="border-white/60 text-white hover:bg-white hover:text-primary-hover" asChild>
-                        <a href="tel:+41522221818">
-                            <Phone className="w-5 h-5" aria-hidden="true" />
-                            052 222 18 18
-                        </a>
-                    </Button>
                 </div>
+                {/* [10.12.2026] S2027-C: zwei Knöpfe (Hauptweg Demo, Nebenweg Anfrage), die Telefonnummer als Textlink darunter */}
+                <p className="mt-6 text-white/90">
+                    Oder rufen Sie uns an:{' '}
+                    <a href="tel:+41522221818" className="inline-flex items-center gap-1.5 font-semibold text-white underline underline-offset-4 decoration-white/60 hover:decoration-white whitespace-nowrap">
+                        <Phone className="w-4 h-4" aria-hidden="true" />
+                        052 222 18 18
+                    </a>
+                </p>
             </div>
         </section>
     );

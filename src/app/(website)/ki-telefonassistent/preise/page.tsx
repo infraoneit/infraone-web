@@ -11,8 +11,9 @@ import { KI_BASIS, KI_PREISE_PFAD } from '@/components/ki-telefonassistent/seite
 import { chf, EINRICHTUNG_EINMALIG, MWST_HINWEIS, PAKETE, PREISE_FREIGEGEBEN, WAEHRUNG } from '@/lib/ki-telefonassistent-preise';
 import { generateKiTelefonassistentServiceSchema } from '@/lib/seo/schema';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
+import { PRODUKT } from '@/lib/ki-produkt';
 
-const TITEL = 'Preise des KI-Telefonassistenten | InfraOne';
+const TITEL = `Preise des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
 const BESCHREIBUNG =
     'Pakete des KI-Telefonassistenten mit Gesprächsminuten, Einrichtung und Zusatzminuten, dazu ein Rechner: Was kostet Sie ein verpasster Anruf heute?';
 
@@ -56,7 +57,7 @@ export default function PreiseSeite() {
                 pfad={KI_PREISE_PFAD}
                 krumen={krumen}
                 eyebrow="Preise"
-                titel="Preise für den KI-Telefonassistenten"
+                titel={`Preise für den KI-Telefonassistenten ${PRODUKT}`}
                 lead={
                     <p>
                         Der KI-Telefonassistent kostet eine monatliche Pauschale je nach Paket, dazu eine einmalige Einrichtung. Die Pakete unterscheiden sich nach enthaltenen Gesprächsminuten und Funktionen. Alle Preise verstehen sich {MWST_HINWEIS}, auch die einmalige Einrichtung und zusätzliche Gesprächsminuten.

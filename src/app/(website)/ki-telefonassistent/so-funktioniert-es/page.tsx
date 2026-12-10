@@ -22,6 +22,8 @@ import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brot
 import { Abschnitt, AbschlussCta, Hakenliste, Prosa, Querverweise, SeitenKopf, Schrittfolge, type Schritt } from '@/components/ki-telefonassistent/Bausteine';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { inEntwicklung } from '@/lib/in-entwicklung';
+import { AnrufAblauf } from '@/components/ki-telefonassistent/AnrufAblauf';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 const PFAD = `${KI_BASIS}/so-funktioniert-es`;
 const TITEL = 'So funktioniert der KI-Telefonassistent | InfraOne';
@@ -38,7 +40,7 @@ const testSchritte: Schritt[] = [
         titel: 'Firma bestätigen (Handelsregister)',
         text: (
             <>
-                Wir prüfen die Firma hinter der Website im Schweizer Handelsregister (Zefix), bevorzugt über die UID im Impressum, sonst über den Namen oder Ihre Eingabe. Sie bestätigen «Ja, das ist meine Firma». Ohne aktiven Eintrag ist kein Testanruf möglich – dann zeigen wir Ihnen den Assistenten{' '}
+                Wir prüfen die Firma hinter der Website im Schweizer Handelsregister (Zefix), bevorzugt über die UID im Impressum, sonst über den Namen oder Ihre Eingabe. Sie bestätigen «Ja, das ist meine Firma». Ohne aktiven Eintrag ist kein Testanruf möglich. Dann zeigen wir Ihnen den Assistenten{' '}
                 <Link href="/kontakt" className="text-text-primary underline underline-offset-4 decoration-primary">
                     persönlich
                 </Link>
@@ -56,7 +58,7 @@ const einrichtung: Array<Schritt & { id: string }> = [
     { id: 'begruessung', icon: MessageSquareText, titel: 'Begrüssung und Haltung', text: 'Begrüssungstext, Sprache, förmlich oder locker, Ihr Text für die Zeit ausserhalb der Öffnungszeiten. Bei Bedarf mehrere Agenten, etwa für Tag und Nacht.' },
     // AUFTRAG-114: SMS-Bestätigung verfügbar (Kalendereintrag: Badge in der Checkliste unten)
     { id: 'regeln', icon: Settings2, titel: 'Regeln festlegen', text: 'Wohin er weiterleitet, was als Notfall gilt und an welche Nummer er Notfälle meldet, wer die Notizen und Terminwünsche erhält und ob Anrufende eine SMS-Bestätigung bekommen.' },
-    { id: 'rufumleitung', icon: PhoneForwarded, titel: 'Rufumleitung oder Nummer', text: 'Sie leiten Ihre Nummer um – immer, bei besetzt, nach einigen Klingeltönen oder ausserhalb der Öffnungszeiten – oder Sie erhalten eine neue Nummer. Mit Cloud-Telefonie von InfraOne direkt in der Anlage.' },
+    { id: 'rufumleitung', icon: PhoneForwarded, titel: 'Rufumleitung oder Nummer', text: 'Sie leiten Ihre Nummer um (immer, bei besetzt, nach einigen Klingeltönen oder ausserhalb der Öffnungszeiten) oder Sie erhalten eine neue Nummer. Mit Cloud-Telefonie von InfraOne direkt in der Anlage.' },
     { id: 'freigabe', icon: ShieldCheck, titel: 'Testen und freigeben', text: 'Sie rufen selbst an und hören, wie der Assistent antwortet. Erst nach Ihrer Freigabe nimmt er echte Anrufe an.' },
 ];
 
@@ -101,7 +103,7 @@ export default function SoFunktioniertEsSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="So funktioniert es"
-                titel="Vom Testanruf zum eigenen Assistenten"
+                titel="Vom Testanruf zum eigenen KI-Telefonassistenten"
                 lead={
                     <p>
                         In drei Phasen kommen Sie zu Ihrem KI-Telefonassistenten: Sie testen ihn live mit Ihrer Website, wir richten ihn gemeinsam mit Ihnen ein, und danach nimmt er im Alltag Anrufe für Sie an. Diese Seite zeigt jeden Schritt und was Sie dafür bereithalten.
@@ -129,7 +131,7 @@ export default function SoFunktioniertEsSeite() {
                 titel="Phase 1: Live testen"
                 intro={
                     <p>
-                        Bevor Sie mit uns sprechen, hören Sie, wie Ihr eigener Assistent klingt. Die Demo baut ihn in einer Minute aus Ihrer Website und ruft Sie an – ohne Anmeldung, ohne Kosten.
+                        Bevor Sie mit uns sprechen, hören Sie, wie Ihr eigener Assistent klingt. Die Demo baut ihn in einer Minute aus Ihrer Website und ruft Sie an, ohne Anmeldung und ohne Kosten.
                     </p>
                 }
                 hintergrund="surface"
@@ -177,6 +179,15 @@ export default function SoFunktioniertEsSeite() {
                         Für Fragen im Betrieb erreichen Sie InfraOne unter <a href="tel:+41522221818">052 222 18 18</a> oder per E-Mail an <a href="mailto:info@infraone.ch">info@infraone.ch</a>. Als IT-Dienstleister mit Standorten in Winterthur, Schaffhausen, Tägerwilen und Kleinandelfingen kümmern wir uns auf Wunsch auch um Telefonanlage und IT rundherum.
                     </p>
                 </Prosa>
+            </Abschnitt>
+
+            {/* [10.12.2026] S2027-C: Prozessgrafik — was im Betrieb bei jedem Anruf passiert */}
+            <Abschnitt
+                id="anruf"
+                titel={`Was bei einem Anruf passiert`}
+                intro={<p>So nimmt {PRODUKT} im Betrieb einen Anruf entgegen, verarbeitet und dokumentiert ihn und leitet bei Bedarf weiter. Die Regeln dafür legen Sie in Phase 2 fest.</p>}
+            >
+                <AnrufAblauf />
             </Abschnitt>
 
             <Abschnitt titel="Wie lange dauert das?">

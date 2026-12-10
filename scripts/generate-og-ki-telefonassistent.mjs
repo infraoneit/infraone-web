@@ -2,6 +2,9 @@
 /**
  * generate-og-ki-telefonassistent.mjs (AUFTRAG-092, Text AUFTRAG-098)
  *
+ * [10.12.2026] S2027-C: Produktname «OneCall AI» als erste Zeile, Gattungsbegriff darunter, Unterzeile ohne
+ * Gedankenstriche; neuer Dateiname ki-telefonassistent-onecall.png (Next cached Bilder lange; das alte Bild bleibt liegen).
+ *
  * Erzeugt public/og/ki-telefonassistent.png (1200x630): Headline + atmende
  * Wellenform in InfraOne-Grün. SVG → PNG per sharp (in Next enthalten),
  * Schrift Geist lokal aus scripts/fonts/ (wie generate-blog-graphics.mjs).
@@ -16,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const FONTS_DIR = path.join(ROOT, 'scripts', 'fonts');
 const CACHE_DIR = path.join(ROOT, 'scripts', '.fontcache', 'cache');
-const OUT = path.join(ROOT, 'public', 'og', 'ki-telefonassistent.png');
+const OUT = path.join(ROOT, 'public', 'og', 'ki-telefonassistent-onecall.png');
 
 // Fontconfig für sharp/librsvg (muss vor dem sharp-Import stehen)
 fs.mkdirSync(CACHE_DIR, { recursive: true });
@@ -100,11 +103,11 @@ const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http
   <text x="258" y="166" text-anchor="middle" font-family="${FONT}" font-size="17" font-weight="600" letter-spacing="2.5" fill="${C.white}">DEMO-ANRUF IN EINER MINUTE</text>
 
   <!-- Headline -->
-  <text font-family="${FONT}" font-weight="700" fill="${C.white}">
-    <tspan x="72" y="262" font-size="64">${esc('KI-Telefonassistent')}</tspan>
-    <tspan x="72" y="338" font-size="64">${esc('für ')}<tspan fill="${C.accentLight}">${esc('Schweizer KMU')}</tspan></tspan>
+  <text font-family="${FONT}" font-weight="700">
+    <tspan x="72" y="258" font-size="68" fill="${C.accentLight}">${esc('OneCall AI')}</tspan>
+    <tspan x="72" y="322" font-size="44" fill="${C.white}">${esc('KI-Telefonassistent für Schweizer KMU')}</tspan>
   </text>
-  <text x="72" y="396" font-family="${FONT}" font-size="26" font-weight="400" fill="${C.textSec}">${esc('Website eingeben – Assistent entsteht – die KI ruft Sie an.')}</text>
+  <text x="72" y="374" font-family="${FONT}" font-size="26" font-weight="400" fill="${C.textSec}">${esc('Website eingeben, Assistent entsteht, die KI ruft Sie an.')}</text>
 
   <!-- Wellenform -->
   <ellipse cx="${W / 2}" cy="520" rx="560" ry="120" fill="url(#glow)"/>

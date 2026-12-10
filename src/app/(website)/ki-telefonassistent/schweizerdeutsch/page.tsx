@@ -43,7 +43,7 @@ const grenzen = [
     {
         icon: Volume2,
         titel: 'Lärm und Verbindung',
-        text: 'Baustellenlärm, Fahrgeräusche oder eine schlechte Mobilfunkverbindung erschweren das Verstehen – in Mundart wie auf Hochdeutsch.',
+        text: 'Baustellenlärm, Fahrgeräusche oder eine schlechte Mobilfunkverbindung erschweren das Verstehen, in Mundart wie auf Hochdeutsch.',
     },
     {
         icon: AudioLines,
@@ -83,10 +83,10 @@ export default function SchweizerdeutschSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="Schweizerdeutsch"
-                titel="Ein Telefonassistent, der Mundart versteht und spricht"
+                titel="Ein KI-Telefonassistent, der Mundart versteht und spricht"
                 lead={
                     <p>
-                        Ja: Der KI-Telefonassistent von InfraOne versteht Schweizerdeutsch und antwortet auch in Mundart. Anrufende müssen nicht auf Hochdeutsch umstellen – und wer Hochdeutsch oder Englisch spricht, wird ebenso bedient.
+                        Ja: Der KI-Telefonassistent von InfraOne versteht Schweizerdeutsch und antwortet auch in Mundart. Anrufende müssen nicht auf Hochdeutsch umstellen, und wer Hochdeutsch oder Englisch spricht, wird ebenso bedient.
                     </p>
                 }
                 aside={
@@ -109,7 +109,7 @@ export default function SchweizerdeutschSeite() {
             <Abschnitt titel="Warum Mundart am Telefon zählt" hintergrund="surface">
                 <Prosa>
                     <p>
-                        In der Deutschschweiz ist Mundart die Alltagssprache, auch am Telefon. Wer bei einem Betrieb anruft, redet so, wie er immer redet – besonders, wenn es schnell gehen muss oder etwas nicht stimmt. Wer aufgeregt ist, weil im Keller Wasser steht, stellt nicht auf Hochdeutsch um.
+                        In der Deutschschweiz ist Mundart die Alltagssprache, auch am Telefon. Wer bei einem Betrieb anruft, redet so, wie er immer redet, besonders wenn es schnell gehen muss oder etwas nicht stimmt. Wer aufgeregt ist, weil im Keller Wasser steht, stellt nicht auf Hochdeutsch um.
                     </p>
                     <p>
                         Ein Telefonsystem, das nur Hochdeutsch versteht, zwingt Anrufende zum Umschalten oder zu Stichworten. Ein Assistent, der Mundart versteht, lässt sie reden. Und eine Begrüssung in Mundart klingt nach dem Betrieb aus der Region, nicht nach einer Hotline.
@@ -163,7 +163,7 @@ export default function SchweizerdeutschSeite() {
 
             <Abschnitt
                 titel="Grenzen, ehrlich gesagt"
-                intro={<p>Mundart ist für Sprach-KI anspruchsvoller als Hochdeutsch. Darum sagen wir offen, wo es haken kann – und was hilft.</p>}
+                intro={<p>Mundart ist für Sprach-KI anspruchsvoller als Hochdeutsch. Darum sagen wir offen, wo es haken kann und was hilft.</p>}
             >
                 <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
                     {grenzen.map((g) => (

@@ -132,12 +132,12 @@ export function RoiRechner() {
                             </div>
                         </dl>
                         <p className="mt-6 text-xs text-text-secondary leading-relaxed">
-                            Rechnung: Anrufe pro Tag × Arbeitstage × verpasst % × Trefferquote % × Wert eines Auftrags. Das ist der Umsatz, der Ihnen nach Ihren eigenen Angaben heute entgeht – keine Zusage, wie viel davon ein Assistent zurückholt.
+                            Rechnung: Anrufe pro Tag × Arbeitstage × verpasst % × Trefferquote % × Wert eines Auftrags. Das ist der Umsatz, der Ihnen nach Ihren eigenen Angaben heute entgeht. Das ist keine Zusage, wie viel davon ein Assistent zurückholt.
                         </p>
                     </>
                 ) : (
                     <p className="mt-4 text-text-secondary leading-relaxed">
-                        Füllen Sie alle Felder aus. Erst dann zeigen wir ein Ergebnis – wir rechnen nur mit Ihren eigenen Zahlen.
+                        Füllen Sie alle Felder aus. Erst dann zeigen wir ein Ergebnis, denn wir rechnen nur mit Ihren eigenen Zahlen.
                     </p>
                 )}
             </div>

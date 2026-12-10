@@ -53,16 +53,16 @@ export const ANWENDUNGEN: Anwendung[] = [
         slug: 'erreichbarkeit',
         metaTitel: 'Immer erreichbar mit dem KI-Telefonassistenten | InfraOne',
         metaBeschreibung:
-            'Kein Anruf läuft mehr ins Leere: Der KI-Telefonassistent nimmt ab, wenn Ihr Team keine Zeit hat – rund um die Uhr, mit Notiz per E-Mail nach jedem Anruf.',
+            'Kein Anruf läuft mehr ins Leere: Der KI-Telefonassistent nimmt ab, wenn Ihr Team keine Zeit hat, rund um die Uhr, mit Notiz per E-Mail nach jedem Anruf.',
         name: 'Erreichbarkeit',
         teaser: 'Er nimmt ab, wenn Ihr Team im Gespräch, unterwegs oder im Feierabend ist.',
         h1: 'Erreichbar sein, auch wenn gerade niemand Zeit hat',
-        lead: 'Der KI-Telefonassistent nimmt Anrufe an, wenn Ihr Team im Kundengespräch, unterwegs oder im Feierabend ist – rund um die Uhr. Anrufende erreichen sofort jemanden, und Sie wissen nach jedem Gespräch per E-Mail, wer was wollte.',
+        lead: 'Der KI-Telefonassistent nimmt Anrufe an, wenn Ihr Team im Kundengespräch, unterwegs oder im Feierabend ist, rund um die Uhr. Anrufende erreichen sofort jemanden, und Sie wissen nach jedem Gespräch per E-Mail, wer was wollte.',
         problem: {
             titel: 'Das Telefon klingelt immer im falschen Moment',
             absaetze: [
                 'In kleinen Betrieben klingelt das Telefon genau dann, wenn alle beschäftigt sind. Der Elektriker steht auf der Leiter, die Praxisassistentin betreut einen Patienten, die Treuhänderin sitzt in einer Besprechung. Wer anruft, hört das Freizeichen oder einen Anrufbeantworter.',
-                'Nicht alle sprechen auf Band. Wer einen Auftrag vergeben will oder ein dringendes Problem hat, versucht es beim nächsten Betrieb. Bei Ihnen bleibt im besten Fall eine unbekannte Nummer in der Anrufliste – ohne Hinweis, worum es ging und ob sich ein Rückruf lohnt.',
+                'Nicht alle sprechen auf Band. Wer einen Auftrag vergeben will oder ein dringendes Problem hat, versucht es beim nächsten Betrieb. Bei Ihnen bleibt im besten Fall eine unbekannte Nummer in der Anrufliste, ohne Hinweis, worum es ging und ob sich ein Rückruf lohnt.',
                 'Ein zusätzlicher Empfang lohnt sich für viele kleine Betriebe nicht, und das Handy auf der Baustelle abzunehmen, ist oft weder sicher noch gut für das Gespräch mit dem Kunden vor Ort.',
             ],
             momente: [
@@ -77,7 +77,7 @@ export const ANWENDUNGEN: Anwendung[] = [
             titel: 'So übernimmt der Assistent Ihre Erreichbarkeit',
             absaetze: [
                 'Sie legen fest, wann der Assistent abnimmt: immer, nur wenn besetzt ist, wenn nach einigen Klingeltönen niemand abnimmt, oder nur ausserhalb der Öffnungszeiten. Technisch ist das eine Rufumleitung von Ihrer bestehenden Nummer. Ihre Kundschaft wählt weiterhin dieselbe Nummer.',
-                'Der Assistent begrüsst mit Ihrem Firmennamen, fragt nach dem Anliegen und beantwortet, was er aus Ihrer Website und Ihren Angaben weiss. Was eine Person erledigen muss, hält er fest: Name, Firma, Anliegen und Rückrufnummer. Ausserhalb der Öffnungszeiten sagt er, wann Sie wieder erreichbar sind – mit Ihrem eigenen Text.',
+                'Der Assistent begrüsst mit Ihrem Firmennamen, fragt nach dem Anliegen und beantwortet, was er aus Ihrer Website und Ihren Angaben weiss. Was eine Person erledigen muss, hält er fest: Name, Firma, Anliegen und Rückrufnummer. Ausserhalb der Öffnungszeiten sagt er, wann Sie wieder erreichbar sind, mit Ihrem eigenen Text.',
             ],
             ablauf: [
                 { titel: 'Anruf kommt an', text: 'Ihre Nummer klingelt wie gewohnt. Nimmt niemand ab, übernimmt der Assistent.' },
@@ -142,7 +142,7 @@ export const ANWENDUNGEN: Anwendung[] = [
         slug: 'auskunft',
         metaTitel: 'Telefonische Auskunft durch den KI-Assistenten | InfraOne',
         metaBeschreibung:
-            'Öffnungszeiten, Anfahrt, Leistungen, Ablauf: Der KI-Telefonassistent beantwortet wiederkehrende Fragen aus Ihrer Website – in Mundart oder Hochdeutsch.',
+            'Öffnungszeiten, Anfahrt, Leistungen, Ablauf: Der KI-Telefonassistent beantwortet wiederkehrende Fragen aus Ihrer Website, in Mundart oder Hochdeutsch.',
         name: 'Auskunft',
         teaser: 'Er beantwortet die Fragen, die Ihr Team jeden Tag mehrmals hört.',
         h1: 'Fragen beantworten, die jeden Tag gleich sind',
@@ -164,7 +164,7 @@ export const ANWENDUNGEN: Anwendung[] = [
         loesung: {
             titel: 'So beantwortet der Assistent Fragen',
             absaetze: [
-                'Vor dem Start lesen wir Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten. Was nicht auf der Website steht – etwa Ihre Parkplatzsituation, was Kundinnen mitbringen sollen oder welche Marken Sie betreuen –, ergänzen Sie mit Ihren Angaben.',
+                'Vor dem Start lesen wir Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten. Was nicht auf der Website steht, etwa Ihre Parkplatzsituation, was Kundinnen mitbringen sollen oder welche Marken Sie betreuen, ergänzen Sie mit Ihren Angaben.',
                 'Sie prüfen das Wissen, bevor der Assistent ans Telefon geht. Themen, die er nicht behandeln soll, schliessen Sie aus, etwa verbindliche Preisauskünfte. Fehlt ihm eine Antwort, sagt er das offen und nimmt das Anliegen auf, damit Sie zurückrufen.',
             ],
             ablauf: [
@@ -195,7 +195,7 @@ export const ANWENDUNGEN: Anwendung[] = [
             ],
         },
         danach: {
-            absatz: 'Auch reine Auskünfte landen als Notiz bei Ihnen. So sehen Sie, welche Fragen am häufigsten kommen – und wo es sich lohnt, die Website oder das Wissen des Assistenten zu ergänzen.',
+            absatz: 'Auch reine Auskünfte landen als Notiz bei Ihnen. So sehen Sie, welche Fragen am häufigsten kommen und wo es sich lohnt, die Website oder das Wissen des Assistenten zu ergänzen.',
             punkte: [
                 { titel: 'Notiz zu jedem Gespräch', text: 'Auch wenn nichts zu tun ist: Sie sehen, wer angerufen hat und was gefragt wurde.' },
                 { titel: 'Transkript und Zusammenfassung', text: 'Sie prüfen, ob die Antworten stimmen, und passen das Wissen an, wenn etwas fehlt.' },
@@ -247,7 +247,7 @@ export const ANWENDUNGEN: Anwendung[] = [
         loesung: {
             titel: 'So erfasst der Assistent ein Anliegen',
             absaetze: [
-                'Der Assistent führt das Gespräch so, dass am Ende vier Dinge feststehen: Name, Firma, Anliegen und Rückrufnummer. Fehlt etwas, fragt er nach – höflich und ohne Formular-Gefühl. Am Schluss fasst er zusammen, damit die anrufende Person Fehler gleich korrigieren kann.',
+                'Der Assistent führt das Gespräch so, dass am Ende vier Dinge feststehen: Name, Firma, Anliegen und Rückrufnummer. Fehlt etwas, fragt er nach, höflich und ohne Formular-Gefühl. Am Schluss fasst er zusammen, damit die anrufende Person Fehler gleich korrigieren kann.',
                 'Gespräche werden nicht aufgezeichnet. Sie erhalten stattdessen eine Zusammenfassung und das Transkript. Braucht Ihr Betrieb weitere Angaben, etwa eine Einsatzadresse oder ein Fahrzeug, besprechen wir das bei der Einrichtung.',
             ],
             ablauf: [
@@ -337,7 +337,7 @@ export const ANWENDUNGEN: Anwendung[] = [
         loesung: {
             titel: 'So nimmt der Assistent Terminwünsche auf',
             absaetze: [
-                'Der Assistent fragt nach, worum es geht und wann es der anrufenden Person passen würde. Welche Arten von Terminen er aufnimmt und welche Angaben er dafür erfragt – zum Beispiel Fahrzeug, Grund des Besuchs oder Objekt –, legen Sie bei der Einrichtung fest.',
+                'Der Assistent fragt nach, worum es geht und wann es der anrufenden Person passen würde. Welche Arten von Terminen er aufnimmt und welche Angaben er dafür erfragt (zum Beispiel Fahrzeug, Grund des Besuchs oder Objekt), legen Sie bei der Einrichtung fest.',
                 'Am Ende des Gesprächs wiederholt er Anliegen und Wunschzeit, damit nichts falsch notiert ist. Sie erhalten wie nach jedem Gespräch eine Notiz per E-Mail und bestätigen den Termin selbst.',
                 KALENDER_SATZ,
             ],
@@ -406,11 +406,11 @@ export const ANWENDUNGEN: Anwendung[] = [
         slug: 'notfall',
         metaTitel: 'Notfälle und Pikett mit dem KI-Telefonassistenten | InfraOne',
         metaBeschreibung:
-            'Der KI-Telefonassistent unterscheidet nach Ihren Regeln Notfall und normales Anliegen und meldet Notfälle sofort an Ihre Notfallnummer – auch nachts.',
+            'Der KI-Telefonassistent unterscheidet nach Ihren Regeln Notfall und normales Anliegen und meldet Notfälle sofort an Ihre Notfallnummer, auch nachts.',
         name: 'Notfall und Pikett',
         teaser: 'Notfälle sofort an die Notfallnummer, alles andere als Notiz.',
         h1: 'Notfälle erkennen und sofort weitermelden',
-        lead: 'Der KI-Telefonassistent unterscheidet nach Ihren Regeln zwischen Notfall und normalem Anliegen. Notfälle meldet er sofort an Ihre Notfallnummer, alles andere landet als Notiz in Ihrem Postfach – auch nachts und am Wochenende.',
+        lead: 'Der KI-Telefonassistent unterscheidet nach Ihren Regeln zwischen Notfall und normalem Anliegen. Notfälle meldet er sofort an Ihre Notfallnummer, alles andere landet als Notiz in Ihrem Postfach, auch nachts und am Wochenende.',
         problem: {
             titel: 'Pikett heisst heute: jeder Anruf weckt',
             absaetze: [

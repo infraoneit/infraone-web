@@ -7,9 +7,10 @@ import { Abschnitt, AbschlussCta, IconKachel, Prosa, Querverweise, SeitenKopf } 
 import { BRANCHEN } from '@/components/ki-telefonassistent/inhalte/branchen';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { generateItemListSchema } from '@/lib/seo/schema';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 const PFAD = `${KI_BASIS}/branchen`;
-const TITEL = 'KI-Telefonassistent nach Branchen | InfraOne';
+const TITEL = `KI-Telefonassistent ${PRODUKT} nach Branchen | InfraOne`;
 const BESCHREIBUNG =
     'Elektriker, Sanitär und Heizung, Arztpraxis, Treuhand, Immobilien, Garage: typische Anrufe, Beispielgespräche und Integration des KI-Telefonassistenten.';
 
@@ -47,7 +48,7 @@ export default function BranchenSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="Branchen"
-                titel="KI-Telefonassistent für Ihre Branche"
+                titel={`KI-Telefonassistent ${PRODUKT} für Ihre Branche`}
                 lead={
                     <p>
                         Der KI-Telefonassistent passt überall, wo das Team arbeitet, statt am Telefon zu sitzen. Für sechs Branchen zeigen wir typische Anrufe, ein Beispielgespräch in Mundart und auf Hochdeutsch und wie sich der Assistent in den Betrieb einfügt.

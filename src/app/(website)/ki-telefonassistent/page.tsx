@@ -17,6 +17,7 @@ import {
     MessageSquareText,
     PhoneCall,
     PhoneIncoming,
+    Receipt,
     Server,
     ShieldCheck,
     Siren,
@@ -25,6 +26,11 @@ import {
     Zap,
 } from 'lucide-react';
 import { KiDemo } from '@/components/tools/KiDemo';
+import { Button } from '@/components/ui/Button';
+import { abPreis, chf, EINRICHTUNG_EINMALIG, LAUFZEIT_HINWEIS, MWST_HINWEIS, WAEHRUNG } from '@/lib/ki-telefonassistent-preise';
+import { GATTUNG, PRODUKT } from '@/lib/ki-produkt';
+import { ANFRAGE_TEXTE } from '@/lib/ki-anfrage';
+import { AnrufAblauf } from '@/components/ki-telefonassistent/AnrufAblauf';
 import { generateFAQSchema, generateKiTelefonassistentServiceSchema } from '@/lib/seo/schema';
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
@@ -45,22 +51,25 @@ import { Aktualisiert } from '@/components/ki-telefonassistent/Aktualisiert';
 
 // Hero und Widget: unverändert aus AUFTRAG-092/095/098 (Widget gehört AUFTRAG-109, nur eingebettet).
 // AUFTRAG-110: Seite wird Hub des Bereichs mit Unterseiten; Texte unterhalb des Heros neu.
-const TITEL = 'KI-Telefonassistent für Schweizer KMU | InfraOne';
-const BESCHREIBUNG =
-    'Der KI-Telefonassistent von InfraOne nimmt rund um die Uhr ab, versteht Schweizerdeutsch und schickt Ihnen nach jedem Anruf eine Notiz. Jetzt live testen.';
+// [10.12.2026] S2027-C: Produktauftritt «OneCall AI»; Reihenfolge für Anzeigen-Besucher: Demo, auf einen Blick,
+// Prozessgrafik, Nutzen, Branchen, Preise, Anfrage; danach die Vertiefung (alle bisherigen Inhalte bleiben).
+// [10.12.2026] S2027-C: Produktname «OneCall AI» nach dem Suchbegriff (Titel ≤ 60 Zeichen), Beschreibung mit Preis aus
+// der Preis-Konstante. auftrag116-einheit-test.mjs (P4) ist bewusst nachgeführt.
+const TITEL = `${GATTUNG} ${PRODUKT} für Schweizer KMU | InfraOne`;
+const BESCHREIBUNG = `${PRODUKT}, der ${GATTUNG} für KMU, nimmt rund um die Uhr ab, versteht Mundart und schickt nach jedem Anruf eine Notiz. Ab ${WAEHRUNG} ${chf(abPreis())}/Mt. ${MWST_HINWEIS}`;
 
 export const metadata = kiMetadata({
     pfad: KI_BASIS,
     titel: TITEL,
     beschreibung: BESCHREIBUNG,
-    keywords: ['KI-Telefonassistent', 'KI-Telefonassistent Schweiz', 'KI Telefonassistent Schweizerdeutsch', 'Voicebot Schweiz', 'Telefonassistent KMU', 'KI Anrufbeantworter'],
+    keywords: ['KI-Telefonassistent', 'OneCall AI', 'KI-Telefonassistent Schweiz', 'KI Telefonassistent Schweizerdeutsch', 'Voicebot Schweiz', 'Telefonassistent KMU', 'KI Anrufbeantworter'],
 });
 
 const nutzen = [
     {
         icon: PhoneIncoming,
         titel: 'Kein Anruf läuft ins Leere',
-        text: 'Der Assistent nimmt ab, wenn Ihr Team im Kundengespräch, auf der Baustelle oder im Feierabend ist – rund um die Uhr, auch am Wochenende.',
+        text: 'Der Assistent nimmt ab, wenn Ihr Team im Kundengespräch, auf der Baustelle oder im Feierabend ist. Rund um die Uhr, auch am Wochenende.',
     },
     {
         icon: ClipboardList,
@@ -70,7 +79,7 @@ const nutzen = [
     {
         icon: Languages,
         titel: 'Anrufende reden, wie sie reden',
-        text: 'Er versteht und spricht Schweizerdeutsch, Hochdeutsch und Englisch und antwortet aus Ihrem Wissen – nicht aus Textbausteinen.',
+        text: 'Er versteht und spricht Schweizerdeutsch, Hochdeutsch und Englisch und antwortet aus Ihrem Wissen, nicht aus Textbausteinen.',
     },
 ];
 
@@ -144,8 +153,39 @@ const branchenIcons = { elektriker: Zap, 'sanitaer-heizung': Wrench, arztpraxis:
 const warumInfraOne = [
     { icon: Headset, titel: 'IT-Partner, nicht nur Software', text: 'InfraOne betreut rund 100 KMU in der IT. Den Assistenten richten wir mit Ihnen ein und bleiben Ansprechpartner im Betrieb.' },
     { icon: PhoneCall, titel: 'Eigene Telefonie', text: 'Cloud-Telefonie und Telefonanlage kommen ebenfalls von uns. Der Assistent wird bei Bedarf Teil Ihrer Anlage.' },
-    { icon: MapPin, titel: 'Vor Ort in der Region', text: 'Standorte in Winterthur, Schaffhausen, Tägerwilen und Kleinandelfingen – wenn es vor Ort etwas braucht, kommen wir vorbei.' },
+    { icon: MapPin, titel: 'Vor Ort in der Region', text: 'Standorte in Winterthur, Schaffhausen, Tägerwilen und Kleinandelfingen. Wenn es vor Ort etwas braucht, kommen wir vorbei.' },
     { icon: Server, titel: 'Betrieb in der Schweiz', text: 'Der Assistent läuft bei Infomaniak in Satigny, die Telefonie über Schweizer Provider.' },
+];
+
+/**
+ * [10.12.2026] S2027-C: «Auf einen Blick» direkt nach dem Hero (Zielseite für Anzeigen): Problem, Lösung, für wen,
+ * Kosten. Preise nur aus src/lib/ki-telefonassistent-preise.ts.
+ */
+const eckdaten = [
+    {
+        icon: PhoneIncoming,
+        frage: 'Das Problem',
+        titel: 'Anrufe, die niemand annimmt',
+        text: 'Im Kundentermin, auf der Baustelle, in der Sprechstunde oder nach Feierabend klingelt es ins Leere, und wer etwas will, ruft beim Nächsten an.',
+    },
+    {
+        icon: MessageSquareText,
+        frage: 'Die Lösung',
+        titel: `${PRODUKT} nimmt ab`,
+        text: 'Beantwortet Fragen aus Ihrem Wissen, nimmt Anliegen auf und schickt Ihnen nach jedem Gespräch eine Notiz per E-Mail.',
+    },
+    {
+        icon: Building2,
+        frage: 'Für wen',
+        titel: 'KMU in der Schweiz',
+        text: 'Handwerk, Arztpraxen, Treuhand, Immobilien, Garagen: überall, wo das Team arbeitet, statt am Telefon zu sitzen.',
+    },
+    {
+        icon: Receipt,
+        frage: 'Kosten',
+        titel: `ab ${WAEHRUNG} ${chf(abPreis())} pro Monat`,
+        text: `${MWST_HINWEIS}, ${LAUFZEIT_HINWEIS}. Einrichtung einmalig ${WAEHRUNG} ${chf(EINRICHTUNG_EINMALIG)}. Der Testanruf ist kostenlos.`,
+    },
 ];
 
 export default function KiTelefonassistentPage() {
@@ -159,9 +199,9 @@ export default function KiTelefonassistentPage() {
 
     return (
         <>
-            <JsonLd daten={[serviceSchema, ...kiSeitenSchemas(KI_BASIS, 'KI-Telefonassistent für Schweizer KMU', BESCHREIBUNG, kiKrumen()), generateFAQSchema(faqFuerSchema(hubFaq))]} />
+            <JsonLd daten={[serviceSchema, ...kiSeitenSchemas(KI_BASIS, `${PRODUKT}, ${GATTUNG} für Schweizer KMU`, BESCHREIBUNG, kiKrumen()), generateFAQSchema(faqFuerSchema(hubFaq))]} />
 
-            {/* Hero: das Eingabefeld ist die Bühne, rechts das lebende Telefon (unverändert) */}
+            {/* Hero: das Eingabefeld ist die Bühne, rechts das lebende Telefon (Demo und mobiler Ablauf unverändert) */}
             <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20">
                 <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                     <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
@@ -170,9 +210,8 @@ export default function KiTelefonassistentPage() {
                 </div>
                 <div className="container mx-auto px-4 relative">
                     <KiDemo turnstileSiteKey={turnstileSiteKey} begruessungNachStimme={begruessungNachStimme}>
-                        {/* [01.11.2026] AUFTRAG-116 (P4): Antwort-Kapsel — Überzeile, H1 und zwei Absätze wortgleich aus dem
-                            Auftrag (Texte in components/ki-telefonassistent/hub-texte.ts, Preis aus der Preis-Konstante),
-                            «Aktualisiert am …» unter dem Widget (Nachtrag N1). Titel, Beschreibung, Keywords und Widget unverändert. */}
+                        {/* [01.11.2026] AUFTRAG-116 (P4): Antwort-Kapsel (Texte in components/ki-telefonassistent/hub-texte.ts, Preis aus
+                            der Preis-Konstante). [10.12.2026] S2027-C: H1 mit Produktname «OneCall AI» (farbig) plus Gattungsbegriff. */}
                         <p className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary">
                             <span className="relative flex w-2 h-2" aria-hidden="true">
                                 <span className="absolute inset-0 rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
@@ -181,7 +220,12 @@ export default function KiTelefonassistentPage() {
                             {HUB_UEBERZEILE}
                         </p>
                         <h1 className="mt-5 text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem] font-bold tracking-[-0.035em] text-text-primary text-balance">
-                            {HUB_H1}
+                            {/* Textinhalt = HUB_H1; ab lg Umbruch nach «OneCall AI:», damit «KI-Telefonassistent» nicht am Bindestrich bricht */}
+                            <span className="text-primary-hover dark:text-primary">{PRODUKT}</span>
+                            {HUB_H1.slice(PRODUKT.length, HUB_H1.indexOf(GATTUNG))}
+                            <br className="hidden lg:inline" />
+                            <span className="lg:whitespace-nowrap">{GATTUNG}</span>
+                            {HUB_H1.slice(HUB_H1.indexOf(GATTUNG) + GATTUNG.length)}
                         </h1>
                         {/* [01.11.2026] AUFTRAG-116 (Nachtrag N1): Handy eine Schriftstufe kleiner (text-base), damit das
                             Eingabefeld #ki-demo-url bei 375×812 im ersten Bild bleibt (Ziel ≤ 600 px); Kapsel ungekürzt. */}
@@ -198,15 +242,73 @@ export default function KiTelefonassistentPage() {
                 </div>
             </section>
 
-            {/* 1. Nutzen in drei Kacheln */}
+            {/* [10.12.2026] S2027-C: Auf einen Blick — Problem, Lösung, für wen, Kosten; dann ein Hauptweg (Demo) und ein Nebenweg (Anfrage) */}
+            <section id="ueberblick" aria-labelledby="ueberblick-titel" className="pb-16 lg:pb-24 scroll-mt-24">
+                <div className="container mx-auto px-4">
+                    <h2 id="ueberblick-titel" className="text-2xl md:text-3xl font-bold tracking-tight text-text-primary text-balance">
+                        {PRODUKT} auf einen Blick
+                    </h2>
+                    <ul className="mt-6 rounded-3xl border border-border bg-card divide-y divide-border lg:divide-y-0 lg:divide-x lg:grid lg:grid-cols-4">
+                        {eckdaten.map((e) => (
+                            <li key={e.frage} className="flex gap-3.5 p-4 sm:p-5 lg:flex-col lg:gap-0 lg:p-7">
+                                <span className="flex-shrink-0 w-10 h-10 lg:w-11 lg:h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center lg:mb-5" aria-hidden="true">
+                                    <e.icon className="w-5 h-5" />
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">{e.frage}</span>
+                                    <span className="mt-0.5 block text-base sm:text-lg font-bold leading-snug text-text-primary">{e.titel}</span>
+                                    <span className="mt-1 block text-sm lg:text-[0.9375rem] leading-relaxed text-text-secondary">{e.text}</span>
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
+                        {/* natives <a> wegen des Hashs (Next-<Link> löst kein hashchange aus) */}
+                        <Button variant="primary" size="lg" className="px-7" asChild>
+                            <a href="#live-test" data-ueberblick-demo="">
+                                <PhoneCall className="w-5 h-5" aria-hidden="true" />
+                                Jetzt kostenlos testen
+                            </a>
+                        </Button>
+                        <p className="text-text-secondary">
+                            Lieber zuerst ein Gespräch?{' '}
+                            <a href="#anfrage" data-anfrage-knopf="" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2">
+                                {ANFRAGE_TEXTE.cta}
+                            </a>{' '}
+                            oder <a href="tel:+41522221818" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">052 222 18 18</a>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            {/* [10.12.2026] S2027-C: Prozessgrafik — wie ein Anruf entgegengenommen, verarbeitet, dokumentiert und bei Bedarf weitergeleitet wird */}
+            <Abschnitt
+                id="ablauf"
+                titel={`So funktioniert ${PRODUKT} am Telefon`}
+                intro={
+                    <p>
+                        Vom Klingeln bis zur Notiz in Ihrem Postfach: Der {GATTUNG} nimmt den Anruf entgegen, klärt das Anliegen, hält es fest und leitet je nach Paket weiter, was nicht warten kann.
+                    </p>
+                }
+                hintergrund="surface"
+                kopfRechts={
+                    <Link href={`${KI_BASIS}/funktionen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                        Alle Funktionen
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                }
+            >
+                <AnrufAblauf />
+            </Abschnitt>
+
+            {/* Nutzen in drei Kacheln */}
             <Abschnitt
                 titel="Was der Assistent Ihrem Betrieb abnimmt"
                 intro={
                     <p>
-                        Der KI-Telefonassistent ist eine Telefonistin, die nie in der Pause ist: Er nimmt Anrufe an, wenn niemand Zeit hat, beantwortet Fragen aus Ihrem Wissen und hält fest, was Sie erledigen müssen. Für kleine und mittlere Betriebe in der Schweiz, die kein eigenes Sekretariat haben oder es entlasten wollen.
+                        Der KI-Telefonassistent {PRODUKT} ist eine Telefonistin, die nie in der Pause ist: Er nimmt Anrufe an, wenn niemand Zeit hat, beantwortet Fragen aus Ihrem Wissen und hält fest, was Sie erledigen müssen. Für kleine und mittlere Betriebe in der Schweiz, die kein eigenes Sekretariat haben oder es entlasten wollen.
                     </p>
                 }
-                hintergrund="surface"
             >
                 <div className="grid md:grid-cols-3 gap-5">
                     {nutzen.map((n) => (
@@ -215,58 +317,9 @@ export default function KiTelefonassistentPage() {
                         </IconKachel>
                     ))}
                 </div>
-                <p className="mt-8">
-                    <Link href={`${KI_BASIS}/funktionen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2">
-                        Alle Funktionen im Überblick
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                </p>
             </Abschnitt>
 
-            {/* 2. So funktioniert es: vier Schritte */}
-            <Abschnitt
-                titel="So funktioniert es"
-                intro={<p>Die ersten drei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Firma bestätigen, Anruf annehmen. Danach richten wir den Assistenten mit Ihnen für Ihren Betrieb ein.</p>}
-                kopfRechts={
-                    <Link href={`${KI_BASIS}/so-funktioniert-es`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
-                        Ablauf im Detail
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                }
-            >
-                <Schrittfolge schritte={schritte} spalten={3} />
-            </Abschnitt>
-
-            {/* 3. Ohne / Mit Assistent */}
-            <Abschnitt
-                titel="Ohne und mit Assistent"
-                intro={<p>Was sich im Alltag ändert, sehen Sie am besten an den Momenten, in denen heute niemand abnimmt.</p>}
-                hintergrund="surface"
-            >
-                <OhneMit zeilen={ohneMit} />
-            </Abschnitt>
-
-            {/* 4. Anwendungen */}
-            <Abschnitt
-                titel="Wofür Betriebe ihn einsetzen"
-                intro={<p>Sie können mit einer Aufgabe starten und später weitere dazunehmen. Jede Anwendung zeigt ein Beispielgespräch in Mundart und auf Hochdeutsch.</p>}
-                kopfRechts={
-                    <Link href={`${KI_BASIS}/anwendungen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
-                        Alle Anwendungen
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                }
-            >
-                <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
-                    {ANWENDUNGEN.map((a) => (
-                        <IconKachel key={a.slug} icon={anwendungIcons[a.slug]} titel={a.name} href={`${KI_BASIS}/anwendungen/${a.slug}`}>
-                            {a.teaser}
-                        </IconKachel>
-                    ))}
-                </div>
-            </Abschnitt>
-
-            {/* 5. Branchen (Anker #betriebe für das Menü «Für wen») */}
+            {/* Branchen (Anker #betriebe für das Menü «Für wen») */}
             <Abschnitt
                 id="betriebe"
                 titel="Für welche Betriebe"
@@ -301,23 +354,43 @@ export default function KiTelefonassistentPage() {
                     })}
                 </ul>
                 <p className="mt-6 text-text-secondary">
-                    Ihre Branche ist nicht dabei? Gastronomie, Coiffeur, Physiotherapie oder Beratung funktionieren nach demselben Prinzip –{' '}
+                    Ihre Branche ist nicht dabei? Gastronomie, Coiffeur, Physiotherapie oder Beratung funktionieren nach demselben Prinzip.{' '}
                     <Link href="/kontakt" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary">
-                        fragen Sie uns
+                        Fragen Sie uns
                     </Link>
                     .
                 </p>
             </Abschnitt>
 
-            {/* 6. Mundart */}
-            <Abschnitt titel="Versteht Mundart – und antwortet auch so">
+            {/* Preise-Teaser (Werte aus der Preis-Konstante) */}
+            <Abschnitt
+                id="preise"
+                titel="Preise"
+                intro={<p>Monatliche Pakete nach Gesprächsminuten und Funktionen, dazu eine einmalige Einrichtung. Der Testanruf ist kostenlos.</p>}
+            >
+                <PreisTeaser />
+            </Abschnitt>
+
+            {/* [31.10.2026] AUFTRAG-114: direkte Anfrage ohne vorherigen Testanruf (nach dem Preis-Teaser) */}
+            <AnfrageFormular hintergrund="surface" />
+
+            {/* Ohne / Mit Assistent */}
+            <Abschnitt
+                titel="Ohne und mit Assistent"
+                intro={<p>Was sich im Alltag ändert, sehen Sie am besten an den Momenten, in denen heute niemand abnimmt.</p>}
+            >
+                <OhneMit zeilen={ohneMit} />
+            </Abschnitt>
+
+            {/* Mundart */}
+            <Abschnitt titel="Versteht Mundart und antwortet auch so" hintergrund="surface">
                 <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                     <Prosa className="lg:col-span-7">
                         <p>
                             In der Deutschschweiz ist Mundart die Alltagssprache, auch am Telefon. Der Assistent versteht Schweizerdeutsch und spricht es auch. Anrufende müssen nicht auf Hochdeutsch umstellen, und wer lieber Hochdeutsch oder Englisch spricht, wird ebenso bedient.
                         </p>
                         <p>
-                            Er arbeitet mit Sprach-zu-Sprach-KI: Er hört das Gesprochene und antwortet direkt, statt Text in Sprache umzuwandeln und Bausteine vorzulesen. Dialekte sind vielfältig, und nicht jeder Ausdruck aus jeder Region wird auf Anhieb verstanden. Im Testanruf ist Schweizerdeutsch deshalb noch als «in Erprobung» gekennzeichnet – prüfen Sie ihn am besten mit Ihrem eigenen Dialekt.
+                            Er arbeitet mit Sprach-zu-Sprach-KI: Er hört das Gesprochene und antwortet direkt, statt Text in Sprache umzuwandeln und Bausteine vorzulesen. Dialekte sind vielfältig, und nicht jeder Ausdruck aus jeder Region wird auf Anhieb verstanden. Im Testanruf ist Schweizerdeutsch deshalb noch als «in Erprobung» gekennzeichnet. Prüfen Sie ihn am besten mit Ihrem eigenen Dialekt.
                         </p>
                         <p>
                             <Link href={`${KI_BASIS}/schweizerdeutsch`}>Mehr zu Schweizerdeutsch und den Grenzen</Link>
@@ -339,23 +412,46 @@ export default function KiTelefonassistentPage() {
                 </div>
             </Abschnitt>
 
-            {/* 7. Preise-Teaser (mit Entwurfsband, solange nicht freigegeben) */}
+            {/* Anwendungen */}
             <Abschnitt
-                id="preise"
-                titel="Preise"
-                intro={<p>Monatliche Pakete nach Gesprächsminuten und Funktionen, dazu eine einmalige Einrichtung. Der Testanruf ist kostenlos.</p>}
-                hintergrund="surface"
+                titel="Wofür Betriebe ihn einsetzen"
+                intro={<p>Sie können mit einer Aufgabe starten und später weitere dazunehmen. Jede Anwendung zeigt ein Beispielgespräch in Mundart und auf Hochdeutsch.</p>}
+                kopfRechts={
+                    <Link href={`${KI_BASIS}/anwendungen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                        Alle Anwendungen
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                }
             >
-                <PreisTeaser />
+                <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                    {ANWENDUNGEN.map((a) => (
+                        <IconKachel key={a.slug} icon={anwendungIcons[a.slug]} titel={a.name} href={`${KI_BASIS}/anwendungen/${a.slug}`}>
+                            {a.teaser}
+                        </IconKachel>
+                    ))}
+                </div>
             </Abschnitt>
 
-            {/* [31.10.2026] AUFTRAG-114: direkte Anfrage ohne vorherigen Testanruf (nach dem Preis-Teaser, vor den FAQ) */}
-            <AnfrageFormular />
+            {/* Vom Testanruf zum eigenen Assistenten: sechs Schritte */}
+            <Abschnitt
+                id="so-funktioniert-es"
+                titel="Vom Testanruf zum eigenen Assistenten"
+                intro={<p>Die ersten drei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Firma bestätigen, Anruf annehmen. Danach richten wir den Assistenten mit Ihnen für Ihren Betrieb ein.</p>}
+                hintergrund="surface"
+                kopfRechts={
+                    <Link href={`${KI_BASIS}/so-funktioniert-es`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                        Ablauf im Detail
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                }
+            >
+                <Schrittfolge schritte={schritte} spalten={3} />
+            </Abschnitt>
 
-            {/* 8. Warum InfraOne */}
+            {/* Warum InfraOne */}
             <Abschnitt
                 titel="Warum mit InfraOne"
-                intro={<p>InfraOne ist ein IT-Dienstleister aus Winterthur. Der Assistent ist für uns kein Einzelprodukt, sondern Teil von Telefonie und IT, die wir für KMU betreiben.</p>}
+                intro={<p>InfraOne ist ein IT-Dienstleister aus Winterthur. {PRODUKT} ist für uns kein Einzelprodukt, sondern Teil von Telefonie und IT, die wir für KMU betreiben.</p>}
             >
                 <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
                     {warumInfraOne.map((w) => (
@@ -366,7 +462,7 @@ export default function KiTelefonassistentPage() {
                 </div>
             </Abschnitt>
 
-            {/* 9. Vertrauen: Datenschutz und Technik */}
+            {/* Vertrauen: Datenschutz und Technik */}
             <section className="py-16 lg:py-24 bg-surface">
                 <div className="container mx-auto px-4">
                     <div className="rounded-3xl border border-border bg-card p-6 md:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12">
@@ -409,7 +505,7 @@ export default function KiTelefonassistentPage() {
                 </div>
             </section>
 
-            {/* 10. FAQ-Auszug */}
+            {/* FAQ-Auszug */}
             <Abschnitt
                 titel="Häufige Fragen"
                 kopfRechts={
@@ -422,7 +518,7 @@ export default function KiTelefonassistentPage() {
                 <FaqListe eintraege={hubFaq} />
             </Abschnitt>
 
-            {/* 11. Weiterlesen: interne Verlinkung */}
+            {/* Weiterlesen: interne Verlinkung */}
             <Querverweise
                 links={[
                     { titel: 'Vergleich', text: 'KI-Assistent, Anrufbeantworter, Telefonservice, Sekretariat oder Sprachmenü?', href: `${KI_BASIS}/vergleich`, icon: Scale },
@@ -434,10 +530,10 @@ export default function KiTelefonassistentPage() {
                 ]}
             />
 
-            {/* 12. Abschluss-CTA */}
+            {/* Abschluss-CTA */}
             <AbschlussCta
-                titel="Bereit für Ihren eigenen Assistenten?"
-                text="Testen Sie ihn oben mit Ihrer Website – kostenlos, ohne Anmeldung. Oder sprechen Sie direkt mit uns über Ihren Betrieb."
+                titel={`Bereit für Ihren eigenen ${GATTUNG}en?`}
+                text={`Testen Sie ${PRODUKT} oben mit Ihrer Website, kostenlos und ohne Anmeldung. Oder sprechen Sie direkt mit uns über Ihren Betrieb.`}
                 liveHref="#live-test"
                 anfrageHref="#anfrage"
             />

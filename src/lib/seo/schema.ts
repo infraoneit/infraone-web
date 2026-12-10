@@ -394,6 +394,7 @@ import { PAKETE, PREISE_FREIGEGEBEN } from '@/lib/ki-telefonassistent-preise';
 // [01.11.2026] AUFTRAG-116: Aktualitätssignale (Git-Daten je Seite) und Hub-Pfad für speakable
 import { datumTag, seitenDatum } from '@/lib/seo/lastmod';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 /**
  * [01.11.2026] AUFTRAG-116 (P6): Entitäts-Merkmale der Firma — identisch in generateOrganizationSchemaExtended()
@@ -1610,8 +1611,10 @@ export function generateKiTelefonassistentServiceSchema(description: string) {
         '@context': 'https://schema.org',
         '@type': 'Service',
         '@id': KI_SERVICE_ID,
-        name: 'KI-Telefonassistent',
-        alternateName: ['KI-Telefonassistent für Schweizer KMU', 'Telefonassistent mit künstlicher Intelligenz'],
+        // [10.12.2026] S2027-C: Produktname «OneCall AI», Gattungsbegriff bleibt als alternateName und serviceType
+        name: PRODUKT,
+        alternateName: ['KI-Telefonassistent', 'KI-Telefonassistent für Schweizer KMU', 'Telefonassistent mit künstlicher Intelligenz'],
+        brand: { '@type': 'Brand', name: PRODUKT },
         serviceType: ['KI-Telefonassistent', 'Voicebot', 'Telefonassistenz'],
         category: 'Telefonie und Kommunikation',
         description,
@@ -1644,10 +1647,10 @@ export function generateKiTelefonassistentOfferCatalog() {
     if (!PREISE_FREIGEGEBEN) return null;
     return {
         '@type': 'OfferCatalog',
-        name: 'Pakete KI-Telefonassistent',
+        name: `Pakete ${PRODUKT} (KI-Telefonassistent)`,
         itemListElement: PAKETE.filter((p) => p.preisMonat !== null).map((p) => ({
             '@type': 'Offer',
-            name: `KI-Telefonassistent ${p.name}`,
+            name: `${PRODUKT} ${p.name}`,
             description: p.merkmale.join(', '),
             price: String(p.preisMonat),
             priceCurrency: 'CHF',

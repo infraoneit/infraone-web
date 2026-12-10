@@ -72,7 +72,7 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
                 id: 'verbotene-themen',
                 frage: 'Kann ich festlegen, worüber der Assistent nicht spricht?',
                 antwort:
-                    'Ja. Themen, die er nicht behandeln soll, schliessen Sie aus – zum Beispiel Preisauskünfte am Telefon, Rechtsfragen oder medizinische Ratschläge. Auch seine Haltung legen Sie fest: eher förmlich oder eher locker, knapp oder ausführlich. Bei ausgeschlossenen Themen nimmt er das Anliegen auf und verweist an Ihr Team.',
+                    'Ja. Themen, die er nicht behandeln soll, schliessen Sie aus, zum Beispiel Preisauskünfte am Telefon, Rechtsfragen oder medizinische Ratschläge. Auch seine Haltung legen Sie fest: eher förmlich oder eher locker, knapp oder ausführlich. Bei ausgeschlossenen Themen nimmt er das Anliegen auf und verweist an Ihr Team.',
             },
         ],
     },
@@ -115,7 +115,7 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
                 id: 'vpbx',
                 frage: 'Lässt sich der Assistent mit der Cloud-Telefonanlage von InfraOne verbinden?',
                 antwort:
-                    'Ja. Der Assistent ist an die Cloud-Telefonie von InfraOne angebunden. Wenn Ihre Telefonanlage bei uns läuft, wird er zum Baustein der Anlage: Er übernimmt dort, wo Sie es festlegen. Sie brauchen die Cloud-Telefonie von InfraOne aber nicht – eine Rufumleitung von Ihrer heutigen Nummer genügt.',
+                    'Ja. Der Assistent ist an die Cloud-Telefonie von InfraOne angebunden. Wenn Ihre Telefonanlage bei uns läuft, wird er zum Baustein der Anlage: Er übernimmt dort, wo Sie es festlegen. Sie brauchen die Cloud-Telefonie von InfraOne aber nicht: Eine Rufumleitung von Ihrer heutigen Nummer genügt.',
                 link: { text: 'Cloud-Telefonie von InfraOne', href: '/cloud-telefonie' },
             },
             {
