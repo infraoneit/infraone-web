@@ -1,5 +1,5 @@
 {
-  "erzeugt": "2026-11-01T12:45:42.543Z",
+  "erzeugt": "2026-12-10T17:00:04.515Z",
   "quelle": "git",
   "seiten": {
     "/": {
@@ -35,11 +35,11 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/cloud-telefonie": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/ki-telefonassistent": {
-      "geaendert": "2026-11-01T13:45:38+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-22T18:26:35+02:00"
     },
     "/digital-signage": {
@@ -71,7 +71,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/cloud-telefonie/3cx": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-07-06T21:45:01+02:00"
     },
     "/cloud-telefonie/ms-teams": {
@@ -95,7 +95,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/preise": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen": {
@@ -155,7 +155,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/faq": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/vergleich": {
@@ -239,31 +239,31 @@
       "erstellt": "2026-01-23T15:44:58+01:00"
     },
     "/cloud-telefonie/rapperswil": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/cloud-telefonie/schaffhausen": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/cloud-telefonie/st-gallen": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/cloud-telefonie/thurgau": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/cloud-telefonie/winterthur": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/cloud-telefonie/zuerich": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-14T07:29:12+02:00"
     },
     "/blog/cloud-telefonanlage-vs-on-premise": {
-      "geaendert": "2026-08-04T15:44:32+02:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-05-05"
     },
     "/blog/it-support-kosten-schweiz": {
