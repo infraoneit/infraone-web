@@ -5,10 +5,8 @@
  *
  * [11.12.2026] S2027 (Sitzung A, claude.txt Abschnitte 3 und 6): neue Positionierung als erste Zeile der H1,
  * die rankenden Begriffe (IT-Support, Telefonie, Webdesign, KMU, Winterthur) bleiben in der zweiten Zeile der H1
- * und in der Überzeile. Das Serverraum-Bild bleibt Standard (Wunsch des Inhabers).
- * Vergleich: Mit ?hero=b in der Adresse zeigt die rechte Seite stattdessen die vier Geschäftsfelder und die
- * Produkte als Kacheln (ohne Bild). Umgeschaltet wird erst im Browser; das ausgelieferte HTML, Suchmaschinen
- * und alle Besucher ohne den Parameter sehen immer die Standardfassung.
+ * und in der Überzeile. Das Serverraum-Bild bleibt (Wunsch des Inhabers).
+ * [11.12.2026] Inhaber hat diese Fassung gewählt; die Vergleichsfassung ?hero=b (Kacheln statt Bild) ist entfernt.
  */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -17,8 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Phone, Star, MapPin, Tag, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { testimonials } from '@/data/testimonials';
-import { AngebotIcon } from '@/components/layout/nav-icons';
-import { GESCHAEFTSFELDER, PRODUKTE } from '@/lib/angebot';
+import { PRODUKTE } from '@/lib/angebot';
 import { FIRMA, POSITIONIERUNG, STANDORTE } from '@/lib/firma';
 
 /** Schnellzugriff für Besucher, die ein bestimmtes Thema suchen (klassische IT-Kunden zuerst) */
@@ -88,49 +85,14 @@ function Serverbild({ aktuell, setAktuell }: { aktuell: number; setAktuell: (i: 
     );
 }
 
-/** Vergleichsfassung (?hero=b): Geschäftsfelder und Produkte als Kacheln, ohne Bild */
-function Kompass() {
-    return (
-        <div className="rounded-2xl border border-border bg-card/80 p-5 shadow-xl" data-hero-variante="b">
-            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Leistungen</p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-                {GESCHAEFTSFELDER.map((f) => (
-                    <Link key={f.id} href={`/leistungen#${f.id}`} className="group rounded-xl border border-border bg-background p-4 hover:border-primary/60 transition-colors">
-                        <AngebotIcon name={f.icon} className="h-6 w-6 text-primary" />
-                        <p className="mt-2 font-semibold text-text-primary group-hover:text-primary">{f.titel}</p>
-                        <p className="mt-1 text-xs text-text-secondary">{f.stichworte.slice(0, 3).join(', ')}</p>
-                    </Link>
-                ))}
-            </div>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-text-secondary">Eigene Produkte</p>
-            <div className="mt-3 grid grid-cols-3 gap-3">
-                {PRODUKTE.map((p) => (
-                    <Link key={p.id} href={p.href} className="group rounded-xl border border-border bg-background p-3 hover:border-primary/60 transition-colors">
-                        <AngebotIcon name={p.icon} className="h-5 w-5 text-primary" />
-                        <p className="mt-1.5 text-sm font-semibold text-text-primary group-hover:text-primary">{p.name}</p>
-                        <p className="text-xs text-text-secondary">{p.gattung}</p>
-                    </Link>
-                ))}
-            </div>
-        </div>
-    );
-}
-
 export function HeroSection() {
     const [aktuell, setAktuell] = useState(0);
-    const [variante, setVariante] = useState<'a' | 'b'>('a');
 
     useEffect(() => {
         const interval = setInterval(() => {
             setAktuell((prev) => (prev + 1) % testimonials.length);
         }, 4000);
         return () => clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        // Vergleichsfassung nur auf ausdrücklichen Wunsch (Adresse mit ?hero=b); Lesen des Browserzustands nach dem Laden
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (new URLSearchParams(window.location.search).get('hero') === 'b') setVariante('b');
     }, []);
 
     return (
@@ -212,8 +174,10 @@ export function HeroSection() {
                         </ul>
                     </div>
 
-                    {/* Rechte Seite: Serverraum-Bild (Standard) oder Vergleichsfassung */}
-                    <div className="relative hidden lg:block">{variante === 'b' ? <Kompass /> : <Serverbild aktuell={aktuell} setAktuell={setAktuell} />}</div>
+                    {/* Rechte Seite: Serverraum-Bild */}
+                    <div className="relative hidden lg:block">
+                        <Serverbild aktuell={aktuell} setAktuell={setAktuell} />
+                    </div>
                 </div>
             </div>
 

@@ -3,8 +3,10 @@
  * s2027-einheit-test.mjs (S2027, Sitzung A «web-strategie») — Prüfungen ohne Server und ohne Browser.
  *
  * [11.12.2026] neu. Prüft die Strategie-Umsetzung gegen ihre Quellen:
- *  S1  Startseite: Reihenfolge der Abschnitte (claude.txt Abschnitt 6), Hero mit Rankingbegriffen, Serverbild als Standard,
- *      Vergleichsvariante nur über ?hero=b, Layout-Titel unverändert gegenüber ea8a48a.
+ *  S1  Startseite: Reihenfolge der Abschnitte (claude.txt Abschnitt 6), Hero mit Rankingbegriffen, Serverbild
+ *      (Vergleichsvariante ?hero=b nach Inhaberentscheid vom 11.12.2026 entfernt), Layout-Titel unverändert gegenüber ea8a48a.
+ *  S8  Inhaberentscheide vom 11.12.2026: Website-Referenzen (ohne BeerTracker und Höppli, mit Apple Property Group und
+ *      LWL-Techniker), MwSt-Hinweise (Telefonie inkl., übrige Preise exkl.), Gründungsjahr 2015.
  *  S2  Preise: Signage und Webdesign in angebot.ts = Seiten; /ai-information und /produkte rechnen aus den Modulen;
  *      llms.txt nennt dieselben Werte.
  *  S3  Referenzen: Zitate wortgleich wie auf /webdesign, Kundenstimmen = src/data/testimonials.ts, Erfolgsgeschichten nur
@@ -98,7 +100,8 @@ const stellen = REIHENFOLGE.map((t) => home.indexOf(t));
 pruefe('S1: Startseite in der Reihenfolge Positionierung, Geschäftsfelder, Produkte, Anwendungsfälle, Referenzen, Gründe, Kontakt', stellen.every((s, i) => s > 0 && (i === 0 || s > stellen[i - 1])), stellen.join(' < '));
 const hero = lies('src/components/sections/HeroSection.tsx');
 pruefe('S1: Hero-H1 enthält Positionierung und die Rankingbegriffe IT-Support, Winterthur, KMU', /<h1[\s\S]*Technologiepartner für IT, Software und KI[\s\S]*IT-Support[\s\S]*KMU in Winterthur[\s\S]*<\/h1>/.test(hero));
-pruefe('S1: Serverbild bleibt Standard, Vergleichsvariante nur mit ?hero=b', /hero-server|server/i.test(hero) && /get\('hero'\) === 'b'/.test(hero) && /useState<['"]a['"] \| ['"]b['"]>\(['"]a['"]\)|useState\(['"]a['"]\)/.test(hero), '');
+// [11.12.2026] Inhaber wählt die Standardfassung: Serverbild ohne Umschaltung, keine Vergleichsfassung mehr im Code
+pruefe('S1: Serverbild im Hero, Vergleichsvariante ?hero=b entfernt', /<Serverbild aktuell=\{aktuell\}/.test(hero) && !/Kompass|variante|get\('hero'\)/.test(hero.replace(/\/\*[\s\S]*?\*\//g, '')), '');
 pruefe('S1: H1-Zeilen mit Trenner (sonst liest man «…KIIT-Support»)', /Software und KI<\/span>\s*\{\/\*[^]*?\*\/\}\s*<span className="sr-only">: <\/span>/.test(hero));
 // Interne Verlinkung wie vorher (Vorher/Nachher-Vergleich): 3CX und Yeastar im Footer, neueste Blogbeiträge auf der Startseite
 pruefe('S1: Footer verlinkt /cloud-telefonie/3cx und /yeastar (früher im Header), Startseite die neuesten Blogbeiträge', /href: '\/cloud-telefonie\/3cx'/.test(lies('src/components/layout/Footer.tsx')) && /href: '\/cloud-telefonie\/yeastar'/.test(lies('src/components/layout/Footer.tsx')) && /<RatgeberSection \/>/.test(home));
@@ -230,7 +233,8 @@ pruefe('S6: erfolgreicher Versand meldet «formular_gesendet»', /setStatus\('su
 /* ------------------------------------------------------------------ */
 /* S7 — /ai-information, robots, Seitenliste, Schreibweise              */
 /* ------------------------------------------------------------------ */
-pruefe('S7: /ai-information mit Stand-Datum aus lastmod, WebPage-Schema mit dateModified, ohne Gründungsjahr', /seitenDatum\(PFAD\)/.test(aiSeite) && /dateModified: datum\.geaendert/.test(aiSeite) && !/2015|gegründet|Gründungsjahr:/i.test(aiSeite.replace(/\/\*[\s\S]*?\*\//g, '')));
+// [11.12.2026] Inhaber bestätigt das Gründungsjahr 2015: Die Seite zeigt es aus FIRMA (keine abgetippte Zahl)
+pruefe('S7: /ai-information mit Stand-Datum aus lastmod, WebPage-Schema mit dateModified, Gründungsjahr aus FIRMA', /seitenDatum\(PFAD\)/.test(aiSeite) && /dateModified: datum\.geaendert/.test(aiSeite) && /<dt[^>]*>Gegründet<\/dt>\s*<dd[^>]*>\{FIRMA\.gegruendet\}<\/dd>/.test(aiSeite) && !/2015/.test(aiSeite.replace(/\/\*[\s\S]*?\*\//g, '')));
 const robots = lies('src/app/robots.ts');
 const BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'Google-Extended', 'PerplexityBot', 'Perplexity-User', 'Applebot-Extended', 'CCBot'];
 const botsFehlen = BOTS.filter((b) => !robots.includes(`userAgent: '${b}', allow: '/'`));
@@ -257,6 +261,39 @@ const konzern = NEUE_DATEIEN.concat(['public/llms.txt', 'public/llms-full.txt'])
 pruefe('S7: Elektro-Tel AG nirgends als Mutter- oder Tochtergesellschaft dargestellt', konzern.length === 0, konzern.join(', '));
 const alteNamen = ['AdvantagesSection', 'ServicesSection', 'PromoSection', 'TestimonialsSection', 'BlogPreviewSection'].filter((n) => home.includes(`<${n}`));
 pruefe('S7: Startseite ohne die abgelösten Abschnitte (Dateien bleiben für /partner und andere Seiten bestehen)', alteNamen.length === 0, alteNamen.join(', '));
+
+/* ------------------------------------------------------------------ */
+/* S8 — Inhaberentscheide vom 11.12.2026                                */
+/* ------------------------------------------------------------------ */
+// Website-Referenzen: BeerTracker und Höppli Architektur (winterthur-architekten) raus, Apple Property Group und LWL-Techniker rein
+const refIds = referenzen.WEB_REFERENZEN.map((r) => r.id);
+pruefe('S8: Website-Referenzen = Schaltkraft, Apple Property Group, LWL-Techniker, Elektro-Tel', refIds.join(',') === 'schaltkraft,apple-group,lwl-techniker,elektrotel', refIds.join(','));
+pruefe('S8: Startseite zeigt Schaltkraft, Apple Property Group und LWL-Techniker', referenzen.STARTSEITE_WEB_REFERENZEN.map((r) => r.id).join(',') === 'schaltkraft,apple-group,lwl-techniker');
+const neueRefs = referenzen.WEB_REFERENZEN.filter((r) => ['apple-group', 'lwl-techniker'].includes(r.id));
+pruefe('S8: neue Referenzen ohne Zitat (keine freigegebene Kundenstimme), mit Adresse und eigenem Bildschirmfoto', neueRefs.length === 2 && neueRefs.every((r) => !r.zitat && !r.autor && /^https:\/\/(apple-group|lwl-techniker)\.ch$/.test(r.url) && existsSync(path.join(ROOT, 'public', r.bild))));
+const REF_DATEIEN = git(['ls-files', 'src', 'public', 'content']).split('\n').filter((d) => /\.(tsx?|json|txt|ya?ml|mdoc|md|html)$/.test(d));
+// Kommentare im Code (Änderungsvermerke) zählen nicht; «https://…» bleibt erhalten (vor «//» steht dort ein Doppelpunkt)
+const ohneKommentar = (d, t) => (/\.(tsx?)$/.test(d) ? t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1') : t);
+const alteRefs = REF_DATEIEN.filter((d) => existsSync(path.join(ROOT, d)) && /beertracker|h(ö|oe)ppli|winterthur-architekten/i.test(ohneKommentar(d, lies(d))));
+pruefe('S8: BeerTracker und Höppli Architektur nirgends mehr in src, public und content', alteRefs.length === 0, alteRefs.join(', '));
+const wdRefs = lies('src/components/pages/WebdesignContent.tsx');
+pruefe('S8: /webdesign zeigt Apple Property Group und LWL-Techniker (Collage und Referenzkarten)', /appleGroup: \{ href: 'https:\/\/apple-group\.ch'/.test(wdRefs) && /lwlTechniker: \{ href: 'https:\/\/lwl-techniker\.ch'/.test(wdRefs) && /name: 'Apple Property Group AG'/.test(wdRefs) && /name: 'LWL-Techniker Schweiz GmbH'/.test(wdRefs) && /\{ref\.quote && \(/.test(wdRefs));
+const schemaQuelle = lies('src/lib/seo/schema.ts');
+pruefe('S8: Webdesign-Bewertungen im Schema: zwei Reviews, ratingCount 2', /ratingCount: '2'/.test(schemaQuelle) && (schemaQuelle.match(/reviewBody: '/g) || []).length === 2);
+pruefe('S8: llms.txt und llms-full.txt nennen Apple Property Group und LWL-Techniker mit Adresse', [llms, lies('public/llms-full.txt')].every((t) => t.includes('https://apple-group.ch') && t.includes('https://lwl-techniker.ch')));
+// MwSt: nur KI-Telefonassistent und Cloud-Telefonie inkl. MwSt., alles andere exkl. MwSt. (AGB-Regel); Supportpreise unverändert
+const telSeite = lies('src/app/(website)/cloud-telefonie/page.tsx');
+const telRegion = lies('src/components/pages/CloudTelefonieContent.tsx');
+const rechner = lies('src/components/tools/SupportKostenRechner.tsx');
+pruefe('S8: Cloud-Telefonie zeigt «inkl. MwSt.» (Hauptseite, Regionsseiten, Kostenrechner, FAQ)', /Fixpreise in CHF inkl\. MwSt\./.test(telSeite) && /pro Monat inkl\. MwSt\., Flatrate inklusive/.test(telSeite) && /Alle Preise inkl\. MwSt\./.test(telRegion) && /pro Monat inkl\. MwSt\., Flatrate inklusive/.test(telRegion) && />inkl\. MwSt\.<\/p>/.test(rechner) && /pro Monat inkl\. MwSt\. \(bei 24 Monaten/.test(rechner) && /inkl\. MwSt\. und stehen offen/.test(lies('src/data/telefonie.ts')));
+const pb = Object.fromEntries(angebot.preisUebersicht().map((b) => [b.titel, b.hinweis ?? '']));
+pruefe('S8: /ai-information: Telefonie und KI inkl. MwSt., IT-Support, Webdesign und Signage exkl. MwSt.', /^Alle Preise inkl\. MwSt\./.test(pb['Cloud-Telefonie und Internet']) && /inkl\. MwSt/.test(pb['OneCall AI (KI-Telefonassistent)']) && /^Preise exkl\. MwSt\./.test(pb['IT-Support']) && /exkl\. MwSt/.test(pb['Webdesign']) && /exkl\. MwSt/.test(pb['Digital Signage']), JSON.stringify(pb));
+pruefe('S8: llms.txt: Telefonie inkl. MwSt., IT-Support und Webdesign exkl. MwSt.', /## Cloud-Telefonie\n\n[^\n]*\n\nAlle Telefonie- und Internetpreise inkl\. MwSt\./.test(llms) && /## IT-Support\n\n[^\n]*\n\nPreise exkl\. MwSt\./.test(llms) && /## Webdesign\n\n[^\n]*\n\nPreise exkl\. MwSt\./.test(llms));
+const supportBasis = git(['show', 'ea8a48a:src/lib/support-kosten.ts']);
+pruefe('S8: Supportkosten unverändert (src/lib/support-kosten.ts wie ea8a48a)', supportBasis === lies('src/lib/support-kosten.ts'));
+// Gründungsjahr 2015
+const firma = await lade('src/lib/firma.ts');
+pruefe('S8: Gründungsjahr 2015 einheitlich (FIRMA, Schema foundingDate, llms.txt)', firma.FIRMA.gegruendet === '2015' && /foundingDate: '2015'/.test(schemaQuelle) && llms.includes('Gegruendet: 2015'));
 
 console.log(`\n${ok}/${ok + fehl} bestanden`);
 process.exit(fehl === 0 ? 0 : 1);

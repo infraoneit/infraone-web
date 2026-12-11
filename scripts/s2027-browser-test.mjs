@@ -118,7 +118,7 @@ for (const a of ANSICHTEN) {
     await ctx.close();
 }
 
-/* 2. Startseite: Hero Standard (Serverbild) und Vergleichsvariante ?hero=b, H1 */
+/* 2. Startseite: Hero mit Serverbild (Vergleichsvariante ?hero=b nach Inhaberentscheid vom 11.12.2026 entfernt), H1, Referenzen */
 {
     const { ctx } = await neuerKontext(ANSICHTEN[0]);
     const page = await ctx.newPage();
@@ -130,11 +130,23 @@ for (const a of ANSICHTEN) {
     await page.screenshot({ path: path.join(AUS, 'hero-a-1366.png') });
     await page.goto(BASIS + '/?hero=b', { waitUntil: 'networkidle' });
     await page.waitForTimeout(300);
-    const textB = await page.locator('section').first().innerText();
-    pruefe('Start: ?hero=b zeigt die Vergleichsvariante (Geschäftsfelder und Produkte im Hero)', /InfraOne Central/.test(textB) && /OneCall AI/.test(textB));
-    await page.screenshot({ path: path.join(AUS, 'hero-b-1366.png') });
+    const bildB = await page.locator('section').first().locator('img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') || '').join(' '));
+    pruefe('Start: ?hero=b zeigt keine Vergleichsfassung mehr (Serverbild wie ohne Parameter)', /hero_it_network_1768423176860/.test(bildB) && (await page.locator('[data-hero-variante]').count()) === 0);
     // Reihenfolge der Abschnitte
     await page.goto(BASIS + '/', { waitUntil: 'networkidle' });
+    // Website-Referenzen (Inhaber 11.12.2026): Schaltkraft, Apple Property Group, LWL-Techniker; Bilder geladen, Links nach aussen
+    const webRef = page.locator('h3', { hasText: 'Websites von InfraOne' }).locator('xpath=following-sibling::div[1]');
+    await webRef.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const refStart = await webRef.evaluate((el) => ({
+        text: el.innerText.replace(/\s+/g, ' '),
+        links: [...el.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+        bilder: [...el.querySelectorAll('img')].map((i) => i.complete && i.naturalWidth > 0),
+    }));
+    pruefe('Start: Website-Referenzen Schaltkraft, Apple Property Group, LWL-Techniker (Bilder geladen, verlinkt), ohne BeerTracker und Höppli',
+        /Schaltkraft AG/.test(refStart.text) && /Apple Property Group AG/.test(refStart.text) && /LWL-Techniker Schweiz GmbH/.test(refStart.text) && !/BeerTracker|Höppli/.test(refStart.text)
+        && refStart.links.join(' ') === 'https://www.schaltkraft.ch https://apple-group.ch https://lwl-techniker.ch' && refStart.bilder.length === 3 && refStart.bilder.every(Boolean),
+        JSON.stringify(refStart));
     const h2 = await page.locator('main h2').allInnerTexts();
     pruefe('Start: Abschnitte in der Reihenfolge Geschäftsfelder, Produkte, Anwendungsfälle, Referenzen, Gründe, FAQ, Kontakt', h2.length >= 7, h2.map((t) => t.replace(/\s+/g, ' ')).join(' | '));
     await ctx.close();
@@ -272,11 +284,42 @@ for (const a of ANSICHTEN) {
     }
     const nachher = await page.locator('#kostenrechner').innerText();
     pruefe('Kostenrechner /cloud-telefonie: Eingabe ändert die Berechnung', vorher !== nachher, '');
+    // [11.12.2026] Inhaber: Telefonie- und Internetpreise inkl. MwSt.; Supportpreise bleiben, wie sie sind (AGB: exkl.)
+    const telSeite = await page.locator('main').innerText();
+    pruefe('Cloud-Telefonie: Preise mit «inkl. MwSt.» (Preisübersicht, Komplettpaket, Kostenrechner, FAQ)',
+        /Fixpreise in CHF inkl\. MwSt\./.test(telSeite) && /pro Monat inkl\. MwSt\., Flatrate inklusive/.test(telSeite) && /inkl\. MwSt\./.test(nachher) && /inkl\. MwSt\. und stehen offen/.test(await page.content()),
+        (nachher.match(/[^\n]*inkl\. MwSt\.[^\n]*/) || [''])[0]);
+    await page.goto(BASIS + '/cloud-telefonie/winterthur', { waitUntil: 'networkidle' });
+    pruefe('Cloud-Telefonie Winterthur (Regionsseite): «Alle Preise inkl. MwSt.»', /Alle Preise inkl\. MwSt\./.test(await page.locator('main').innerText()));
     await page.goto(BASIS + '/ki-telefonassistent', { waitUntil: 'networkidle' });
     const demoFeld = await page.locator('input[type="url"], input[inputmode="url"], input[name*="website" i], input[placeholder*="www" i]').count();
     // Demo-Schnittstelle lebt: unbekannte Scan-Nummer → 404 mit Meldung (kein KI-Aufruf, kein Anruf, keine Kosten)
     const faehig = await page.evaluate(async () => { const r = await fetch('/api/demo/faehigkeiten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scan_id: 'gibt-es-nicht' }) }); return `${r.status} ${(await r.text()).slice(0, 80)}`; });
     pruefe('KI-Demo: Eingabefeld für die Website vorhanden, Demo-Schnittstelle antwortet (unbekannter Scan → 404 mit Meldung)', demoFeld > 0 && /^404 .*fehler/.test(faehig), `Felder ${demoFeld}, API ${faehig}`);
+    await ctx.close();
+}
+
+/* 8. Inhaberentscheide 11.12.2026: Referenzen auf /webdesign und /referenzen, Gründungsjahr auf /ai-information */
+{
+    const { ctx } = await neuerKontext(ANSICHTEN[0]);
+    const page = await ctx.newPage();
+    await page.goto(BASIS + '/webdesign', { waitUntil: 'networkidle' });
+    const collage = await page.locator('section').first().evaluate((el) => [...el.querySelectorAll('a[target="_blank"]')].map((a) => a.getAttribute('href')).sort().join(' '));
+    pruefe('/webdesign: Collage verlinkt Apple Property Group, Elektro-Tel, LWL-Techniker, Schaltkraft (ohne BeerTracker und Höppli)', collage === 'https://apple-group.ch https://lwl-techniker.ch https://www.elektro-tel.ch https://www.schaltkraft.ch', collage);
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(AUS, 'webdesign-collage-1366.png') });
+    const karten = page.locator('#referenzen');
+    await karten.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const kartenInfo = await karten.evaluate((el) => ({ titel: [...el.querySelectorAll('h3')].map((h) => h.textContent.trim()), zitate: el.querySelectorAll('p.italic').length, text: el.innerText }));
+    pruefe('/webdesign: vier Referenzkarten, Zitate nur bei Schaltkraft und Elektro-Tel', kartenInfo.titel.join(' | ') === 'Schaltkraft AG | Elektro-Tel AG | Apple Property Group AG | LWL-Techniker Schweiz GmbH' && kartenInfo.zitate === 2 && !/Höppli|BeerTracker/.test(kartenInfo.text), JSON.stringify({ titel: kartenInfo.titel, zitate: kartenInfo.zitate }));
+    await karten.screenshot({ path: path.join(AUS, 'webdesign-referenzen-1366.png') });
+    await page.goto(BASIS + '/referenzen', { waitUntil: 'networkidle' });
+    const refText = await page.locator('main').innerText();
+    pruefe('/referenzen: Websites Schaltkraft, Apple Property Group, LWL-Techniker, Elektro-Tel (ohne BeerTracker und Höppli)', ['Schaltkraft AG', 'Apple Property Group AG', 'LWL-Techniker Schweiz GmbH', 'Elektro-Tel AG'].every((n) => refText.includes(n)) && !/Höppli|BeerTracker/.test(refText));
+    await page.goto(BASIS + '/ai-information', { waitUntil: 'networkidle' });
+    const ai = await page.locator('main').innerText();
+    pruefe('/ai-information: «Gegründet 2015», Telefonie inkl. MwSt., IT-Support exkl. MwSt.', /Gegründet\s+2015/.test(ai) && /Alle Preise inkl\. MwSt\. Der Preis der Telefonanlage/.test(ai) && /Preise exkl\. MwSt\. Zuschläge/.test(ai));
     await ctx.close();
 }
 

@@ -319,7 +319,8 @@ export function preisUebersicht(): PreisBlock[] {
                 `Anfahrt: CHF ${ANFAHRT_PAUSCHALE} pauschal, in Winterthur und Andelfingen keine Anfahrt`,
                 `IT-Dienstleistungsvertrag (Support und IT-Verwaltung pauschal): ab CHF ${BETREUUNG_GRUNDPAUSCHALE} pro Monat, monatlich kündbar`,
             ],
-            hinweis: 'Zuschläge ausserhalb der Bürozeiten und der Online-Kostenrechner stehen auf /it-support.',
+            // [11.12.2026] Inhaber: nur KI-Telefonassistent und Cloud-Telefonie inkl. MwSt., alles andere exkl. MwSt.
+            hinweis: 'Preise exkl. MwSt. Zuschläge ausserhalb der Bürozeiten und der Online-Kostenrechner stehen auf /it-support.',
         },
         {
             titel: 'Cloud-Telefonie und Internet',
@@ -331,7 +332,7 @@ export function preisUebersicht(): PreisBlock[] {
                 `Internet (iway Glasfaser): 1 Gbit/s CHF ${PREIS_INTERNET_1GBIT}, 10 Gbit/s CHF ${PREIS_INTERNET_10GBIT} pro Monat, feste IP-Adresse CHF ${PREIS_FESTE_IP}`,
                 ...(beispiel ? [`Beispiel 20 Benutzer mit vPBX PLUS, Flatrate Schweiz und EU, 10 Rufnummern, Internet 1 Gbit/s und fester IP: CHF ${beispiel.summe} pro Monat`] : []),
             ],
-            hinweis: 'Der Preis der Telefonanlage gilt pauschal je Benutzerstufe, ohne zusätzliche Grundgebühr. Laufzeit 24 Monate.',
+            hinweis: 'Alle Preise inkl. MwSt. Der Preis der Telefonanlage gilt pauschal je Benutzerstufe, ohne zusätzliche Grundgebühr. Laufzeit 24 Monate.',
         },
         {
             titel: 'OneCall AI (KI-Telefonassistent)',
@@ -350,11 +351,13 @@ export function preisUebersicht(): PreisBlock[] {
             titel: 'Webdesign',
             href: '/webdesign',
             zeilen: WEBDESIGN_PAKETE.map((p) => `${p.name}-Paket: CHF ${chf(p.preis)}`),
+            hinweis: 'Preise exkl. MwSt.',
         },
         {
             titel: 'Digital Signage',
             href: '/digital-signage',
             zeilen: [`Komplettpaket ab CHF ${chf(SIGNAGE_AB_EINMALIG)} einmalig (Display, Mini-Server, Installation, Design, Schulung), keine Abo-Kosten`],
+            hinweis: 'Preis exkl. MwSt.',
         },
         {
             titel: 'InfraOne Central',

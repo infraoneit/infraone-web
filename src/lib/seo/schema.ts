@@ -744,7 +744,8 @@ export function generateAggregateRatingSchema() {
         ratingValue: '5',
         bestRating: '5',
         worstRating: '1',
-        ratingCount: '3',
+        // [11.12.2026] Inhaber: Referenz Höppli Architektur entfernt, damit auch ihre Bewertung (vorher 3)
+        ratingCount: '2',
         review: [
             {
                 '@type': 'Review',
@@ -779,27 +780,6 @@ export function generateAggregateRatingSchema() {
                     bestRating: '5',
                 },
                 reviewBody: 'Von der ersten Idee bis zur fertigen Website lief alles strukturiert und transparent. Die neue Seite ist modern, übersichtlich und leicht zu pflegen. Besonders schätzen wir, dass wir Inhalte selbst anpassen können, ohne jedes Mal extern Hilfe zu brauchen.',
-                itemReviewed: {
-                    '@type': 'Service',
-                    name: 'Webdesign & Website-Entwicklung',
-                    provider: {
-                        '@type': 'Organization',
-                        name: 'InfraOne IT Solutions GmbH',
-                    },
-                },
-            },
-            {
-                '@type': 'Review',
-                author: {
-                    '@type': 'Person',
-                    name: 'Peer Höppli',
-                },
-                reviewRating: {
-                    '@type': 'Rating',
-                    ratingValue: '5',
-                    bestRating: '5',
-                },
-                reviewBody: 'Die Website wurde extrem schnell umgesetzt und bringt unsere Projekte genau so zur Geltung, wie wir es uns vorgestellt haben. Klare Gestaltung, einfache Bedienung und ein sehr gutes Preis-Leistungs-Verhältnis. Wir sind rundum zufrieden.',
                 itemReviewed: {
                     '@type': 'Service',
                     name: 'Webdesign & Website-Entwicklung',

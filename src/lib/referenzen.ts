@@ -6,7 +6,10 @@
  * («Praxis Dr. Muster» usw.) sind KEINE Referenzen und werden nicht verwendet.
  * - Kundenstimmen: die vier Google-Bewertungen aus src/data/testimonials.ts (mit Link auf die Bewertung).
  * - Website-Referenzen: wortgleich aus src/components/pages/WebdesignContent.tsx (Zitate, Namen, Rollen,
- *   Bilder); scripts/s2027-einheit-test.mjs prüft die Gleichheit. Höppli bewusst ohne Adresse (Inhaber-Vorgabe).
+ *   Bilder); scripts/s2027-einheit-test.mjs prüft die Gleichheit.
+ *   [11.12.2026] Inhaber: BeerTracker und Höppli Architektur (winterthur-architekten) entfernt, Apple Property Group AG
+ *   und LWL-Techniker Schweiz GmbH aufgenommen (ohne Zitat: es gibt keine freigegebene Kundenstimme). Name und Branche
+ *   wie auf den Websites selbst, Bildschirmfotos der Startseiten vom 11.12.2026.
  * - Erfolgsgeschichten (Ausgangslage, Problem, Umsetzung, Ergebnis) kommen aus Keystatic
  *   (content/erfolgsgeschichten, Loader src/lib/erfolgsgeschichten.ts) und erscheinen erst mit Freigabe des Kunden.
  *
@@ -43,24 +46,20 @@ export const WEB_REFERENZEN: WebReferenz[] = [
         rolle: 'CEO Schaltkraft AG',
     },
     {
-        id: 'hoeppli',
-        name: 'Höppli Architektur GmbH',
-        branche: 'Architektur & Planung, Winterthur',
-        url: '',
-        bild: '/images/webdesign-hero-refs/webdesign-ref-hoeppli-2026.webp',
-        bildAlt: 'Referenz: Website Höppli Architektur',
-        zitat: 'Die Website wurde extrem schnell umgesetzt und bringt unsere Projekte genau so zur Geltung, wie wir es uns vorgestellt haben. Klare Gestaltung, einfache Bedienung und ein sehr gutes Preis-Leistungs-Verhältnis. Wir sind rundum zufrieden.',
-        autor: 'Peer Höppli',
-        rolle: 'Gründer',
+        id: 'apple-group',
+        name: 'Apple Property Group AG',
+        branche: 'Immobilien, Tägerwilen',
+        url: 'https://apple-group.ch',
+        bild: '/images/webdesign-hero-refs/webdesign-ref-apple-group-2026.webp',
+        bildAlt: 'Referenz: Website Apple Property Group AG',
     },
     {
-        id: 'beertracker',
-        name: 'BeerTracker',
-        // keine Branchenangabe auf der bestehenden Website: bewusst neutral
-        branche: 'Website',
-        url: 'https://beertracker.ch',
-        bild: '/images/webdesign-hero-refs/webdesign-ref-beertracker-2026.webp',
-        bildAlt: 'Referenz: Website BeerTracker',
+        id: 'lwl-techniker',
+        name: 'LWL-Techniker Schweiz GmbH',
+        branche: 'Glasfasertechnik, St. Gallen',
+        url: 'https://lwl-techniker.ch',
+        bild: '/images/webdesign-hero-refs/webdesign-ref-lwl-techniker-2026.webp',
+        bildAlt: 'Referenz: Website LWL-Techniker Schweiz GmbH',
     },
     {
         id: 'elektrotel',
@@ -75,5 +74,5 @@ export const WEB_REFERENZEN: WebReferenz[] = [
     },
 ];
 
-/** Auf der Startseite: Schaltkraft als Parade-Referenz, dazu Höppli und BeerTracker */
-export const STARTSEITE_WEB_REFERENZEN = ['schaltkraft', 'hoeppli', 'beertracker'].map((id) => WEB_REFERENZEN.find((r) => r.id === id)!);
+/** Auf der Startseite: Schaltkraft als Parade-Referenz, dazu Apple Property Group und LWL-Techniker (Inhaber 11.12.2026) */
+export const STARTSEITE_WEB_REFERENZEN = ['schaltkraft', 'apple-group', 'lwl-techniker'].map((id) => WEB_REFERENZEN.find((r) => r.id === id)!);

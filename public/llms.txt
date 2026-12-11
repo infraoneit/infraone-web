@@ -52,6 +52,8 @@ AVV: Auftragsverarbeitungsvertrag (AVV) auf Anfrage.
 
 Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zertifizierter Partner), 3CX, Yeastar; Microsoft Teams Integration moeglich.
 
+Alle Telefonie- und Internetpreise inkl. MwSt.
+
 - vPBX Basic (1-10 User): CHF 15.-/Monat (1-5 Benutzer), CHF 25.-/Monat (6-10 Benutzer)
 - vPBX Plus (1-150 User, alle Funktionen inkl.): CHF 25.- bis CHF 135.-/Monat je nach Tier, ab 61 Benutzer auf Anfrage
 - Flatrate Schweiz: CHF 19.-/Monat (1000 Min Festnetz + 200 Min Mobil)
@@ -75,6 +77,8 @@ Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zert
 
 Professioneller IT-Support fuer KMU und Privatpersonen, Remote und Vor-Ort.
 
+Preise exkl. MwSt.
+
 - Telefon- & Remote-Support: ab CHF 145.-/h (Mindestverrechnung 15 Min)
 - Vor-Ort Privatkunden: ab CHF 145.-/h (Mindestverrechnung 30 Min)
 - Vor-Ort Firma / KMU: ab CHF 157.-/h (Mindestverrechnung 30 Min)
@@ -93,6 +97,8 @@ Professioneller IT-Support fuer KMU und Privatpersonen, Remote und Vor-Ort.
 ## Webdesign
 
 Moderne, SEO-optimierte Websites fuer Schweizer Unternehmen. Technologien: Wix, WordPress, Next.js mit Keystatic CMS.
+
+Preise exkl. MwSt.
 
 - Starter-Paket: CHF 990 (bis 5 Seiten, Wix oder WordPress)
 - KMU-Paket: CHF 2'490 (bis 15 Seiten, individuelles Design, Blog)
@@ -173,7 +179,8 @@ USPs:
 - [Unternehmensinformationen fuer KI-Systeme](https://infraone.ch/ai-information): Fakten, Angebot, Preise und Kontakt auf einer Seite.
 - [Referenz: Schaltkraft AG](https://www.schaltkraft.ch): Elektroinstallationen und Gebaeudetechnik.
 - [Referenz: Elektro-Tel AG](https://www.elektro-tel.ch): Elektro und Telekommunikation.
-- [Referenz: Hoeppli Architektur GmbH](https://winterthur-architekten.netlify.app): Architektur und Planung Winterthur.
+- [Referenz: Apple Property Group AG](https://apple-group.ch): Immobilien, Taegerwilen.
+- [Referenz: LWL-Techniker Schweiz GmbH](https://lwl-techniker.ch): Glasfasertechnik, St. Gallen.
 
 ## Blog
 

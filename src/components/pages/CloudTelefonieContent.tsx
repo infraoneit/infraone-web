@@ -252,7 +252,7 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         </div>
                         <div className="bg-white/20 rounded-2xl p-6 inline-block">
                             <p className="text-4xl md:text-5xl font-bold">CHF 147.–</p>
-                            <p className="text-sm opacity-80">pro Monat, Flatrate inklusive</p>
+                            <p className="text-sm opacity-80">pro Monat inkl. MwSt., Flatrate inklusive</p>
                         </div>
                         <p className="mt-4 text-sm opacity-70">
                             Mit vPBX Plus für volle Funktionalität. Zzgl. einmaliger Installation & Portierung.
@@ -366,15 +366,16 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Transparentes Pricing
                         </h2>
+                        {/* [11.12.2026] Inhaber: Telefonie- und Internetpreise inkl. MwSt. (AGB: sonst exkl.) */}
                         <p className="text-text-secondary">
-                            Keine versteckten Kosten. Volle Flexibilität.
+                            Alle Preise inkl. MwSt. Keine versteckten Kosten. Volle Flexibilität.
                         </p>
                     </AnimatedSection>
 
                     <div className="bg-card rounded-3xl border border-border p-8 lg:p-12 text-center shadow-lg">
                         <h3 className="text-2xl font-bold text-text-primary mb-4">Flatrate-Modelle für KMU</h3>
                         <p className="text-text-secondary mb-8 max-w-xl mx-auto">
-                            Kleine Setups starten bei CHF 20 pro Monat: vPBX Basic für 1 bis 5 Benutzer und eine Rufnummer, ohne Flatrate.
+                            Kleine Setups starten bei CHF 20 pro Monat inkl. MwSt.: vPBX Basic für 1 bis 5 Benutzer und eine Rufnummer, ohne Flatrate.
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">

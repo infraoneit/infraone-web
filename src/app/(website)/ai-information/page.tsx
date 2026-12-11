@@ -117,6 +117,8 @@ export default function AiInformationPage() {
                         <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-[12rem_1fr]">
                             <dt className="font-semibold text-text-primary">Firma</dt>
                             <dd className="text-text-primary">{FIRMA.name}</dd>
+                            <dt className="font-semibold text-text-primary">Gegründet</dt>
+                            <dd className="text-text-primary">{FIRMA.gegruendet}</dd>
                             <dt className="font-semibold text-text-primary">Positionierung</dt>
                             <dd className="text-text-primary">{POSITIONIERUNG.satz}</dd>
                             <dt className="font-semibold text-text-primary">Hauptsitz</dt>

@@ -4,7 +4,8 @@
  *
  * [10.12.2026] S2027 (Sitzung A): neu. Jede Angabe stammt aus der bestehenden Website (Footer, Kontaktseite,
  * Impressum, /unternehmen) oder aus dem Pflichtenheft des Inhabers (claude.txt). Bewusst NICHT enthalten,
- * weil nicht bestätigt: Gründungsjahr (offene Inhaber-Frage S1 #4), Zahl der Mitarbeitenden, Umsatz.
+ * weil nicht bestätigt: Zahl der Mitarbeitenden, Umsatz.
+ * [11.12.2026] Gründungsjahr 2015 vom Inhaber bestätigt (wie Schema foundingDate und llms.txt).
  *
  * Reines TypeScript ohne React- und Next-Importe (Node-Prüfskripte laden die Datei direkt).
  */
@@ -25,6 +26,8 @@ export const FIRMA = {
     antwortzusage: 'Antwort innert einem Arbeitstag',
     /** Einzige bestätigte Kundenzahl (S1-offene-zahlen.md, Abschnitt D) */
     kunden: 'rund 100 KMU',
+    /** Gründungsjahr (Inhaber 11.12.2026; gleich wie foundingDate im Schema und «Gegruendet: 2015» in llms.txt) */
+    gegruendet: '2015',
     hauptsitz: { strasse: 'Rudolf-Diesel-Strasse 25', plz: '8404', ort: 'Winterthur', kanton: 'Zürich', land: 'Schweiz' },
     /** Tätigkeitsgebiet wie auf der Website (Regionsseiten, Kontakt) */
     gebiet: 'Deutschschweiz, Schwerpunkt Winterthur, Zürich, Thurgau, Schaffhausen und Ostschweiz',
