@@ -170,7 +170,7 @@ export const BRANCHEN: Branche[] = [
         slug: 'arztpraxis',
         metaTitel: 'KI-Telefonassistent für Arztpraxen | InfraOne',
         metaBeschreibung:
-            'Für Arztpraxen: Der KI-Telefonassistent entlastet den Empfang, beantwortet Fragen zu Öffnungszeiten und Ablauf und nimmt Anliegen auf – ohne Aufzeichnung.',
+            'Für Arztpraxen: Der KI-Telefonassistent entlastet den Empfang, beantwortet Fragen zu Öffnungszeiten und Ablauf und nimmt Anliegen auf, ohne Aufzeichnung.',
         name: 'Arztpraxis',
         teaser: 'Den Empfang während der Sprechstunde entlasten, ohne medizinische Auskünfte.',
         h1: 'KI-Telefonassistent für Arztpraxen',
@@ -241,7 +241,7 @@ export const BRANCHEN: Branche[] = [
             titel: 'Konzentration gegen Erreichbarkeit',
             absaetze: [
                 'Treuhandarbeit braucht Konzentration: Abschlüsse, Steuererklärungen, Lohnläufe. Gleichzeitig erwarten Mandanten, dass jemand abnimmt. In den Wochen vor den Fristen prallt beides aufeinander, und kleine Büros haben keinen eigenen Empfang.',
-                'Der Assistent nimmt die Anrufe an, die sonst das Team aus der Arbeit reissen. Er beantwortet, was allgemein gilt – welche Unterlagen gebraucht werden, wie man sie einreicht, wann das Büro erreichbar ist – und hält alles andere für die zuständige Person fest.',
+                'Der Assistent nimmt die Anrufe an, die sonst das Team aus der Arbeit reissen. Er beantwortet, was allgemein gilt (welche Unterlagen gebraucht werden, wie man sie einreicht, wann das Büro erreichbar ist), und hält alles andere für die zuständige Person fest.',
             ],
         },
         anrufe: [
@@ -307,7 +307,7 @@ export const BRANCHEN: Branche[] = [
             titel: 'Viele Objekte, viele Anrufe',
             absaetze: [
                 'Eine Bewirtschaftung erhält Anrufe aus jedem Objekt, das sie betreut: Die Waschmaschine ist defekt, der Storen klemmt, im Treppenhaus brennt kein Licht. Dazu kommen Interessenten für freie Wohnungen, Handwerker mit Rückfragen und Eigentümer.',
-                'Der Assistent nimmt jede Meldung vollständig auf, mit Adresse, Stockwerk und Rückrufnummer, und schickt sie an die richtige Stelle. Echte Notfälle wie ein Wasserschaden gehen sofort an Ihre Notfallnummer – auch nachts und am Wochenende.',
+                'Der Assistent nimmt jede Meldung vollständig auf, mit Adresse, Stockwerk und Rückrufnummer, und schickt sie an die richtige Stelle. Echte Notfälle wie ein Wasserschaden gehen sofort an Ihre Notfallnummer, auch nachts und am Wochenende.',
             ],
         },
         anrufe: [

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { BASE_URL } from '@/lib/constants';
 
 /** Vorhandenes OG-Bild des Bereichs (1200×630) */
-export const KI_OG_BILD = '/og/ki-telefonassistent.png';
+// [10.12.2026] S2027-C: Bild mit Produktname «OneCall AI», neuer Dateiname (Cache)
+export const KI_OG_BILD = '/og/ki-telefonassistent-onecall.png';
 
 interface MetaEingabe {
     /** Pfad ab Domain, z. B. /ki-telefonassistent/funktionen */
@@ -37,7 +38,7 @@ export function kiMetadata({ pfad, titel, beschreibung, keywords, noindex }: Met
             siteName: 'InfraOne IT Solutions',
             title: titel,
             description: beschreibung,
-            images: [{ url: KI_OG_BILD, width: 1200, height: 630, alt: 'KI-Telefonassistent für Schweizer KMU – InfraOne' }],
+            images: [{ url: KI_OG_BILD, width: 1200, height: 630, alt: 'OneCall AI, der KI-Telefonassistent für Schweizer KMU, von InfraOne' }],
         },
         twitter: {
             card: 'summary_large_image',

@@ -1,0 +1,169 @@
+/* Prozessgrafik «So läuft ein Anruf mit OneCall AI» (S2027-C, 10.12.2026).
+   Dezente, funktionale Bewegung: Ein Lichtpunkt läuft der Verbindungslinie entlang von Stufe zu Stufe
+   (Signal fliesst). Mobil vertikal, ab 1024 px horizontal. Bei «Bewegung reduzieren» steht alles still. */
+
+.ablauf {
+    --abstand: 1rem;
+    --pad: 1rem;
+    --knoten: 2.5rem;
+    --takt: 6s;
+}
+
+@media (min-width: 1024px) {
+    .ablauf {
+        --abstand: 1.25rem;
+        --pad: 1.25rem;
+        --knoten: 3rem;
+    }
+}
+
+/* Verbindung von einem Knoten zum nächsten: mobil nach unten, ab lg nach rechts */
+.linie {
+    position: absolute;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 999px;
+    /* mobil: senkrecht ab Knotenmitte bis zum nächsten Knoten */
+    left: calc(var(--pad) + var(--knoten) / 2 - 1px);
+    top: calc(var(--pad) + var(--knoten));
+    width: 2px;
+    height: calc(100% - var(--knoten) + var(--abstand));
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.linieGestrichelt,
+.linieMobilGestrichelt {
+    background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--primary) 55%, transparent) 0 6px, transparent 6px 12px);
+}
+
+/* Lichtpunkt */
+.linie::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .linie::after {
+        animation: flussSenkrecht var(--takt) ease-in-out infinite;
+        animation-delay: var(--verzug, 0s);
+    }
+}
+
+@keyframes flussSenkrecht {
+    0% {
+        top: -40%;
+        opacity: 0;
+    }
+    4% {
+        opacity: 1;
+    }
+    22% {
+        top: 100%;
+        opacity: 1;
+    }
+    23%,
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .linie {
+        left: calc(var(--pad) + var(--knoten));
+        top: calc(var(--pad) + var(--knoten) / 2 - 1px);
+        width: calc(100% + var(--abstand) - var(--knoten));
+        height: 2px;
+    }
+
+    .linieMobilGestrichelt {
+        background: color-mix(in oklab, var(--primary) 35%, transparent);
+    }
+
+    .linieGestrichelt {
+        background: repeating-linear-gradient(to right, color-mix(in oklab, var(--primary) 55%, transparent) 0 6px, transparent 6px 12px);
+    }
+
+    .linie::after {
+        top: 0;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(to right, transparent, var(--primary), transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .linie::after {
+            animation-name: flussWaagrecht;
+        }
+    }
+
+    /* Abzweig unter «Verarbeiten»: senkrecht nach unten in die Weiterleitung */
+    .linieAbzweig {
+        left: calc(var(--pad) + var(--knoten) / 2 - 1px);
+        top: calc(-1 * var(--abstand));
+        width: 2px;
+        height: calc(var(--abstand) + var(--pad));
+        background: repeating-linear-gradient(to bottom, color-mix(in oklab, var(--primary) 55%, transparent) 0 6px, transparent 6px 12px);
+    }
+
+    .linieAbzweig::after {
+        left: 0;
+        top: -40%;
+        width: 100%;
+        height: 40%;
+        background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .linieAbzweig::after {
+            animation-name: flussSenkrecht;
+        }
+    }
+}
+
+@keyframes flussWaagrecht {
+    0% {
+        left: -40%;
+        opacity: 0;
+    }
+    4% {
+        opacity: 1;
+    }
+    22% {
+        left: 100%;
+        opacity: 1;
+    }
+    23%,
+    100% {
+        left: 100%;
+        opacity: 0;
+    }
+}
+
+/* Knoten der aktiven Stufe leuchtet kurz auf, wenn das Signal ankommt */
+@media (prefers-reduced-motion: no-preference) {
+    .knotenPuls {
+        animation: knoten var(--takt) ease-out infinite;
+        animation-delay: var(--verzug, 0s);
+    }
+}
+
+@keyframes knoten {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+    3% {
+        box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+    }
+    16% {
+        box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+}

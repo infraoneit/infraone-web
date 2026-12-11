@@ -9,9 +9,10 @@ import { branche } from '@/components/ki-telefonassistent/inhalte/branchen';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { InEntwicklungBadge } from '@/components/ki-telefonassistent/InEntwicklung';
 import { generateItemListSchema } from '@/lib/seo/schema';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 const PFAD = `${KI_BASIS}/anwendungen`;
-const TITEL = 'Anwendungen des KI-Telefonassistenten | InfraOne';
+const TITEL = `Anwendungen des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
 const BESCHREIBUNG =
     'Erreichbarkeit, Auskunft, Anliegen erfassen, Terminbuchung und Notfall: So setzen Schweizer KMU den KI-Telefonassistenten im Alltag ein, mit Beispielen.';
 
@@ -59,10 +60,10 @@ export default function AnwendungenSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="Anwendungen"
-                titel="Wofür KMU den KI-Telefonassistenten einsetzen"
+                titel={`Wofür KMU den KI-Telefonassistenten ${PRODUKT} einsetzen`}
                 lead={
                     <p>
-                        Der KI-Telefonassistent übernimmt am Telefon fünf Aufgaben: erreichbar sein, Auskunft geben, Anliegen erfassen, Terminwünsche aufnehmen und Notfälle weitermelden. Oft kommt mehreres zusammen – hier sehen Sie, wie jede Aufgabe im Alltag aussieht.
+                        Der KI-Telefonassistent übernimmt am Telefon fünf Aufgaben: erreichbar sein, Auskunft geben, Anliegen erfassen, Terminwünsche aufnehmen und Notfälle weitermelden. Oft kommt mehreres zusammen. Hier sehen Sie, wie jede Aufgabe im Alltag aussieht.
                     </p>
                 }
             />

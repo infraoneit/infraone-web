@@ -54,7 +54,7 @@ const alternativen = [
     {
         titel: 'Wann ein Sprachmenü sinnvoll ist',
         text: [
-            'Ein klassisches Sprachmenü – «Drücken Sie 1 für …» – verteilt Anrufe zuverlässig auf Abteilungen. Es beantwortet aber keine Fragen und nimmt keine Anliegen auf, und wessen Anliegen in keine Kategorie passt, drückt sich durch das Menü.',
+            'Ein klassisches Sprachmenü («Drücken Sie 1 für …») verteilt Anrufe zuverlässig auf Abteilungen. Es beantwortet aber keine Fragen und nimmt keine Anliegen auf, und wessen Anliegen in keine Kategorie passt, drückt sich durch das Menü.',
             'Der Assistent ersetzt den Tastendruck durch ein Gespräch: Die anrufende Person sagt, worum es geht. In der Cloud-Telefonie von InfraOne lassen sich Sprachmenü und Assistent auch kombinieren.',
         ],
     },
@@ -151,7 +151,7 @@ export default function VergleichSeite() {
                         Wenn fast jeder Anruf eine persönliche Beratung oder einen Entscheid braucht, hilft ein Assistent nur am Rand. Wenn Ihre Kundschaft vor allem in anderen Sprachen als Schweizerdeutsch, Hochdeutsch oder Englisch anruft, ist er heute nicht die passende Lösung. Und wenn bei Ihnen kaum Anrufe verloren gehen, reicht vielleicht der Anrufbeantworter.
                     </p>
                     <p>
-                        Ob es sich lohnt, rechnen Sie am besten mit Ihren eigenen Zahlen im <a href={`${KI_BASIS}/preise#rechner`}>Rechner «Was kostet ein verpasster Anruf?»</a> nach – und hören Sie im Testanruf, wie der Assistent mit Ihrer Website klingt.
+                        Ob es sich lohnt, rechnen Sie am besten mit Ihren eigenen Zahlen im <a href={`${KI_BASIS}/preise#rechner`}>Rechner «Was kostet ein verpasster Anruf?»</a> nach und hören Sie im Testanruf, wie der Assistent mit Ihrer Website klingt.
                     </p>
                 </Prosa>
             </Abschnitt>

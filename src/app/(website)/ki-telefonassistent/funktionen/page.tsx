@@ -10,9 +10,10 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { InEntwicklungBadge } from '@/components/ki-telefonassistent/InEntwicklung';
 import { MitKiAnbieterLink } from '@/components/ki-telefonassistent/KiAnbieter';
 import { generateItemListSchema } from '@/lib/seo/schema';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 const PFAD = `${KI_BASIS}/funktionen`;
-const TITEL = 'Funktionen des KI-Telefonassistenten | InfraOne';
+const TITEL = `Funktionen des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
 const BESCHREIBUNG =
     // AUFTRAG-114: SMS-Bestätigung wieder verfügbar
     'Alle Funktionen des KI-Telefonassistenten: Mundart, Anliegen erfassen, Terminwünsche, Weiterleitung, Notfall, SMS, Wissen aus der Website und Telefonie.';
@@ -42,10 +43,10 @@ export default function FunktionenSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="Funktionen"
-                titel="Was der KI-Telefonassistent kann"
+                titel={`Was der KI-Telefonassistent ${PRODUKT} kann`}
                 lead={
                     <p>
-                        Der KI-Telefonassistent nimmt Anrufe für Ihren Betrieb entgegen, beantwortet Fragen und hält Anliegen fest – auf Schweizerdeutsch, Hochdeutsch oder Englisch. Hier finden Sie alle Funktionen nach Themen geordnet, jeweils mit einem kurzen Beispiel, wie es sich am Telefon anhört.
+                        Der KI-Telefonassistent nimmt Anrufe für Ihren Betrieb entgegen, beantwortet Fragen und hält Anliegen fest, auf Schweizerdeutsch, Hochdeutsch oder Englisch. Hier finden Sie alle Funktionen nach Themen geordnet, jeweils mit einem kurzen Beispiel, wie es sich am Telefon anhört.
                     </p>
                 }
                 unterLead={

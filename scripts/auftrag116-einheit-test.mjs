@@ -71,6 +71,8 @@ const liste = await lade('src/lib/seo/seitenliste.ts');
 const lastmod = await lade('src/lib/seo/lastmod.ts');
 const schema = await lade('src/lib/seo/schema.ts');
 const hub = await lade('src/components/ki-telefonassistent/hub-texte.ts');
+// [10.12.2026] S2027-C: Produktname «OneCall AI» (H1, Kapsel, Titel des Hubs bewusst geändert; P4 unten nachgeführt)
+const produkt = await lade('src/lib/ki-produkt.ts');
 const preise = await lade('src/lib/ki-telefonassistent-preise.ts');
 const regionen = await lade('src/lib/regionen.ts');
 const indexnow = await lade('src/lib/seo/indexnow.ts');
@@ -300,18 +302,29 @@ const sollAntwort = norm(/Erster Absatz[^\n]*:\n\s*`([^`]+)`/.exec(p4)?.[1] ?? '
 const sollTesten = norm(/Zweiter Absatz \(`[^`]*`\):\n\s*`([^`]+)`/.exec(p4)?.[1] ?? '');
 const PREIS = `${preise.WAEHRUNG} ${preise.chf(preise.abPreis())}`;
 pruefe('P4: Überzeile wortgleich', hub.HUB_UEBERZEILE === sollUeberzeile, hub.HUB_UEBERZEILE);
-pruefe('P4: H1 wortgleich', hub.HUB_H1 === sollH1, hub.HUB_H1);
-pruefe(`P4: Kapsel wortgleich, {PREIS} = WAEHRUNG + chf(abPreis()) = «${PREIS}»`, !!sollAntwort && hub.hubAntwort() === sollAntwort.replace('{PREIS}', PREIS), hub.hubAntwort());
-pruefe('P4: Satz ohne Preis-Teil endet nach «Betrieb in der Schweiz.», wenn PREISE_FREIGEGEBEN false wäre', /PREISE_FREIGEGEBEN \? `, ab \$\{WAEHRUNG\} \$\{chf\(abPreis\(\)\)\} pro Monat` : ''/.test(lies('src/components/ki-telefonassistent/hub-texte.ts')) && sollAntwort.includes('Betrieb in der Schweiz, ab {PREIS} pro Monat.'));
-pruefe('P4: zweiter Absatz wortgleich', hub.HUB_TESTEN === sollTesten, hub.HUB_TESTEN);
+// [10.12.2026] S2027-C: H1 = «OneCall AI: der KI-Telefonassistent für Schweizer KMU» (Produktname plus Gattungsbegriff; vorher sollH1 aus AUFTRAG-116)
+pruefe('P4 (S2027-C): H1 = Produktname plus Gattungsbegriff, Suchbegriff «KI-Telefonassistent für Schweizer KMU» bleibt', hub.HUB_H1 === `${produkt.PRODUKT}: der ${produkt.GATTUNG} für Schweizer KMU` && hub.HUB_H1.includes('KI-Telefonassistent für Schweizer KMU') && !!sollH1, hub.HUB_H1);
+// [10.12.2026] S2027-C: Kapsel wie AUFTRAG-116, aber mit Produktname am Anfang und «inkl. MwSt.» nach dem Preis
+const sollAntwortS2027 = sollAntwort.replace('Der KI-Telefonassistent von InfraOne nimmt', `${produkt.PRODUKT}, der KI-Telefonassistent von InfraOne, nimmt`).replace('{PREIS} pro Monat.', `{PREIS} pro Monat ${preise.MWST_HINWEIS}`.replace(/\.?$/, '.'));
+pruefe(`P4 (S2027-C): Kapsel wortgleich (AUFTRAG-116 plus Produktname und MwSt.), {PREIS} = WAEHRUNG + chf(abPreis()) = «${PREIS}»`, !!sollAntwort && hub.hubAntwort() === sollAntwortS2027.replace('{PREIS}', PREIS), hub.hubAntwort());
+pruefe('P4: Satz ohne Preis-Teil endet nach «Betrieb in der Schweiz.», wenn PREISE_FREIGEGEBEN false wäre', /PREISE_FREIGEGEBEN \? `, ab \$\{WAEHRUNG\} \$\{chf\(abPreis\(\)\)\} pro Monat \$\{MWST_HINWEIS\}` : ''/.test(lies('src/components/ki-telefonassistent/hub-texte.ts')) && /Betrieb in der Schweiz\$\{preis\}`\.replace\(\/\\\.\?\$\/, '\.'\)/.test(lies('src/components/ki-telefonassistent/hub-texte.ts')) && sollAntwort.includes('Betrieb in der Schweiz, ab {PREIS} pro Monat.'));
+// [10.12.2026] S2027-C: zweiter Absatz ohne Gedankenstrich («. Kostenlos» statt « – kostenlos»)
+pruefe('P4 (S2027-C): zweiter Absatz wortgleich bis auf den Gedankenstrich', hub.HUB_TESTEN === sollTesten.replace(' – kostenlos', '. Kostenlos'), hub.HUB_TESTEN);
 const woerter = hub.hubAntwort().split(/\s+/).filter(Boolean).length;
 pruefe(`P4: Kapsel 40–60 Wörter (${woerter})`, woerter >= 40 && woerter <= 60);
 pruefe('P4: kein Preis-Literal im Hub und in hub-texte.ts (Preis nur aus der Konstante)', !/CHF\s*49|\b49\b/.test(codeZeilen(lies('src/components/ki-telefonassistent/hub-texte.ts')).join('\n')) && !/CHF\s*49/.test(hubSeite));
 // [01.11.2026] AUFTRAG-116 (Nachtrag N1): Kapsel auf dem Handy eine Stufe kleiner, zweiter Absatz erst ab sm sichtbar (bleibt im DOM)
-pruefe('P4/N1: Hero-Markup — Überzeile mit Punkt, H1, <p id="antwort"> (text-base sm:text-lg md:text-xl), zweiter Absatz «hidden sm:block»', /motion-safe:animate-ping[\s\S]{0,200}\{HUB_UEBERZEILE\}/.test(hubSeite) && /<h1 className="mt-5 [^"]*">\s*\{HUB_H1\}\s*<\/h1>/.test(hubSeite) && /<p id="antwort" className="mt-5 text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-\[38rem\]">\s*\{hubAntwort\(\)\}\s*<\/p>/.test(hubSeite) && /<p className="hidden sm:block mt-4 text-base md:text-lg text-text-secondary max-w-\[38rem\]">\{HUB_TESTEN\}<\/p>/.test(hubSeite));
+pruefe('P4/N1: Hero-Markup — Überzeile mit Punkt, H1, <p id="antwort"> (text-base sm:text-lg md:text-xl), zweiter Absatz «hidden sm:block»', /motion-safe:animate-ping[\s\S]{0,200}\{HUB_UEBERZEILE\}/.test(hubSeite) && /<h1 className="mt-5 [^"]*">\s*(\{\/\*[^*]*\*\/\}\s*)?<span className="text-primary-hover dark:text-primary">\{PRODUKT\}<\/span>\s*\{HUB_H1\.slice\(PRODUKT\.length, HUB_H1\.indexOf\(GATTUNG\)\)\}\s*<br className="hidden lg:inline" \/>\s*<span className="lg:whitespace-nowrap">\{GATTUNG\}<\/span>\s*\{HUB_H1\.slice\(HUB_H1\.indexOf\(GATTUNG\) \+ GATTUNG\.length\)\}\s*<\/h1>/.test(hubSeite) && /<p id="antwort" className="mt-5 text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-\[38rem\]">\s*\{hubAntwort\(\)\}\s*<\/p>/.test(hubSeite) && /<p className="hidden sm:block mt-4 text-base md:text-lg text-text-secondary max-w-\[38rem\]">\{HUB_TESTEN\}<\/p>/.test(hubSeite));
 const hubAlt = ausHead('src/app/(website)/ki-telefonassistent/page.tsx').replace(/\r\n/g, '\n');
-const unveraendert = [/const TITEL = [^\n]+/, /const BESCHREIBUNG =\n[^\n]+/, /keywords: \[[^\n]+/, /kiSeitenSchemas\(KI_BASIS, '[^']+'/, /<KiDemo turnstileSiteKey=\{turnstileSiteKey\} begruessungNachStimme=\{begruessungNachStimme\}>/].filter((re) => re.exec(hubAlt)?.[0] !== re.exec(hubSeite)?.[0]);
-pruefe('P4: Titel, Beschreibung, Keywords, kiSeitenSchemas-Name und Demo-Widget unverändert (gegen 0cdaeff)', unveraendert.length === 0, unveraendert.map(String).join(', '));
+// [10.12.2026] S2027-C: Titel, Beschreibung, Keywords und Schema-Name bewusst mit Produktname; Demo-Widget unverändert
+const unveraendert = [/<KiDemo turnstileSiteKey=\{turnstileSiteKey\} begruessungNachStimme=\{begruessungNachStimme\}>/].filter((re) => re.exec(hubAlt)?.[0] !== re.exec(hubSeite)?.[0]);
+pruefe('P4: Demo-Widget unverändert eingebunden (gegen 0cdaeff)', unveraendert.length === 0, unveraendert.map(String).join(', '));
+pruefe(
+    'P4 (S2027-C): Titel «KI-Telefonassistent OneCall AI für Schweizer KMU | InfraOne», Beschreibung mit Produktname und Preis aus der Konstante, Keywords behalten «KI-Telefonassistent»',
+    /const TITEL = `\$\{GATTUNG\} \$\{PRODUKT\} für Schweizer KMU \| InfraOne`;/.test(hubSeite) &&
+        /const BESCHREIBUNG = `\$\{PRODUKT\}, der \$\{GATTUNG\} für KMU, [^`]*\$\{WAEHRUNG\} \$\{chf\(abPreis\(\)\)\}[^`]*\$\{MWST_HINWEIS\}`;/.test(hubSeite) &&
+        /keywords: \['KI-Telefonassistent', 'OneCall AI', 'KI-Telefonassistent Schweiz'/.test(hubSeite),
+);
 
 /* ------------------------------------------------------------------ */
 /* P5 — Interne Links und Footer                                        */

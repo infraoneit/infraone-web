@@ -7,9 +7,10 @@ import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brot
 import { Abschnitt, AbschlussCta, FaqListe, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
 import { ALLE_FAQ, FAQ_KATEGORIEN, faqFuerSchema } from '@/components/ki-telefonassistent/inhalte/faq';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
+import { PRODUKT } from '@/lib/ki-produkt';
 
 const PFAD = `${KI_BASIS}/faq`;
-const TITEL = 'FAQ zum KI-Telefonassistenten | InfraOne';
+const TITEL = `FAQ zum KI-Telefonassistenten ${PRODUKT} | InfraOne`;
 const BESCHREIBUNG =
     'Antworten zu Mundart, Datenschutz, Notfällen, Rufumleitung, eigener Nummer, Terminen, SMS, Kosten und Testanruf beim KI-Telefonassistenten von InfraOne.';
 
@@ -27,7 +28,7 @@ export default function FaqSeite() {
                 pfad={PFAD}
                 krumen={krumen}
                 eyebrow="Häufige Fragen"
-                titel="Häufige Fragen zum KI-Telefonassistenten"
+                titel={`Häufige Fragen zum KI-Telefonassistenten ${PRODUKT}`}
                 lead={
                     <p>
                         Hier finden Sie Antworten auf die Fragen, die sich vor dem Entscheid für einen KI-Telefonassistenten stellen: ob der Assistent Mundart versteht, ob Sie Ihre Nummer behalten, was bei Notfällen passiert, was er kostet und wie es um den Datenschutz steht. Fehlt Ihre Frage, rufen Sie uns an oder testen Sie den Assistenten direkt.

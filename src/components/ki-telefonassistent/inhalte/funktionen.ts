@@ -49,7 +49,7 @@ export const FUNKTIONS_GRUPPEN: FunktionsGruppe[] = [
             {
                 id: 'haltung',
                 titel: 'Haltung und Grenzen nach Ihren Vorgaben',
-                text: 'Sie legen fest, wie der Assistent auftritt: förmlich oder locker, knapp oder ausführlich. Themen, über die er nicht sprechen soll, schliessen Sie aus – dann nimmt er das Anliegen auf und verweist an Ihr Team.',
+                text: 'Sie legen fest, wie der Assistent auftritt: förmlich oder locker, knapp oder ausführlich. Themen, über die er nicht sprechen soll, schliessen Sie aus. Dann nimmt er das Anliegen auf und verweist an Ihr Team.',
                 beispiel: {
                     sprache: 'de',
                     zeilen: [
@@ -241,7 +241,7 @@ export const FUNKTIONS_GRUPPEN: FunktionsGruppe[] = [
             {
                 id: 'website',
                 titel: 'Lernt aus Ihrer Website',
-                text: 'Wir lesen Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten – genau so, wie Sie es im Testanruf in einer Minute erleben.',
+                text: 'Wir lesen Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten, genau so, wie Sie es im Testanruf in einer Minute erleben.',
                 beispiel: {
                     sprache: 'gsw',
                     zeilen: [
