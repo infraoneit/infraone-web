@@ -20,7 +20,8 @@ let ok = 0;
 let fehl = 0;
 let zentralPrefetch = 0;
 function pruefe(name, bedingung, detail = '') {
-    bedingung ? ok++ : fehl++;
+    if (bedingung) ok++;
+    else fehl++;
     const zeile = `${bedingung ? 'PASS' : 'FAIL'}  ${name}${detail ? ' | ' + detail : ''}`;
     ergebnisse.push(zeile);
     console.log(zeile);
