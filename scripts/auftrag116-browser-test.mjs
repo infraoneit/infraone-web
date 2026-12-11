@@ -454,14 +454,18 @@ try {
             const pfad = u.loc.replace('https://infraone.ch', '') || '/';
             return !LM.seiten[pfad] || Date.parse(u.lastmod) !== Date.parse(LM.seiten[pfad].geaendert);
         });
-        check(`P2 /sitemap.xml: 78 URLs, jede lastmod = Git-Datum aus lastmod.json, ${verschieden} verschiedene Daten (nicht mehr eine Build-Zeit)`, urls.length === 78 && abweichendLm.length === 0 && verschieden >= 5, abweichendLm.map((u) => u.loc).join(', ') || `${urls.length} URLs`);
+        // [11.12.2026] S2027 (Sitzung A): /produkte, /referenzen, /ai-information (und nach Sitzung B /produkte/infraone-central)
+        // kommen hinzu. Soll = alle 78 bisherigen plus die Seiten aus lastmod.json (dieselbe Seitenliste wie die Sitemap).
+        const sollUrls = Math.max(78, Object.keys(LM.seiten).length);
+        check(`P2 /sitemap.xml: ${sollUrls} URLs (78 bisherige plus S2027), jede lastmod = Git-Datum aus lastmod.json, ${verschieden} verschiedene Daten (nicht mehr eine Build-Zeit)`, urls.length === sollUrls && abweichendLm.length === 0 && verschieden >= 5, abweichendLm.map((u) => u.loc).join(', ') || `${urls.length} URLs`);
         check('P2 /sitemap.xml: lastmod des Hubs = letzter Commit seiner Quellen (lastmod.json)', !!hubLm && Date.parse(hubLm) === Date.parse(LM.seiten[KI_BASIS].geaendert), `${hubLm} = ${LM.seiten[KI_BASIS].geaendert}`);
         const key = await fetch(`${BASE}/${INDEXNOW_KEY}.txt`);
         const keyText = await key.text();
         check('P7 Schlüsseldatei wird ausgeliefert (200, Inhalt = Schlüssel)', key.status === 200 && keyText === INDEXNOW_KEY, `${key.status} ${keyText}`);
         const llms = await fetch(`${BASE}/llms.txt`);
         const llmsText = await llms.text();
-        check('P1 /llms.txt wird ausgeliefert (200), beginnt mit «# InfraOne IT Solutions», endet mit «Aktualisiert: 2026-11-01»', llms.status === 200 && llmsText.startsWith('# InfraOne IT Solutions') && llmsText.trimEnd().endsWith('Aktualisiert: 2026-11-01'));
+        // [11.12.2026] S2027 (Sitzung A): llms.txt neu datiert (wie P1 im Einheitstest)
+        check('P1 /llms.txt wird ausgeliefert (200), beginnt mit «# InfraOne IT Solutions», endet mit «Aktualisiert: 2026-12-11»', llms.status === 200 && llmsText.startsWith('# InfraOne IT Solutions') && llmsText.trimEnd().endsWith('Aktualisiert: 2026-12-11'));
     }
 } finally {
     await browser.close();
