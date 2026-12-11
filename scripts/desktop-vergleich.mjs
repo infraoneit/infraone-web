@@ -54,6 +54,13 @@ if (MODUS === 'erfassen') {
                             await new Promise((r) => setTimeout(r, 110));
                         }
                         window.scrollTo(0, 0);
+                        // SVG-Animationen (Puls und Linien der Regionskarte) laufen an CSS vorbei: auf Zeit 0 anhalten
+                        document.querySelectorAll('svg').forEach((svg) => {
+                            try {
+                                svg.pauseAnimations();
+                                svg.setCurrentTime(0);
+                            } catch {}
+                        });
                         await new Promise((r) => setTimeout(r, 400));
                     });
                 await rollen();
