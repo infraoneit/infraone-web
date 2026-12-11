@@ -13,7 +13,8 @@ import path from 'node:path';
 const [WT, AUS] = process.argv.slice(2);
 const require = createRequire(path.join(WT, 'package.json'));
 const { chromium } = require('playwright-core');
-const BASIS = 'http://localhost:3030';
+// [11.12.2026] S2027 gesamt: Adresse als drittes Argument, Vorgabe bleibt die Vorschau von Sitzung A
+const BASIS = process.argv[4] ?? 'http://localhost:3030';
 const CENTRAL_SICHTBAR = /^export const CENTRAL_SICHTBAR = true;$/m.test(readFileSync(path.join(WT, 'src', 'lib', 'central-sichtbarkeit.ts'), 'utf8'));
 console.log(`INFO  Schalter CENTRAL_SICHTBAR = ${CENTRAL_SICHTBAR}`);
 /** Betreff für den Formulartest: Demo-Anfrage Central nur bei sichtbarem Central */

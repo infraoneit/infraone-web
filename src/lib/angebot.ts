@@ -47,6 +47,8 @@ import {
     PREIS_INTERNET_1GBIT,
 } from '@/lib/telefonie-paket';
 import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
+// [11.12.2026] S2027 gesamt: Produktname aus einer Quelle (Sitzung C), damit ein Namensentscheid an einer Stelle greift
+import { GATTUNG, PRODUKT } from '@/lib/ki-produkt';
 
 /** Adresse der Produktseite InfraOne Central (entsteht in Sitzung B). Verlinkt nur bei CENTRAL_SICHTBAR. */
 export const CENTRAL_PFAD = '/produkte/infraone-central';
@@ -173,7 +175,7 @@ export const GESCHAEFTSFELDER: Geschaeftsfeld[] = [
         leistungen: [
             { titel: 'Cloud-Telefonie', href: '/cloud-telefonie', kurz: 'Telefonanlagen mit Peoplefone, 3CX und Yeastar, dazu Internet von iway.', icon: 'Phone', technik: 'Peoplefone · 3CX · Yeastar · iway' },
             { titel: 'Microsoft Teams Telefonie', href: '/cloud-telefonie/ms-teams', kurz: 'Microsoft Teams als Telefonanlage, zum Beispiel per Direct Routing über Peoplefone.', icon: 'Users', technik: 'Direct Routing · Peoplefone' },
-            { titel: 'OneCall AI', href: KI_BASIS, kurz: 'Der KI-Telefonassistent nimmt Anrufe an, wenn niemand Zeit hat.', icon: 'AudioLines', produkt: true, badge: NEU },
+            { titel: PRODUKT, href: KI_BASIS, kurz: 'Der KI-Telefonassistent nimmt Anrufe an, wenn niemand Zeit hat.', icon: 'AudioLines', produkt: true, badge: NEU },
         ],
     },
     {
@@ -246,8 +248,8 @@ export function oneCallAbPreisText(): string {
 const ALLE_PRODUKTE: Produkt[] = [
     {
         id: 'onecall-ai',
-        name: 'OneCall AI',
-        gattung: 'KI-Telefonassistent',
+        name: PRODUKT,
+        gattung: GATTUNG,
         href: KI_BASIS,
         icon: 'AudioLines',
         kurz: 'Nimmt Anrufe entgegen, wenn niemand Zeit hat, und schickt nach jedem Gespräch eine Notiz per E-Mail.',
@@ -376,7 +378,7 @@ export function preisUebersicht(): PreisBlock[] {
             hinweis: 'Alle Preise inkl. MwSt. Der Preis der Telefonanlage gilt pauschal je Benutzerstufe, ohne zusätzliche Grundgebühr. Laufzeit 24 Monate.',
         },
         {
-            titel: 'OneCall AI (KI-Telefonassistent)',
+            titel: `${PRODUKT} (${GATTUNG})`,
             href: KI_PREISE_PFAD,
             zeilen: [
                 ...PAKETE.map((p) =>

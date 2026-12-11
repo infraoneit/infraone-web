@@ -79,11 +79,13 @@ function treffer(text) {
 /* ================================================================== */
 /* a) ohne Server                                                       */
 /* ================================================================== */
-const schalterQuelle = lies('src/lib/central-sichtbarkeit.ts');
+// [11.12.2026] S2027 gesamt: Unter Windows checkt Git die Datei mit CRLF aus (core.autocrlf), im Repository steht LF.
+// Geprüft wird deshalb der Inhalt mit vereinheitlichten Zeilenenden, nicht die Arbeitskopie Byte für Byte.
+const schalterQuelle = lies('src/lib/central-sichtbarkeit.ts').replace(/\r\n/g, '\n');
 const { CENTRAL_SICHTBAR } = await lade('src/lib/central-sichtbarkeit.ts');
 const AN = CENTRAL_SICHTBAR === true;
 console.log(`INFO  Schalter CENTRAL_SICHTBAR = ${CENTRAL_SICHTBAR} (${AN ? 'Central sichtbar' : 'Central ausgeblendet'})`);
-pruefe('a) Schalter-Datei: genau ein boolescher Schalter, Vorschau-Konstante, ohne BOM, Zeilenenden LF', /^export const CENTRAL_SICHTBAR = (true|false);$/m.test(schalterQuelle) && (schalterQuelle.match(/export const CENTRAL_SICHTBAR/g) ?? []).length === 1 && /^export const CENTRAL_SEITE_ERREICHBAR = CENTRAL_SICHTBAR \|\| process\.env\.CENTRAL_VORSCHAU === '1';$/m.test(schalterQuelle) && !readFileSync(path.join(ROOT, 'src/lib/central-sichtbarkeit.ts')).includes(13) && readFileSync(path.join(ROOT, 'src/lib/central-sichtbarkeit.ts'))[0] !== 0xef);
+pruefe('a) Schalter-Datei: genau ein boolescher Schalter, Vorschau-Konstante, ohne BOM', /^export const CENTRAL_SICHTBAR = (true|false);$/m.test(schalterQuelle) && (schalterQuelle.match(/export const CENTRAL_SICHTBAR/g) ?? []).length === 1 && /^export const CENTRAL_SEITE_ERREICHBAR = CENTRAL_SICHTBAR \|\| process\.env\.CENTRAL_VORSCHAU === '1';$/m.test(schalterQuelle) && readFileSync(path.join(ROOT, 'src/lib/central-sichtbarkeit.ts'))[0] !== 0xef);
 
 const angebot = await lade('src/lib/angebot.ts');
 const startseite = await lade('src/lib/startseite.ts');
