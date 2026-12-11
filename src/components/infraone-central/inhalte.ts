@@ -336,8 +336,8 @@ export const FAQ: FaqEintrag[] = [
 /* Demo-Anfrage                                                         */
 /* ------------------------------------------------------------------ */
 
-/** bestehender Betreff des Kontaktformulars (VALID_SUBJECTS in ContactSection) für den Rückfall auf /kontakt */
-export const KONTAKT_BETREFF_RUECKFALL = 'KI & Software-Entwicklung';
+/** Betreff für den Rückfall auf /kontakt (Sitzung A führt «InfraOne Central» in VALID_SUBJECTS, schalterabhängig) */
+export const KONTAKT_BETREFF_RUECKFALL = 'InfraOne Central';
 /** Betreff im Netlify-Formular «contact» beim Direktversand */
 export const DEMO_BETREFF = 'InfraOne Central';
 

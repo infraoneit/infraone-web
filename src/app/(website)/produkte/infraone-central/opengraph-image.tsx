@@ -1,16 +1,21 @@
 import { ImageResponse } from 'next/og';
+import { notFound } from 'next/navigation';
+import { CENTRAL_SEITE_ERREICHBAR } from '@/lib/central-sichtbarkeit';
 
 /**
  * OG-Bild der Produktseite InfraOne Central (S2027-B, 10.12.2026), 1200×630, beim Build statisch erzeugt.
  * Schematisch, ohne Produktansicht und ohne Zahlen.
+ * [11.12.2026] Solange CENTRAL_SEITE_ERREICHBAR false ist, antwortet auch diese Adresse mit 404.
  */
-export const alt = 'InfraOne Central: Ihr Unternehmen auf einer Plattform';
+// ausgeblendet: Next setzt og:image:alt auch in die 404-Antwort, deshalb dort ohne Produktnamen
+export const alt = CENTRAL_SEITE_ERREICHBAR ? 'InfraOne Central: Ihr Unternehmen auf einer Plattform' : 'InfraOne';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const MODULE = ['Kunden', 'Offerten', 'Verträge', 'Rechnungen', 'Buchhaltung'];
 
 export default function Bild() {
+    if (!CENTRAL_SEITE_ERREICHBAR) notFound();
     return new ImageResponse(
         (
             <div
