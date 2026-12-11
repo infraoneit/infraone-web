@@ -3,7 +3,7 @@
 //
 // Aufruf (gegen einen laufenden Server):
 //   node scripts/desktop-vergleich.mjs erfassen    <basis-url> <ordner> [--pfade=/,/it-support] [--breiten=1366,768]
-//   node scripts/desktop-vergleich.mjs vergleichen <ordner-vorher> <ordner-nachher> [--toleranz=0.05]
+//   node scripts/desktop-vergleich.mjs vergleichen <ordner-vorher> <ordner-nachher> [--toleranz=0.1]
 // «vergleichen» braucht keinen Server. Toleranz = Anteil abweichender Bildpunkte in Prozent, bis zu dem eine Seite als gleich gilt.
 // Abweichungen werden als Differenzbild im Ordner <ordner-nachher>/_abweichung abgelegt.
 import { chromium } from 'playwright-core';
@@ -63,17 +63,21 @@ if (MODUS !== 'vergleichen' || !A || !B) {
     console.error('Aufruf: node scripts/desktop-vergleich.mjs erfassen <basis-url> <ordner> | vergleichen <ordner-vorher> <ordner-nachher>');
     process.exit(2);
 }
-const TOLERANZ = parseFloat(opt.toleranz ?? '0.05');
+// Grundrauschen gemessen am 11.12.2026: /kontakt bei 768 px schwankt um 0.05 % (Kartenkacheln), alle übrigen Seiten unter 0.01 %
+const TOLERANZ = parseFloat(opt.toleranz ?? '0.1');
 const ABW = path.join(B, '_abweichung');
 mkdirSync(ABW, { recursive: true });
 let anders = 0;
+let verglichen = 0;
+let nichtErfasst = 0;
 const dateien = readdirSync(A).filter((d) => d.endsWith('.png'));
 for (const d of dateien) {
     if (!existsSync(path.join(B, d))) {
-        console.log(`FEHLT   ${d} (im Nachher-Ordner nicht vorhanden)`);
-        anders++;
+        // Nicht erfasste Seiten sind kein Befund: «erfassen» darf mit --pfade nur einen Teil aufnehmen.
+        nichtErfasst++;
         continue;
     }
+    verglichen++;
     const ma = await sharp(path.join(A, d)).metadata();
     const mb = await sharp(path.join(B, d)).metadata();
     if (ma.width !== mb.width || ma.height !== mb.height) {
@@ -105,5 +109,5 @@ for (const d of dateien) {
         console.log(`GLEICH  ${d}${anteil > 0 ? `  (${anteil.toFixed(3)} %)` : ''}`);
     }
 }
-console.log(`\n${dateien.length} Bilder verglichen, ${anders} abweichend (Toleranz ${TOLERANZ} %).`);
+console.log(`\n${verglichen} Bilder verglichen, ${anders} abweichend (Toleranz ${TOLERANZ} %)${nichtErfasst ? `, ${nichtErfasst} aus dem Vorher-Ordner nicht neu erfasst` : ''}.`);
 process.exit(anders ? 1 : 0);
