@@ -91,7 +91,7 @@ export default function ReferenzenPage() {
                     <div className="grid gap-5 md:grid-cols-2">
                         {KUNDENSTIMMEN.map((t) => (
                             <figure key={t.googleReviewUrl} className="flex flex-col rounded-2xl border border-border bg-card p-6">
-                                <div className="flex gap-0.5" aria-label={`${t.rating} von 5 Sternen`}>
+                                <div className="flex gap-0.5" role="img" aria-label={`${t.rating} von 5 Sternen`}>
                                     {Array.from({ length: t.rating }, (_, i) => (
                                         <Star key={i} className="h-4 w-4 fill-primary text-primary" aria-hidden="true" />
                                     ))}

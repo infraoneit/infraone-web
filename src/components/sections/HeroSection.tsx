@@ -54,7 +54,7 @@ function Serverbild({ aktuell, setAktuell }: { aktuell: number; setAktuell: (i: 
                 transition={{ delay: 0.6 }}
                 className="absolute -top-4 -right-4 bg-card border border-border rounded-xl p-4 shadow-xl w-[220px]"
             >
-                <div className="flex gap-0.5 mb-2" aria-label="5 von 5 Sternen">
+                <div className="flex gap-0.5 mb-2" role="img" aria-label="5 von 5 Sternen">
                     {[...Array(5)].map((_, i) => (
                         <Star key={i} className="w-3 h-3 fill-primary text-primary" aria-hidden="true" />
                     ))}
