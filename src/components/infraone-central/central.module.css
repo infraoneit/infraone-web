@@ -1,0 +1,83 @@
+/*
+ * InfraOne Central: dezente, funktionale Bewegung der schematischen Grafiken (S2027-B).
+ * Nur transform/opacity (billig zu malen), alles aus bei prefers-reduced-motion.
+ */
+
+/* Datenpunkt, der entlang einer senkrechten Verbindung wandert */
+.fluss {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 9999px;
+    background: var(--primary);
+    opacity: 0;
+    animation: fluss 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.flussRueck {
+    animation-direction: reverse;
+}
+
+@keyframes fluss {
+    0% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(var(--weg, 40px));
+        opacity: 0;
+    }
+}
+
+/* Schritt der Vorgangskette, der nacheinander aufleuchtet (6 Schritte, 9 s Umlauf) */
+.schrittPuls {
+    animation: puls 9s ease-in-out infinite;
+}
+
+@keyframes puls {
+    0%,
+    14% {
+        box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+    5% {
+        box-shadow: 0 0 0 7px color-mix(in oklab, var(--primary) 22%, transparent);
+    }
+    100% {
+        box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 0%, transparent);
+    }
+}
+
+/* Chat: Antwort erscheint nach der Frage, einmalig */
+.einblenden {
+    animation: einblenden 0.6s ease-out both;
+}
+
+@keyframes einblenden {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fluss {
+        display: none;
+    }
+    .schrittPuls,
+    .einblenden {
+        animation: none;
+    }
+}
