@@ -226,6 +226,7 @@ export default function WlanPage() {
                 processSteps={processSteps}
                 advantages={advantages}
                 faqs={faqs}
+                abschnittsleiste
                 ctaHeadline="Ihr WLAN soll einfach funktionieren?"
                 ctaButtonLabel="WLAN-Konzept anfragen"
                 ctaButtonHref="/kontakt"

@@ -20,6 +20,8 @@ export const metadata: Metadata = {
     },
 };
 
+// [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px Standorte und Kontaktangaben als schlichte Zeilen mit
+// Trennlinie statt Karten, knappere Abstände. Alle Angaben und Links bleiben sichtbar, ab 768 px unverändert.
 const locations = [
     {
         city: 'Winterthur',
@@ -107,7 +109,7 @@ export default function KontaktPage() {
             />
 
             {/* Hero Section */}
-            <section className="relative py-12 lg:py-16 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-12 lg:py-16 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-10">
                 <div className="absolute inset-0 opacity-10">
                     <Image src="/images/hero_homepage_1768423161913.webp" alt="InfraOne IT Solutions Kontakt und Standorte in der Ostschweiz" fill className="object-cover" priority aria-hidden="true" />
                 </div>
@@ -126,25 +128,25 @@ export default function KontaktPage() {
             {/* Locations Grid */}
             <section className="py-12 lg:py-16 bg-surface">
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-10">
+                    <AnimatedSection animation="slideUp" className="text-center mb-10 max-md:mb-5">
                         <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-2">
                             Unsere Standorte
                         </h2>
                         <p className="text-text-secondary">4 x in der Ostschweiz für Sie vor Ort</p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" staggerDelay={0.1}>
+                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-md:gap-0 max-md:border-t max-md:border-border" staggerDelay={0.1}>
                         {locations.map((location) => (
                             <StaggerItem key={location.city}>
                                 <a
                                     href={location.mapUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="group block h-full p-6 rounded-2xl bg-card border border-border hover:border-primary hover:shadow-xl transition-all duration-150"
+                                    className="group block h-full p-6 rounded-2xl bg-card border border-border hover:border-primary hover:shadow-xl transition-all duration-150 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-3 max-md:hover:border-border max-md:hover:shadow-none"
                                 >
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
-                                            <MapPin className="w-6 h-6" />
+                                    <div className="flex items-start gap-4 max-md:gap-3">
+                                        <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors max-md:h-9 max-md:w-9 max-md:rounded-lg">
+                                            <MapPin className="w-6 h-6 max-md:h-5 max-md:w-5" />
                                         </div>
                                         <div>
                                             <h3 className="font-bold text-text-primary flex items-center gap-2">
@@ -155,7 +157,7 @@ export default function KontaktPage() {
                                                     </span>
                                                 )}
                                             </h3>
-                                            <p className="text-sm text-text-secondary mt-1">
+                                            <p className="text-sm text-text-secondary mt-1 max-md:mt-0.5">
                                                 {location.street}<br />
                                                 {location.zip} {location.city}
                                             </p>
@@ -167,33 +169,33 @@ export default function KontaktPage() {
                     </StaggerContainer>
 
                     {/* Contact Info */}
-                    <div className="mt-12">
-                        <div className="grid sm:grid-cols-3 gap-6">
+                    <div className="mt-12 max-md:mt-6">
+                        <div className="grid sm:grid-cols-3 gap-6 max-md:grid-cols-1 max-md:gap-0 max-md:border-t max-md:border-border">
                             <a
                                 href="tel:+41522221818"
-                                className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border hover:border-primary transition-colors text-center"
+                                className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border hover:border-primary transition-colors text-center max-md:min-h-12 max-md:flex-row max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-2.5 max-md:text-left max-md:hover:border-border"
                             >
                                 <Phone className="w-6 h-6 text-primary" />
                                 <span className="font-semibold text-text-primary">052 222 18 18</span>
-                                <span className="text-xs text-text-secondary">Telefon</span>
+                                <span className="text-xs text-text-secondary max-md:ml-auto max-md:text-sm">Telefon</span>
                             </a>
                             <a
                                 href="mailto:info@infraone.ch"
-                                className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border hover:border-primary transition-colors text-center"
+                                className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border hover:border-primary transition-colors text-center max-md:min-h-12 max-md:flex-row max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-2.5 max-md:text-left max-md:hover:border-border"
                             >
                                 <Mail className="w-6 h-6 text-primary" />
                                 <span className="font-semibold text-text-primary">info@infraone.ch</span>
-                                <span className="text-xs text-text-secondary">E-Mail</span>
+                                <span className="text-xs text-text-secondary max-md:ml-auto max-md:text-sm">E-Mail</span>
                             </a>
-                            <div className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border text-center">
+                            <div className="flex flex-col items-center gap-2 p-4 rounded-xl bg-card border border-border text-center max-md:min-h-12 max-md:flex-row max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-2.5 max-md:text-left">
                                 <Clock className="w-6 h-6 text-primary" />
                                 <span className="font-semibold text-text-primary">Mo-Fr 8:00-17:00</span>
-                                <span className="text-xs text-text-secondary">Öffnungszeiten</span>
+                                <span className="text-xs text-text-secondary max-md:ml-auto max-md:text-sm">Öffnungszeiten</span>
                             </div>
                         </div>
 
                         {/* Social Media */}
-                        <div className="mt-8 flex justify-center gap-4">
+                        <div className="mt-8 flex justify-center gap-4 max-md:mt-6">
                             <a
                                 href="https://www.facebook.com/profile.php?id=61587228175938"
                                 target="_blank"

@@ -68,7 +68,7 @@ export default function GlossarSeite() {
                         <ul className="flex flex-wrap gap-2">
                             {buchstaben.map((b) => (
                                 <li key={b}>
-                                    <a href={`#buchstabe-${b}`} className="inline-flex w-10 h-10 items-center justify-center rounded-lg border border-border bg-card font-semibold text-text-primary hover:border-primary/60 hover:text-primary">
+                                    <a href={`#buchstabe-${b}`} className="inline-flex w-10 h-10 items-center justify-center rounded-lg border border-border bg-card font-semibold text-text-primary hover:border-primary/60 hover:text-primary max-md:w-11 max-md:h-11">
                                         {b}
                                     </a>
                                 </li>

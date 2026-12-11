@@ -10,6 +10,11 @@
  * - Tastatur (Handy, nach dem Laden): Die Reihe ist fokussierbar (role="region" mit aria-label),
  *   Pfeil links/rechts springt eine Karte weiter, Pos1/Ende an den Anfang/das Ende.
  *
+ * - Listen bleiben Listen: `als="ul"` oder `als="ol"`, wenn die Karten Listenpunkte (<li>) sind. Die Reihe behält dann
+ *   ihre Listen-Rolle (keine Rolle «region»), bleibt aber fokussierbar und beschriftet.
+ * - Einblendungen: Die Reihe ist auf dem Handy selbst eine Rollfläche; Einblendungen einzelner Karten (reveal-Klassen)
+ *   sind dort abgeschaltet (mobil.module.css). `einblenden` blendet stattdessen die ganze Reihe ein (nur Handy).
+ *
  * Die Karten kommen als Kinder vom Server. Gewählte Gestaltung (von drei Varianten, Begründung im Bericht):
  * angeschnittene Folgekarte plus Punkte. Verworfen: Pfeilknöpfe (zusätzliche Tippziele, auf dem Handy
  * unüblich) und «1 von 3» als Text (lauter als nötig).
@@ -23,10 +28,14 @@ interface WischreiheProps {
     label: string;
     /** bisherige Klassen des Rasters (gelten ab `md` unverändert) */
     rasterKlasse: string;
+    /** Element der Reihe: «ul» oder «ol», wenn die Karten Listenpunkte sind (Standard: div) */
+    als?: 'div' | 'ul' | 'ol';
+    /** nur Handy: die Reihe als Ganzes einblenden (ab `md` ohne Wirkung, dort blenden die Karten wie bisher selbst ein) */
+    einblenden?: boolean;
     children: ReactNode;
 }
 
-export function Wischreihe({ label, rasterKlasse, children }: WischreiheProps) {
+export function Wischreihe({ label, rasterKlasse, als = 'div', einblenden = false, children }: WischreiheProps) {
     const handy = useHandy();
     const reiheRef = useRef<HTMLDivElement>(null);
     const [position, setPosition] = useState(0);
@@ -83,18 +92,21 @@ export function Wischreihe({ label, rasterKlasse, children }: WischreiheProps) {
         zuKarte(ziel);
     };
 
+    // Gleiche Attribute für div, ul und ol; der Verweis wird nur als HTMLElement benutzt.
+    const Reihe = als as 'div';
+
     return (
-        <div>
-            <div
+        <div className={einblenden ? styles.reiheEin : undefined}>
+            <Reihe
                 ref={reiheRef}
-                role={handy ? 'region' : undefined}
+                role={handy && als === 'div' ? 'region' : undefined}
                 aria-label={handy ? label : undefined}
                 tabIndex={handy ? 0 : undefined}
                 onKeyDown={taste}
                 className={`${rasterKlasse} ${styles.reihe}`}
             >
                 {children}
-            </div>
+            </Reihe>
             {anzahl > 1 && (
                 <div className={`${styles.punkte} md:hidden`} aria-hidden="true">
                     {Array.from({ length: anzahl }, (_, i) => (

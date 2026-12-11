@@ -226,6 +226,7 @@ export default function Microsoft365Page() {
                 processSteps={processSteps}
                 advantages={advantages}
                 faqs={faqs}
+                abschnittsleiste
                 ctaHeadline="Microsoft 365 einführen oder aufräumen?"
                 ctaButtonLabel="Beratung anfragen"
                 ctaButtonHref="/kontakt"

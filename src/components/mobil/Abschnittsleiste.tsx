@@ -8,8 +8,9 @@
  *   Nur unter `md` (768 px) sichtbar; ab `md` display: none (auch für Hilfstechnik nicht vorhanden).
  * - Form «Zeile» (Standard): eine Zeile, 48 px hoch, seitlich wischbar, Verlauf am Rand, wenn es weitergeht.
  *   Form «Raster» (zwei Spalten wie bei SDS) nur über die Adresse `?leiste=raster`, zum Vergleich für den Inhaber.
- * - Aktueller Abschnitt über IntersectionObserver: Markiert ist der letzte Abschnitt, dessen Anfang die Leiste
- *   erreicht hat (`aria-current="location"`); der Eintrag rollt in der Leiste ins Bild, ohne die Seite zu bewegen.
+ * - Aktueller Abschnitt über IntersectionObserver: Markiert ist der letzte Abschnitt, dessen Anfang den oberen
+ *   Lesebereich erreicht hat (Linie ein Viertel der freien Bildhöhe unter der Leiste, `aria-current="location"`);
+ *   der Eintrag rollt in der Leiste ins Bild, ohne die Seite zu bewegen.
  *   Grosse Sprünge (Pos1, «nach oben», Anker) überspringen das 1-px-Band des Beobachters: Darum prüft die Leiste
  *   zusätzlich einmal, wenn das Rollen zur Ruhe kommt. Über dem ersten Abschnitt ist nichts markiert.
  * - Angedockt (`data-klebt`): Kopfzeile und Leiste werden eine Fläche (Schatten nur noch unter der Leiste).
@@ -66,9 +67,12 @@ export function Abschnittsleiste({ eintraege }: { eintraege: AbschnittsEintrag[]
         if (!ziele.length) return;
 
         const linie = () => {
-            // Unterkante der angedockten Leiste plus etwas Luft
+            // Unterkante der angedockten Leiste plus ein Viertel der freien Bildhöhe (mindestens 16 px): Markiert ist der
+            // Abschnitt, der den oberen Lesebereich füllt. Mit der Linie direkt unter der Leiste blieb der vorige
+            // Abschnitt markiert, obwohl von ihm nur noch der leere Abstand zu sehen war (am 11.12.2026 beobachtet).
             const oben = parseFloat(getComputedStyle(nav).top) || 0;
-            return oben + nav.offsetHeight + 16;
+            const unterkante = oben + nav.offsetHeight;
+            return unterkante + Math.max(16, (window.innerHeight - unterkante) * 0.25);
         };
         const bestimmen = () => {
             if (performance.now() < sprungBis.current) return;

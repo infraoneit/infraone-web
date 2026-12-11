@@ -5,6 +5,16 @@ import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/
 import { Button } from '@/components/ui/Button';
 import { FAQList } from '@/components/ui/FAQList';
 import { globalFaqs, pricingModules } from '@/data/telefonie';
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import mobil from '@/components/mobil/mobil.module.css';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+
+/*
+ * [11.12.2026] S2027-D2 Handy-Ansicht (Los 3), nur unter 768 px, ab 768 px bildpunktgleich (alle Anpassungen max-md:):
+ * Untermenü der Seite nach dem Hero; Vorteile, Inklusivleistungen, Erweiterungen (mit Preisen, sichtbar) und weitere
+ * Lösungen als schlichte Zeilen mit Trennlinie statt Karten; Branchen als Wischreihe (Karten seitlich wischen);
+ * Abstände wie auf /cloud-telefonie. Alle Texte und Preise bleiben im HTML und ohne Aufklappen lesbar.
+ */
 
 // Vorteile einer Cloud-Telefonanlage
 const benefits = [
@@ -129,10 +139,19 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
         ...(content.additionalFaqs || [])
     ];
 
+    const hatBranchen = regions.length > 0 && !!content.localIndustries && content.localIndustries.length > 0;
+    const abschnitte: AbschnittsEintrag[] = [
+        { id: 'vorteile', label: 'Vorteile' },
+        { id: 'inklusive', label: 'Inklusive' },
+        { id: 'preise', label: 'Preise' },
+        ...(hatBranchen ? [{ id: 'branchen', label: 'Branchen' }] : []),
+        { id: 'fragen', label: 'Fragen' },
+    ];
+
     return (
         <>
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 {/* Background Image - dezent wie bei IT-Support SEO Seiten */}
                 <div className="absolute inset-0 opacity-10">
                     <Image src="/images/hero_telefonie_1768423192251.webp" alt="Cloud-Telefonie und VoIP-Arbeitsplatz in einem Schweizer Büro" fill className="object-cover" priority aria-hidden="true" />
@@ -185,18 +204,21 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                 </div>
             </section>
 
+            {/* Handy: Untermenü der Seite, klebt danach unter der Kopfzeile */}
+            <Abschnittsleiste eintraege={abschnitte} />
+
             {/* Regional Intro - Unique per Region */}
             <section className="py-12 lg:py-16 bg-background">
                 <div className="container mx-auto px-4">
                     <div>
                         <AnimatedSection animation="slideUp">
-                            <p className="text-lg text-text-secondary leading-relaxed mb-8 max-w-3xl">{content.intro}</p>
+                            <p className="text-lg text-text-secondary leading-relaxed mb-8 max-w-3xl max-md:text-base max-md:mb-6">{content.intro}</p>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-4">
                                 {/* Benefits */}
-                                <div className="p-6 rounded-2xl bg-card border border-border">
-                                    <h3 className="font-bold text-text-primary mb-4">Ihre Vorteile</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="p-6 rounded-2xl bg-card border border-border max-md:p-5">
+                                    <h3 className="font-bold text-text-primary mb-4 max-md:mb-3">Ihre Vorteile</h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-md:grid-cols-2">
                                         {content.localBenefits.map((benefit, i) => (
                                             <div key={i} className="flex items-center gap-2">
                                                 <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
@@ -207,8 +229,8 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                                 </div>
 
                                 {/* Stats */}
-                                <div className="p-6 rounded-2xl bg-primary/5 border border-primary">
-                                    <h3 className="font-bold text-text-primary mb-4">In Zahlen</h3>
+                                <div className="p-6 rounded-2xl bg-primary/5 border border-primary max-md:p-5">
+                                    <h3 className="font-bold text-text-primary mb-4 max-md:mb-3">In Zahlen</h3>
                                     <div className="grid grid-cols-2 gap-4">
                                         {content.stats.map((stat, i) => (
                                             <div key={i} className="text-center">
@@ -261,10 +283,10 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                 </div>
             </section>
 
-            {/* Vorteile */}
-            <section className="py-16 lg:py-24 bg-surface">
+            {/* Vorteile (Handy: Zeilen mit Trennlinie, Symbol links, Text sichtbar) */}
+            <section id="vorteile" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Warum Cloud-Telefonie?
                         </h2>
@@ -273,14 +295,14 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" staggerDelay={0.1}>
+                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-md:gap-0 max-md:border-t max-md:border-border" staggerDelay={0.1}>
                         {benefits.map((benefit, index) => (
                             <StaggerItem key={index}>
-                                <div className="h-full p-6 rounded-2xl bg-card border border-border">
-                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                                <div className="h-full p-6 rounded-2xl bg-card border border-border max-md:grid max-md:grid-cols-[2.5rem_1fr] max-md:gap-x-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-4">
+                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 max-md:row-span-2 max-md:mb-0 max-md:h-10 max-md:w-10 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5">
                                         {benefit.icon}
                                     </div>
-                                    <h3 className="text-lg font-bold text-text-primary mb-2">{benefit.title}</h3>
+                                    <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-0.5 max-md:text-base">{benefit.title}</h3>
                                     <p className="text-sm text-text-secondary">{benefit.description}</p>
                                 </div>
                             </StaggerItem>
@@ -289,19 +311,19 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                 </div>
             </section>
 
-            {/* Was ist inklusive */}
-            <section className="py-16 lg:py-24 bg-background">
+            {/* Was ist inklusive (Handy: Zeilen mit Trennlinie statt Kästchen, Preise sichtbar) */}
+            <section id="inklusive" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <div className="grid lg:grid-cols-2 gap-12">
+                    <div className="grid lg:grid-cols-2 gap-12 max-md:gap-10">
                         {/* Basis-Funktionen */}
                         <div>
                             <AnimatedSection animation="slideUp">
-                                <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-6">
+                                <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-6 max-md:mb-4">
                                     Im Basispreis inklusive
                                 </h2>
-                                <div className="grid grid-cols-1 gap-3">
+                                <div className="grid grid-cols-1 gap-3 max-md:gap-0 max-md:border-t max-md:border-border">
                                     {baseFunctions.map((func, index) => (
-                                        <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border">
+                                        <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-2.5">
                                             <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                                             <span className="text-text-primary text-sm">{func}</span>
                                         </div>
@@ -313,14 +335,14 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         {/* Erweiterungen */}
                         <div>
                             <AnimatedSection animation="slideUp">
-                                <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-6">
+                                <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-6 max-md:mb-4">
                                     Optionale Erweiterungen
                                 </h2>
-                                <div className="space-y-3">
+                                <div className="space-y-3 max-md:space-y-0 max-md:border-t max-md:border-border">
                                     {extensions.map((ext, index) => (
-                                        <div key={index} className="flex items-center justify-between p-4 rounded-lg bg-card border border-border">
+                                        <div key={index} className="flex items-center justify-between p-4 rounded-lg bg-card border border-border max-md:gap-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-3">
                                             <span className="text-text-primary text-sm">{ext.name}</span>
-                                            <span className="text-primary font-medium text-sm">{ext.price}</span>
+                                            <span className="text-primary font-medium text-sm max-md:text-right">{ext.price}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -342,16 +364,16 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         </p>
                     </AnimatedSection>
 
-                    <div className="grid md:grid-cols-3 gap-6">
+                    <div className="grid md:grid-cols-3 gap-6 max-md:gap-0 max-md:border-t max-md:border-border">
                         {alternativeSolutions.map((solution, index) => (
                             <div
                                 key={index}
-                                className="p-6 rounded-2xl bg-card border border-border text-center hover:-translate-y-[5px] transition-transform duration-300"
+                                className="p-6 rounded-2xl bg-card border border-border text-center hover:-translate-y-[5px] transition-transform duration-300 max-md:grid max-md:grid-cols-[2.5rem_1fr] max-md:gap-x-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-4 max-md:text-left max-md:hover:translate-y-0"
                             >
-                                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">
+                                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 max-md:row-span-2 max-md:mx-0 max-md:mb-0 max-md:h-10 max-md:w-10 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5">
                                     {solution.icon}
                                 </div>
-                                <h3 className="font-bold text-text-primary mb-2">{solution.name}</h3>
+                                <h3 className="font-bold text-text-primary mb-2 max-md:mb-0.5">{solution.name}</h3>
                                 <p className="text-sm text-text-secondary">{solution.description}</p>
                             </div>
                         ))}
@@ -360,9 +382,9 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
             </section>
 
             {/* Vereinfachte Preisübersicht für Regionalseiten */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section id="preise" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Transparentes Pricing
                         </h2>
@@ -372,9 +394,9 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                         </p>
                     </AnimatedSection>
 
-                    <div className="bg-card rounded-3xl border border-border p-8 lg:p-12 text-center shadow-lg">
+                    <div className="bg-card rounded-3xl border border-border p-8 lg:p-12 text-center shadow-lg max-md:p-6">
                         <h3 className="text-2xl font-bold text-text-primary mb-4">Flatrate-Modelle für KMU</h3>
-                        <p className="text-text-secondary mb-8 max-w-xl mx-auto">
+                        <p className="text-text-secondary mb-8 max-w-xl mx-auto max-md:mb-6">
                             Kleine Setups starten bei CHF 20 pro Monat inkl. MwSt.: vPBX Basic für 1 bis 5 Benutzer und eine Rufnummer, ohne Flatrate.
                         </p>
 
@@ -392,7 +414,7 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                                 </a>
                             </Button>
                         </div>
-                        <p className="text-xs text-text-secondary mt-6">
+                        <p className="text-xs text-text-secondary mt-6 max-md:mt-4">
                             Transparente Konditionen: Alle Preise stehen offen auf dieser Seite.
                         </p>
                     </div>
@@ -402,9 +424,9 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
 
             {/* Regional Industries - Only on Spoke pages */}
             {regions.length > 0 && content.localIndustries && content.localIndustries.length > 0 && (
-                <section className="py-12 lg:py-16 bg-background border-t border-border">
+                <section id="branchen" className={`py-12 lg:py-16 bg-background border-t border-border ${mobil.sprungziel}`}>
                     <div className="container mx-auto px-4">
-                        <AnimatedSection animation="slideUp" className="text-center mb-12">
+                        <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                             <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-4">
                                 Branchenlösungen für {content.headline.replace('Cloud-Telefonie ', '')}
                             </h2>
@@ -412,22 +434,23 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
                                 Wir kennen die spezifischen Anforderungen lokaler Branchen.
                             </p>
                         </AnimatedSection>
-                        <div className="grid md:grid-cols-3 gap-6">
+                        {/* Handy: Branchenkarten seitlich wischen, ab 768 px das bisherige Raster */}
+                        <Wischreihe label="Branchenlösungen" rasterKlasse="grid md:grid-cols-3 gap-6">
                             {content.localIndustries.map((industry, index) => (
-                                <div key={index} className="p-6 rounded-2xl bg-surface border border-border">
+                                <div key={index} className="p-6 rounded-2xl bg-surface border border-border max-md:p-5">
                                     <h3 className="font-bold text-text-primary mb-2">{industry.name}</h3>
                                     <p className="text-sm text-text-secondary">{industry.need}</p>
                                 </div>
                             ))}
-                        </div>
+                        </Wischreihe>
                     </div>
                 </section>
             )}
 
             {/* Regional FAQs */}
-            <section className="py-16 lg:py-24 bg-surface border-t border-border">
+            <section id="fragen" className={`py-16 lg:py-24 bg-surface border-t border-border max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-4">
                             Häufige Fragen zu Cloud-Telefonie in {content.headline.replace('Cloud-Telefonie ', '')}
                         </h2>
@@ -439,7 +462,7 @@ export function CloudTelefonieContent({ data, showRegionalLinks = true }: CloudT
             </section>
 
             {/* CTA */}
-            <section className="py-16 lg:py-20 bg-primary">
+            <section className="py-16 lg:py-20 bg-primary max-md:py-12">
                 <div className="container mx-auto px-4 text-center text-white">
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         Bereit für moderne Telefonie?

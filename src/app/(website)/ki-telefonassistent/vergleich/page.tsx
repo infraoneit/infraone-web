@@ -6,6 +6,17 @@ import { Abschnitt, AbschlussCta, Prosa, Querverweise, SeitenKopf } from '@/comp
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { MitHinweis } from '@/components/ki-telefonassistent/InEntwicklung';
 import { inEntwicklung } from '@/lib/in-entwicklung';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { MobilReiter } from '@/components/mobil/MobilReiter';
+
+/** S2027-D2: Untermenü auf dem Handy */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'ueberblick', label: 'Tabelle' },
+    { id: 'alternativen', label: 'Alternativen' },
+    { id: 'kombinieren', label: 'Kombinieren' },
+    { id: 'grenzen', label: 'Grenzen' },
+];
 
 const PFAD = `${KI_BASIS}/vergleich`;
 const TITEL = 'KI-Telefonassistent im Vergleich | InfraOne';
@@ -29,8 +40,10 @@ const zeilen: Array<{ kriterium: string; werte: [string, string, string, string,
     { kriterium: 'Kostenmodell', werte: ['Monatspauschale mit Minuten', 'meist im Anschluss enthalten', 'meist pro Anruf oder Minute', 'Lohn und Arbeitsplatz', 'Teil der Telefonanlage'] },
 ];
 
+// S2027-D2: `reiter` = Beschriftung des Reiters auf dem Handy (Begriff aus der Tabelle)
 const alternativen = [
     {
+        reiter: 'Anrufbeantworter',
         titel: 'Wann ein Anrufbeantworter genügt',
         text: [
             'Wenn wenige Anrufe kommen, selten etwas dringend ist und Ihre Kundschaft bereit ist, eine Nachricht zu hinterlassen, reicht ein Anrufbeantworter. Er kostet wenig und ist schnell eingerichtet.',
@@ -38,6 +51,7 @@ const alternativen = [
         ],
     },
     {
+        reiter: 'Telefonservice',
         titel: 'Wann ein externer Telefonservice passt',
         text: [
             'Ein Telefonservice setzt Menschen ans Telefon, die nach Ihrem Leitfaden Anrufe annehmen. Das passt, wenn Sie ausdrücklich eine menschliche Stimme wollen und die Anrufe gut planbar sind.',
@@ -45,6 +59,7 @@ const alternativen = [
         ],
     },
     {
+        reiter: 'Sekretariat',
         titel: 'Wann ein Sekretariat unersetzlich ist',
         text: [
             'Eine Person im Betrieb kennt die Kundschaft, trifft Entscheidungen, empfängt Besuch und löst Fälle, die nicht ins Schema passen. Das kann kein Assistent ersetzen, und das soll er auch nicht.',
@@ -52,6 +67,7 @@ const alternativen = [
         ],
     },
     {
+        reiter: 'Sprachmenü',
         titel: 'Wann ein Sprachmenü sinnvoll ist',
         text: [
             'Ein klassisches Sprachmenü («Drücken Sie 1 für …») verteilt Anrufe zuverlässig auf Abteilungen. Es beantwortet aber keine Fragen und nimmt keine Anliegen auf, und wessen Anliegen in keine Kategorie passt, drückt sich durch das Menü.',
@@ -80,10 +96,15 @@ export default function VergleichSeite() {
                 }
             />
 
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             <Abschnitt
+                id="ueberblick"
                 titel="Die fünf Lösungen im Überblick"
                 intro={<p>Die Tabelle beschreibt typische Ausprägungen, keine bestimmten Anbieter. Im Einzelfall kann ein Telefonservice oder ein Sprachmenü mehr oder weniger können.</p>}
                 hintergrund="surface"
+                sprungziel
             >
                 <div className="overflow-x-auto rounded-3xl border border-border bg-card" role="region" aria-label="Vergleichstabelle" tabIndex={0}>
                     <table className="w-full min-w-[56rem] text-left text-sm">
@@ -119,11 +140,17 @@ export default function VergleichSeite() {
                 <p className="mt-3 text-sm text-text-secondary lg:hidden">Tabelle seitlich wischen, um alle Spalten zu sehen.</p>
             </Abschnitt>
 
-            <Abschnitt titel="Stärken und Grenzen der Alternativen">
-                <div className="grid md:grid-cols-2 gap-5">
+            {/* S2027-D2: auf dem Handy Reiter (eine Alternative je Reiter, alle Texte bleiben im HTML), ab 768 px das Raster */}
+            <Abschnitt id="alternativen" titel="Stärken und Grenzen der Alternativen" sprungziel>
+                <MobilReiter
+                    name="alternativen"
+                    label="Alternativen zum KI-Telefonassistenten"
+                    rasterKlasse="grid md:grid-cols-2 gap-5"
+                    eintraege={alternativen.map((a, i) => ({ id: String(i + 1), label: a.reiter }))}
+                >
                     {alternativen.map((a) => (
-                        <div key={a.titel} className="h-full rounded-2xl border border-border bg-card p-6 lg:p-8">
-                            <h3 className="text-xl font-bold text-text-primary mb-3">{a.titel}</h3>
+                        <div key={a.titel} className="h-full rounded-2xl border border-border bg-card p-6 lg:p-8 max-md:p-5">
+                            <h3 className="text-xl font-bold text-text-primary mb-3 max-md:text-lg max-md:leading-snug max-md:mb-2">{a.titel}</h3>
                             {a.text.map((t) => (
                                 <p key={t} className="mt-3 text-text-secondary leading-relaxed">
                                     {t}
@@ -131,10 +158,10 @@ export default function VergleichSeite() {
                             ))}
                         </div>
                     ))}
-                </div>
+                </MobilReiter>
             </Abschnitt>
 
-            <Abschnitt titel="Kombinieren statt ersetzen" hintergrund="surface">
+            <Abschnitt id="kombinieren" titel="Kombinieren statt ersetzen" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
                         Häufig ist eine Kombination sinnvoll. Tagsüber nimmt Ihr Team ab, der Assistent übernimmt, wenn die Leitung besetzt ist oder nach einigen Klingeltönen niemand abnimmt. Abends und am Wochenende übernimmt er ganz, mit strengeren Regeln für Notfälle.
@@ -145,7 +172,7 @@ export default function VergleichSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Wann der KI-Assistent nicht die richtige Wahl ist">
+            <Abschnitt id="grenzen" titel="Wann der KI-Assistent nicht die richtige Wahl ist" sprungziel>
                 <Prosa>
                     <p>
                         Wenn fast jeder Anruf eine persönliche Beratung oder einen Entscheid braucht, hilft ein Assistent nur am Rand. Wenn Ihre Kundschaft vor allem in anderen Sprachen als Schweizerdeutsch, Hochdeutsch oder Englisch anruft, ist er heute nicht die passende Lösung. Und wenn bei Ihnen kaum Anrufe verloren gehen, reicht vielleicht der Anrufbeantworter.

@@ -15,6 +15,24 @@ import {
 import { globalFaqs, pricingModules } from '@/data/telefonie';
 import { SupportKostenRechner } from '@/components/tools/SupportKostenRechner';
 import { BASE_URL } from '@/lib/constants';
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
+import mobil from '@/components/mobil/mobil.module.css';
+
+/*
+ * [11.12.2026] S2027-D2 Handy-Ansicht (Los 3), nur unter 768 px, ab 768 px bildpunktgleich (alle Anpassungen max-md:):
+ * Untermenü der Seite (Abschnittsleiste) nach dem Hero; «Warum Cloud-Telefonie?» und «So läuft Ihre
+ * Telefonie-Umstellung ab» als schlichte Zeilen mit Trennlinie (Text bleibt sichtbar); «Alle Funktionen» als
+ * Aufklappzeilen (erste offen); Preisübersicht nur dichter gesetzt, jeder Preis bleibt ohne Antippen sichtbar;
+ * Rechner «Was kostet Ihr Fall?» unverändert.
+ */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'peoplefone', label: 'Funktionen' },
+    { id: 'preise', label: 'Preise' },
+    { id: 'kostenrechner', label: 'Rechner' },
+    { id: 'ablauf', label: 'Ablauf' },
+    { id: 'fragen', label: 'Fragen' },
+];
 
 export const metadata: Metadata = {
     title: 'Cloud-Telefonanlagen Schweiz | VoIP für KMU | Peoplefone & 3CX',
@@ -220,7 +238,7 @@ export default function CloudTelefoniePage() {
             />
 
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 <div className="absolute inset-0 opacity-10">
                     <Image src="/images/hero_telefonie_1768423192251.webp" alt="Cloud-Telefonie und VoIP-Arbeitsplatz in einem Schweizer Büro" fill className="object-cover" priority aria-hidden="true" />
                 </div>
@@ -273,21 +291,24 @@ export default function CloudTelefoniePage() {
                 </div>
             </section>
 
+            {/* Handy: Untermenü der Seite, klebt danach unter der Kopfzeile */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {/* Intro Content */}
             <section className="py-12 lg:py-16 bg-background">
                 <div className="container mx-auto px-4">
                     <div>
                         <AnimatedSection animation="slideUp">
                             <h2 className="text-3xl font-bold text-text-primary mb-4">Cloud-Telefonanlagen</h2>
-                            <p className="text-lg text-text-secondary leading-relaxed mb-8 max-w-3xl">
+                            <p className="text-lg text-text-secondary leading-relaxed mb-8 max-w-3xl max-md:text-base max-md:mb-6">
                                 In der Schweiz setzen immer mehr Unternehmen auf Cloud-Telefonie. Die Vorteile liegen auf der Hand: Keine wartungsintensive Hardware vor Ort, flexible Arbeitsplätze im Homeoffice, und professionelle Telefonielösungen zu planbaren Kosten. Als zertifizierter Peoplefone-Partner beraten wir Sie unabhängig und finden die optimale Lösung für Ihr Unternehmen. Von der Einmann-Firma bis zum 50-Personen-Betrieb – wir kennen die Anforderungen von Schweizer KMU.
                             </p>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-md:gap-4">
                                 {/* Benefits */}
-                                <div className="p-6 rounded-2xl bg-card border border-border">
-                                    <h3 className="font-bold text-text-primary mb-4">Ihre Vorteile</h3>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="p-6 rounded-2xl bg-card border border-border max-md:p-5">
+                                    <h3 className="font-bold text-text-primary mb-4 max-md:mb-3">Ihre Vorteile</h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-md:grid-cols-2">
                                         {['Keine Hardware', 'Wartungsfrei', 'Flexibles Homeoffice', 'Schweizer Rechenzentren'].map((benefit, i) => (
                                             <div key={i} className="flex items-center gap-2">
                                                 <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
@@ -298,8 +319,8 @@ export default function CloudTelefoniePage() {
                                 </div>
 
                                 {/* Stats */}
-                                <div className="p-6 rounded-2xl bg-primary/5 border border-primary">
-                                    <h3 className="font-bold text-text-primary mb-4">In Zahlen</h3>
+                                <div className="p-6 rounded-2xl bg-primary/5 border border-primary max-md:p-5">
+                                    <h3 className="font-bold text-text-primary mb-4 max-md:mb-3">In Zahlen</h3>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="text-center">
                                             <div className="text-2xl font-bold text-primary">5–7 Tage</div>
@@ -318,9 +339,9 @@ export default function CloudTelefoniePage() {
             </section>
 
             {/* Warum Cloud-Telefonie */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section className="py-16 lg:py-24 bg-surface max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Warum Cloud-Telefonie?
                         </h2>
@@ -329,14 +350,15 @@ export default function CloudTelefoniePage() {
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" staggerDelay={0.1}>
+                    {/* Handy: vier kurze Vorteile als Zeilen mit Trennlinie (Symbol links, Text sichtbar) statt Karten */}
+                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-md:gap-0 max-md:border-t max-md:border-border" staggerDelay={0.1}>
                         {benefits.map((benefit, index) => (
                             <StaggerItem key={index}>
-                                <div className="h-full p-6 rounded-2xl bg-card border border-border">
-                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                                <div className="h-full p-6 rounded-2xl bg-card border border-border max-md:grid max-md:grid-cols-[2.5rem_1fr] max-md:gap-x-4 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-4">
+                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 max-md:row-span-2 max-md:mb-0 max-md:h-10 max-md:w-10 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5">
                                         {benefit.icon}
                                     </div>
-                                    <h3 className="text-lg font-bold text-text-primary mb-2">{benefit.title}</h3>
+                                    <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-0.5 max-md:text-base">{benefit.title}</h3>
                                     <p className="text-sm text-text-secondary">{benefit.description}</p>
                                 </div>
                             </StaggerItem>
@@ -345,10 +367,10 @@ export default function CloudTelefoniePage() {
                 </div>
             </section>
 
-            {/* Peoplefone vPBX Features */}
-            <section id="peoplefone" className="py-16 lg:py-24 bg-background scroll-mt-24">
+            {/* Peoplefone vPBX Features (Handy: Aufklappzeilen, ab 768 px die bisherigen Karten) */}
+            <section id="peoplefone" className={`py-16 lg:py-24 bg-background scroll-mt-24 max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-w-3xl mx-auto">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-w-3xl mx-auto max-md:mb-6">
                         <p className="text-sm uppercase tracking-wider text-primary font-medium mb-3">
                             Peoplefone vPBX
                         </p>
@@ -360,21 +382,28 @@ export default function CloudTelefoniePage() {
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" staggerDelay={0.05}>
+                    <Aufklappzeilen rasterKlasse="reveal-stagger-container grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:max-md:grid-cols-1">
                         {peoplefoneFeatures.map((feature, index) => (
-                            <StaggerItem key={index}>
-                                <div className="h-full p-5 rounded-2xl bg-card border border-border hover:border-primary/50 transition-colors">
-                                    <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
+                            <Aufklappzeile
+                                key={feature.title}
+                                offen={index === 0}
+                                stil={{ animationDelay: `${index * 0.05}s` }}
+                                karteKlasse="reveal-stagger-item h-full p-5 rounded-2xl bg-card border border-border hover:border-primary/50 transition-colors"
+                                titelKlasse="font-bold text-text-primary mb-2"
+                                titelAbstand="mt-3"
+                                symbol={
+                                    <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center max-md:h-auto max-md:w-auto max-md:rounded-none max-md:bg-transparent">
                                         {feature.icon}
-                                    </div>
-                                    <h3 className="font-bold text-text-primary mb-2">{feature.title}</h3>
-                                    <p className="text-sm text-text-secondary leading-relaxed">{feature.description}</p>
-                                </div>
-                            </StaggerItem>
+                                    </span>
+                                }
+                                titel={feature.title}
+                            >
+                                <p className="text-sm text-text-secondary leading-relaxed max-md:text-[0.9375rem]">{feature.description}</p>
+                            </Aufklappzeile>
                         ))}
-                    </StaggerContainer>
+                    </Aufklappzeilen>
 
-                    <div className="text-center mt-12">
+                    <div className="text-center mt-12 max-md:mt-6">
                         <Button variant="primary" size="lg" asChild>
                             <Link href="/cloud-telefonie#preise">
                                 Zu den Preisen
@@ -386,9 +415,10 @@ export default function CloudTelefoniePage() {
             </section>
 
             {/* Pricing Section (Full) */}
-            <section id="preise" className="py-16 lg:py-24 bg-background">
+            {/* Handy: nur dichter gesetzt (kleinere Abstände, Zeilen ohne Zwischenraum), jeder Preis bleibt sichtbar */}
+            <section id="preise" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Preisübersicht
                         </h2>
@@ -398,19 +428,19 @@ export default function CloudTelefoniePage() {
                         </p>
                     </AnimatedSection>
 
-                    <div className="space-y-6">
+                    <div className="space-y-6 max-md:space-y-4">
                         {/* vPBX Basic + Plus */}
-                        <div className="grid md:grid-cols-2 gap-6">
+                        <div className="grid md:grid-cols-2 gap-6 max-md:gap-4">
                             {/* vPBX Basic */}
-                            <div className="p-5 rounded-2xl bg-card border border-border">
+                            <div className="p-5 rounded-2xl bg-card border border-border max-md:p-4">
                                 <div className="flex items-center gap-3 mb-1">
                                     <Phone className="w-5 h-5 text-primary" />
                                     <h3 className="font-bold text-text-primary">{pricingModules.vpbxBasic.title}</h3>
                                 </div>
-                                <p className="text-xs text-text-secondary mb-4">{pricingModules.vpbxBasic.subtitle}</p>
-                                <div className="space-y-2 mb-4">
+                                <p className="text-xs text-text-secondary mb-4 max-md:mb-3">{pricingModules.vpbxBasic.subtitle}</p>
+                                <div className="space-y-2 mb-4 max-md:space-y-0 max-md:mb-3">
                                     {pricingModules.vpbxBasic.tiers.map((tier, index) => (
-                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0">
+                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0 max-md:py-1">
                                             <span className="text-xs text-text-secondary">{tier.range}</span>
                                             <span className="font-bold text-primary text-sm">{tier.price}</span>
                                         </div>
@@ -430,15 +460,15 @@ export default function CloudTelefoniePage() {
                             </div>
 
                             {/* vPBX Plus */}
-                            <div className="p-5 rounded-2xl bg-primary/5 border border-primary">
+                            <div className="p-5 rounded-2xl bg-primary/5 border border-primary max-md:p-4">
                                 <div className="flex items-center gap-3 mb-1">
                                     <Users className="w-5 h-5 text-primary" />
                                     <h3 className="font-bold text-text-primary">{pricingModules.vpbxPlus.title}</h3>
                                 </div>
-                                <p className="text-xs text-text-secondary mb-4">{pricingModules.vpbxPlus.subtitle}</p>
-                                <div className="space-y-2 mb-4">
+                                <p className="text-xs text-text-secondary mb-4 max-md:mb-3">{pricingModules.vpbxPlus.subtitle}</p>
+                                <div className="space-y-2 mb-4 max-md:space-y-0 max-md:mb-3">
                                     {pricingModules.vpbxPlus.tiers.map((tier, index) => (
-                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0">
+                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0 max-md:py-1">
                                             <span className="text-xs text-text-secondary">{tier.range}</span>
                                             <span className="font-bold text-primary text-sm">{tier.price}</span>
                                         </div>
@@ -459,16 +489,16 @@ export default function CloudTelefoniePage() {
                         </div>
 
                         {/* Tarife / Nummern / Internet */}
-                        <div className="grid md:grid-cols-3 gap-6">
+                        <div className="grid md:grid-cols-3 gap-6 max-md:gap-4">
                             {/* Tarifmodelle */}
-                            <div className="p-5 rounded-2xl bg-card border border-border">
-                                <div className="flex items-center gap-3 mb-4">
+                            <div className="p-5 rounded-2xl bg-card border border-border max-md:p-4">
+                                <div className="flex items-center gap-3 mb-4 max-md:mb-3">
                                     <Phone className="w-5 h-5 text-primary" />
                                     <h3 className="font-bold text-text-primary">Tarifmodelle</h3>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 max-md:space-y-0">
                                     {pricingModules.tariffs.map((tariff, index) => (
-                                        <div key={index} className="py-1.5 border-b border-border last:border-0">
+                                        <div key={index} className="py-1.5 border-b border-border last:border-0 max-md:py-1">
                                             <div className="flex justify-between">
                                                 <span className="font-medium text-text-primary text-xs">{tariff.name}</span>
                                                 <span className="font-bold text-primary text-sm">{tariff.price}</span>
@@ -480,14 +510,14 @@ export default function CloudTelefoniePage() {
                             </div>
 
                             {/* Telefonnummern */}
-                            <div className="p-5 rounded-2xl bg-card border border-border">
-                                <div className="flex items-center gap-3 mb-4">
+                            <div className="p-5 rounded-2xl bg-card border border-border max-md:p-4">
+                                <div className="flex items-center gap-3 mb-4 max-md:mb-3">
                                     <Hash className="w-5 h-5 text-primary" />
                                     <h3 className="font-bold text-text-primary">Telefonnummern</h3>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 max-md:space-y-0">
                                     {pricingModules.phoneNumbers.map((num, index) => (
-                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0">
+                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0 max-md:py-1">
                                             <span className="text-xs text-text-secondary">{num.range}</span>
                                             <span className="font-bold text-primary text-sm">{num.price}</span>
                                         </div>
@@ -497,14 +527,14 @@ export default function CloudTelefoniePage() {
                             </div>
 
                             {/* Internet & TV */}
-                            <div className="p-5 rounded-2xl bg-card border border-border">
-                                <div className="flex items-center gap-3 mb-4">
+                            <div className="p-5 rounded-2xl bg-card border border-border max-md:p-4">
+                                <div className="flex items-center gap-3 mb-4 max-md:mb-3">
                                     <Tv className="w-5 h-5 text-primary" />
                                     <h3 className="font-bold text-text-primary">Internet & TV</h3>
                                 </div>
-                                <div className="space-y-2">
+                                <div className="space-y-2 max-md:space-y-0">
                                     {pricingModules.internetTV.map((item, index) => (
-                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0">
+                                        <div key={index} className="flex justify-between items-center py-1.5 border-b border-border last:border-0 max-md:py-1">
                                             <span className="text-xs text-text-primary">{item.name}</span>
                                             <span className="font-bold text-primary text-sm">{item.price}</span>
                                         </div>
@@ -519,11 +549,11 @@ export default function CloudTelefoniePage() {
                         </div>
                     </div>
 
-                    <div className="text-center mt-8">
+                    <div className="text-center mt-8 max-md:mt-5">
                         {/* Eigener Rechner direkt auf dieser Seite (Inhaber 11.08.), natives <a> wegen Hash */}
                         <a
                             href="#kostenrechner"
-                            className="inline-flex items-center gap-2 text-primary font-medium hover:underline"
+                            className="inline-flex items-center gap-2 text-primary font-medium hover:underline max-md:min-h-11"
                         >
                             Kosten für Ihre Konfiguration berechnen
                             <Calculator className="w-4 h-4" />
@@ -562,9 +592,9 @@ export default function CloudTelefoniePage() {
             <SupportKostenRechner modi={['fixkosten', 'betreuung']} defaultModus="fixkosten" />
 
             {/* Process-Sektion: 4 Schritte zur neuen Telefonanlage */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section id="ablauf" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             So läuft Ihre Telefonie-Umstellung ab
                         </h2>
@@ -573,8 +603,11 @@ export default function CloudTelefoniePage() {
                         </p>
                     </AnimatedSection>
 
+                    {/* Handy: vier Schritte als Aufklappzeilen (erste offen). Die Nummer steht in der Zeile als
+                        Bild aus data-nr (kein Text in der Überschrift); die Nummer im HTML steht wie bisher neben dem Text
+                        und ist ab 768 px die runde Marke links (absolut gesetzt, Text um ihre Breite eingerückt). */}
                     <div>
-                        <StaggerContainer className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6" staggerDelay={0.1}>
+                        <Aufklappzeilen rasterKlasse="reveal-stagger-container space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 max-md:space-y-0">
                             {[
                                 {
                                     title: 'Bestandsaufnahme',
@@ -593,23 +626,33 @@ export default function CloudTelefoniePage() {
                                     description: 'Ihre Mitarbeiter werden im Umgang mit dem System geschult, schriftlich oder vor Ort. Bei Fragen oder Problemen sind wir Ihr direkter Ansprechpartner. Wartungsverträge mit garantierter Reaktionszeit sind möglich.',
                                 },
                             ].map((step, index) => (
-                                <StaggerItem key={index}>
-                                    <div className="flex gap-6 p-6 rounded-xl bg-card border border-border hover:border-primary/50 transition-all">
-                                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg">
+                                <Aufklappzeile
+                                    key={step.title}
+                                    offen={index === 0}
+                                    stil={{ animationDelay: `${index * 0.1}s` }}
+                                    karteKlasse="reveal-stagger-item md:grid md:grid-cols-[3rem_minmax(0,1fr)] md:gap-x-6 lg:self-start p-6 rounded-xl bg-card border border-border hover:border-primary/50 transition-all"
+                                    titelKlasse="text-lg font-bold text-text-primary mb-2 md:col-start-2"
+                                    titelAbstand=""
+                                    symbol={
+                                        <span
+                                            aria-hidden="true"
+                                            data-nr={index + 1}
+                                            className="text-base font-bold text-primary before:content-[attr(data-nr)] md:hidden"
+                                        />
+                                    }
+                                    titel={step.title}
+                                    davor={
+                                        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg md:col-start-1 md:row-span-2 md:row-start-1 max-md:hidden">
                                             {index + 1}
                                         </div>
-                                        <div>
-                                            <h3 className="text-lg font-bold text-text-primary mb-2">
-                                                {step.title}
-                                            </h3>
-                                            <p className="text-text-secondary">
-                                                {step.description}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </StaggerItem>
+                                    }
+                                >
+                                    <p className="text-text-secondary md:col-start-2 max-md:text-[0.9375rem]">
+                                        {step.description}
+                                    </p>
+                                </Aufklappzeile>
                             ))}
-                        </StaggerContainer>
+                        </Aufklappzeilen>
                     </div>
                 </div>
             </section>
@@ -626,18 +669,18 @@ export default function CloudTelefoniePage() {
                         </p>
                     </AnimatedSection>
 
-                    <div className="grid md:grid-cols-3 gap-6">
+                    <div className="grid md:grid-cols-3 gap-6 max-md:gap-3">
                         {alternativeSolutions.map((solution, index) => (
                             <Link
                                 key={index}
                                 href={solution.href}
-                                className="block p-6 rounded-2xl bg-card border border-border text-center transition-all duration-150 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50 group"
+                                className="block p-6 rounded-2xl bg-card border border-border text-center transition-all duration-150 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50 group max-md:grid max-md:grid-cols-[2.5rem_1fr] max-md:gap-x-4 max-md:p-4 max-md:text-left"
                             >
-                                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-colors">
+                                <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-colors max-md:row-span-3 max-md:mx-0 max-md:mb-0 max-md:h-10 max-md:w-10 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5">
                                     {solution.icon}
                                 </div>
-                                <h3 className="font-bold text-text-primary mb-2">{solution.name}</h3>
-                                <p className="text-sm text-text-secondary mb-3">{solution.description}</p>
+                                <h3 className="font-bold text-text-primary mb-2 max-md:mb-0.5">{solution.name}</h3>
+                                <p className="text-sm text-text-secondary mb-3 max-md:mb-1.5">{solution.description}</p>
                                 <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
                                     Mehr erfahren
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -674,9 +717,9 @@ export default function CloudTelefoniePage() {
             </section>
 
             {/* FAQs */}
-            <section className="py-16 lg:py-24 bg-surface border-t border-border">
+            <section id="fragen" className={`py-16 lg:py-24 bg-surface border-t border-border max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Häufige Fragen
                         </h2>
@@ -688,7 +731,7 @@ export default function CloudTelefoniePage() {
             </section>
 
             {/* CTA */}
-            <section className="py-16 lg:py-20 bg-primary">
+            <section className="py-16 lg:py-20 bg-primary max-md:py-12">
                 <div className="container mx-auto px-4 text-center text-white">
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         Bereit für moderne Telefonie?

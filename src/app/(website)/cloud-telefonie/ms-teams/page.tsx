@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Users, CheckCircle, ArrowRight, Phone, Network, Settings, Layers, Briefcase, Home, MessageSquare, Globe } from 'lucide-react';
-import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
+import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { Button } from '@/components/ui/Button';
 import { FAQList } from '@/components/ui/FAQList';
 import {
@@ -12,6 +12,26 @@ import {
     generateFAQSchema,
 } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { MobilReiter } from '@/components/mobil/MobilReiter';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
+import mobil from '@/components/mobil/mobil.module.css';
+
+/*
+ * [11.12.2026] S2027-D2 Handy-Ansicht (Los 3), nur unter 768 px, ab 768 px bildpunktgleich (alle Anpassungen max-md:
+ * oder Bausteine mit den bisherigen Rasterklassen): Untermenü der Seite nach dem Hero; die drei Varianten als Reiter
+ * (Kurzform des Titels im Reiter, voller Titel in der Karte); die Stärken als Zeilen mit Trennlinie (Text sichtbar);
+ * die fünf Anwendungsfälle als Aufklappzeilen (erste offen). Häufige Fragen unverändert.
+ */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'varianten', label: 'Anbindung' },
+    { id: 'staerken', label: 'Stärken' },
+    { id: 'anwendungsfaelle', label: 'Anwendungen' },
+    { id: 'fragen', label: 'Fragen' },
+];
+
+/** Reiterbeschriftung: Kurzform der Variantentitel, in derselben Reihenfolge wie `variants` */
+const VARIANTEN_REITER = ['Direct Routing', 'Operator Connect', '3CX-Gateway'];
 
 export const metadata: Metadata = {
     title: 'Microsoft Teams Telefonie Schweiz | Direct Routing, Operator Connect, Calling Plan',
@@ -146,7 +166,7 @@ export default function CloudTelefonieMsTeamsPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
             {/* Hero — same gradient and image as Cloud-Telefonie hub */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 <div className="absolute inset-0 opacity-10">
                     <Image
                         src="/images/hero_telefonie_1768423192251.webp"
@@ -212,19 +232,22 @@ export default function CloudTelefonieMsTeamsPage() {
                 </div>
             </section>
 
+            {/* Handy: Untermenü der Seite, klebt danach unter der Kopfzeile */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {/* Intro */}
             <section className="py-12 lg:py-16 bg-background">
                 <div className="container mx-auto px-4">
                     <div className="max-w-4xl mx-auto">
                         <AnimatedSection animation="slideUp">
                             <h2 className="text-3xl font-bold text-text-primary mb-4">Was ist Microsoft Teams Telefonie?</h2>
-                            <p className="text-lg text-text-secondary leading-relaxed mb-4">
+                            <p className="text-lg text-text-secondary leading-relaxed mb-4 max-md:text-base">
                                 Microsoft hat Teams in den letzten Jahren von einer reinen Chat- und Videocall-App zur vollwertigen Kommunikationsplattform ausgebaut. Mit den richtigen Microsoft-365-Lizenzen und einer Telefonie-Anbindung wird Teams zur kompletten PBX: eingehende und ausgehende Anrufe mit Geschäftsnummer, Voicemail mit Transkription, Sammelanschlüsse via Call Queue, mehrstufige Sprachmenüs via Auto Attendant, automatisches Routing nach Verfügbarkeit und Kalender, Anrufaufzeichnung in SharePoint, AI-Captions in Echtzeit und Sprachübersetzung. Für klassische Arbeitsplätze gibt es Teams-zertifizierte Tischtelefone, für mobile Mitarbeitende die Apps für iOS, Android, Windows und Mac.
                             </p>
-                            <p className="text-lg text-text-secondary leading-relaxed mb-4">
+                            <p className="text-lg text-text-secondary leading-relaxed mb-4 max-md:text-base">
                                 Der grosse Vorteil gegenüber separaten PBX-Lösungen liegt in der Konsolidierung: Chat, Videocall, Bildschirmfreigabe, Dateiablage und Telefonie laufen in derselben App. Mitarbeitende im Homeoffice brauchen kein separates Softphone, IT-Verantwortliche pflegen Microsoft 365 statt zusätzlich eine getrennte Telefonanlage. Status-Anzeigen sind plattformübergreifend konsistent — «in Besprechung» gilt für Anrufe genauso wie für Chats, freie Slots im Outlook-Kalender werden Anrufern korrekt signalisiert.
                             </p>
-                            <p className="text-lg text-text-secondary leading-relaxed">
+                            <p className="text-lg text-text-secondary leading-relaxed max-md:text-base">
                                 Bei der externen Telefonie-Anbindung haben Sie drei Pfade: Direct Routing über einen Schweizer SIP-Provider wie Peoplefone (günstig, flexibel, volle Schweizer Rufnummern), Operator Connect mit One-Click-Setup über einen zertifizierten Telco-Partner direkt im Teams Admin Center, oder Microsoft Calling Plan als All-in-One-Paket direkt von Microsoft. Für die meisten Schweizer KMU ist Direct Routing über Peoplefone die wirtschaftlich attraktivste Variante, weil Sie volle Tarif-Flexibilität behalten und unsere bestehende Infrastruktur nutzen. Wir richten typische Setups in 1 bis 2 Wochen ein, inklusive Rufnummern-Portierung und Mitarbeitenden-Schulung.
                             </p>
                         </AnimatedSection>
@@ -233,9 +256,9 @@ export default function CloudTelefonieMsTeamsPage() {
             </section>
 
             {/* Drei Varianten */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section id="varianten" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Drei Anbindungs-Pfade
                         </h2>
@@ -244,37 +267,43 @@ export default function CloudTelefonieMsTeamsPage() {
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-3 gap-6" staggerDelay={0.1}>
+                    {/* Handy: ein Reiter je Variante (Symbol und Kurzform), darunter die Karte ohne Rahmen mit vollem Titel */}
+                    <MobilReiter
+                        name="varianten"
+                        label="Anbindungs-Pfade"
+                        rasterKlasse="grid md:grid-cols-3 gap-6"
+                        eintraege={variants.map((variant, index) => ({ id: String(index + 1), label: VARIANTEN_REITER[index] ?? variant.title, symbol: variant.icon }))}
+                    >
                         {variants.map((variant, index) => (
-                            <StaggerItem key={index}>
-                                <div className="h-full p-6 rounded-2xl bg-card border border-border">
-                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                            <div key={index} className="reveal reveal-slide-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                                <div className="h-full p-6 rounded-2xl bg-card border border-border max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0">
+                                    <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 max-md:hidden">
                                         {variant.icon}
                                     </div>
-                                    <h3 className="text-lg font-bold text-text-primary mb-3">{variant.title}</h3>
+                                    <h3 className="text-lg font-bold text-text-primary mb-3 max-md:mb-2">{variant.title}</h3>
                                     <p className="text-sm text-text-secondary leading-relaxed mb-4">{variant.description}</p>
                                     <div className="pt-3 border-t border-border">
                                         <p className="text-xs font-medium text-primary mb-1">Geeignet für</p>
                                         <p className="text-xs text-text-secondary">{variant.bestFor}</p>
                                     </div>
                                 </div>
-                            </StaggerItem>
+                            </div>
                         ))}
-                    </StaggerContainer>
+                    </MobilReiter>
                 </div>
             </section>
 
             {/* Stärken */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section id="staerken" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
                     <div>
                         <AnimatedSection animation="slideUp">
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-8">
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-8 max-md:mb-6">
                                 Stärken von Teams Telefonie
                             </h2>
-                            <div className="grid sm:grid-cols-2 gap-4">
+                            <div className="grid sm:grid-cols-2 gap-4 max-md:gap-y-0 max-md:border-t max-md:border-border">
                                 {strengths.map((feature, i) => (
-                                    <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-card border border-border">
+                                    <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-card border border-border max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-3">
                                         <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                                         <span className="text-sm text-text-secondary leading-relaxed">{feature}</span>
                                     </div>
@@ -286,9 +315,9 @@ export default function CloudTelefonieMsTeamsPage() {
             </section>
 
             {/* Anwendungsfälle */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section id="anwendungsfaelle" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Wann sich Teams Telefonie lohnt
                         </h2>
@@ -297,30 +326,35 @@ export default function CloudTelefonieMsTeamsPage() {
                         </p>
                     </AnimatedSection>
 
-                    <div className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6">
+                    {/* Handy: Aufklappzeilen (erste offen). Ab 768 px die bisherige Karte: Symbol links (float), Titel und
+                        Text um dessen Breite eingerückt, wie vorher im Flex-Layout. */}
+                    <Aufklappzeilen rasterKlasse="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 max-md:space-y-0">
                         {useCases.map((useCase, i) => (
-                            <AnimatedSection key={i} animation="slideUp">
-                                <div className="p-6 rounded-2xl bg-card border border-border">
-                                    <div className="flex items-start gap-4">
-                                        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                                            {useCase.icon}
-                                        </div>
-                                        <div>
-                                            <h3 className="font-bold text-text-primary mb-2">{useCase.title}</h3>
-                                            <p className="text-sm text-text-secondary leading-relaxed">{useCase.description}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </AnimatedSection>
+                            <Aufklappzeile
+                                key={useCase.title}
+                                offen={i === 0}
+                                huelleKlasse="reveal reveal-slide-up"
+                                karteKlasse="p-6 rounded-2xl bg-card border border-border"
+                                titelKlasse="font-bold text-text-primary mb-2 md:[&>span]:block md:[&>span>span:first-child]:float-left md:[&>span>span:first-child]:mr-4"
+                                titelAbstand="md:pl-14"
+                                symbol={
+                                    <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center max-md:h-auto max-md:w-auto max-md:rounded-none max-md:bg-transparent">
+                                        {useCase.icon}
+                                    </span>
+                                }
+                                titel={useCase.title}
+                            >
+                                <p className="text-sm text-text-secondary leading-relaxed md:pl-14 max-md:text-[0.9375rem]">{useCase.description}</p>
+                            </Aufklappzeile>
                         ))}
-                    </div>
+                    </Aufklappzeilen>
                 </div>
             </section>
 
             {/* FAQ */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section id="fragen" className={`py-16 lg:py-24 bg-background max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
                         <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                             Häufige Fragen zu Teams Telefonie
                         </h2>
@@ -332,7 +366,7 @@ export default function CloudTelefonieMsTeamsPage() {
             </section>
 
             {/* CTA */}
-            <section className="py-16 lg:py-20 bg-primary">
+            <section className="py-16 lg:py-20 bg-primary max-md:py-12">
                 <div className="container mx-auto px-4 text-center text-white">
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         Teams als Telefonanlage?

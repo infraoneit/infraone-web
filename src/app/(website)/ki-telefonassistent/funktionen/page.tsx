@@ -11,6 +11,26 @@ import { InEntwicklungBadge } from '@/components/ki-telefonassistent/InEntwicklu
 import { MitKiAnbieterLink } from '@/components/ki-telefonassistent/KiAnbieter';
 import { generateItemListSchema } from '@/lib/seo/schema';
 import { PRODUKT } from '@/lib/ki-produkt';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+import { WischZeile } from '@/components/mobil/WischZeile';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
+import mobil from '@/components/mobil/mobil.module.css';
+
+/**
+ * S2027-D2: Untermenü auf dem Handy (höchstens sechs Einträge für neun Gruppen; Gruppen ohne Eintrag gehören zum Eintrag
+ * davor: Mundart und Sprachen zu «Gespräch», Benachrichtigung zu «Notfall», Telefonie zu «Wissen», «bewusst nicht» zu
+ * «Sicherheit»). Alle neun Gruppen bleiben über die Themen-Chips im Seitenkopf erreichbar.
+ */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'gespraechsfuehrung', label: 'Gespräch' },
+    { id: 'anliegen', label: 'Anliegen' },
+    { id: 'termine', label: 'Termine' },
+    { id: 'weiterleitung', label: 'Notfall' },
+    { id: 'wissen', label: 'Wissen' },
+    { id: 'sicherheit', label: 'Sicherheit' },
+];
 
 const PFAD = `${KI_BASIS}/funktionen`;
 const TITEL = `Funktionen des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
@@ -50,60 +70,76 @@ export default function FunktionenSeite() {
                     </p>
                 }
                 unterLead={
-                    <nav aria-label="Funktionsgruppen" className="mt-8">
-                        <ul className="flex flex-wrap gap-2">
+                    <nav aria-label="Funktionsgruppen" className="mt-8 max-md:mt-6">
+                        {/* S2027-D2: auf dem Handy eine wischbare Zeile statt vier Zeilen Chips */}
+                        <WischZeile className="flex flex-wrap gap-2">
                             {FUNKTIONS_GRUPPEN.map((g) => (
                                 <li key={g.id}>
                                     {/* natives <a>: Sprung auf derselben Seite */}
                                     <a
                                         href={`#${g.id}`}
-                                        className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-text-primary hover:border-primary/60 hover:text-primary transition-colors"
+                                        className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-text-primary hover:border-primary/60 hover:text-primary transition-colors max-md:min-h-11"
                                     >
                                         {g.titel}
                                     </a>
                                 </li>
                             ))}
-                        </ul>
+                        </WischZeile>
                     </nav>
                 }
             />
 
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {FUNKTIONS_GRUPPEN.map((g, gi) => (
-                <Abschnitt key={g.id} id={g.id} titel={g.titel} intro={<p>{g.intro}</p>} hintergrund={gi % 2 === 0 ? 'surface' : 'background'}>
-                    <div className={`grid gap-5 ${g.funktionen.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
+                <Abschnitt key={g.id} id={g.id} titel={g.titel} intro={<p>{g.intro}</p>} hintergrund={gi % 2 === 0 ? 'surface' : 'background'} sprungziel>
+                    {/* S2027-D2: auf dem Handy Wischreihe (Funktionen der Gruppe zum Durchblättern), ab 768 px das bisherige Raster */}
+                    <Wischreihe label={g.titel} rasterKlasse={`grid gap-5 ${g.funktionen.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
                         {g.funktionen.map((f) => (
-                            <article key={f.id} id={f.id} className="h-full flex flex-col rounded-2xl border border-border bg-card p-6 scroll-mt-24">
-                                <h3 className="text-xl font-bold text-text-primary">{f.titel}</h3>
-                                {/* AUFTRAG-113/114: Badge nur noch für den Kalendereintrag */}
-                                {f.inEntwicklung && <InEntwicklungBadge className="mt-2 w-fit" />}
-                                {/* AUFTRAG-114: «Datenschutzerklärung» im KI-Anbieter-Satz verlinkt */}
-                                <p className="mt-2 text-text-secondary leading-relaxed">
-                                    <MitKiAnbieterLink text={f.text} />
-                                </p>
-                                <p className="mt-5 mb-2 text-xs font-semibold text-text-secondary">So hört es sich an</p>
-                                <Gespraech sprache={f.beispiel.sprache} zeilen={f.beispiel.zeilen} titel="Hörbeispiel" kompakt className="bg-background" />
-                                {f.link && (
-                                    <Link href={f.link.href} className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-hover dark:text-primary">
-                                        {f.link.text}
-                                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                                    </Link>
-                                )}
-                            </article>
+                            <div key={f.id}>
+                                {/* mobil.sprungziel: Sprung auf #funktion landet auf dem Handy unter Kopfzeile und Leiste */}
+                                <article id={f.id} className={`h-full flex flex-col rounded-2xl border border-border bg-card p-6 scroll-mt-24 max-md:p-5 ${mobil.sprungziel}`}>
+                                    <h3 className="text-xl font-bold text-text-primary max-md:text-lg max-md:leading-snug">{f.titel}</h3>
+                                    {/* AUFTRAG-113/114: Badge nur noch für den Kalendereintrag */}
+                                    {f.inEntwicklung && <InEntwicklungBadge className="mt-2 w-fit" />}
+                                    {/* AUFTRAG-114: «Datenschutzerklärung» im KI-Anbieter-Satz verlinkt */}
+                                    <p className="mt-2 text-text-secondary leading-relaxed max-md:text-[0.9375rem]">
+                                        <MitKiAnbieterLink text={f.text} />
+                                    </p>
+                                    <p className="mt-5 mb-2 text-xs font-semibold text-text-secondary max-md:mt-4">So hört es sich an</p>
+                                    <Gespraech sprache={f.beispiel.sprache} zeilen={f.beispiel.zeilen} titel="Hörbeispiel" kompakt className="bg-background" />
+                                    {f.link && (
+                                        <Link href={f.link.href} className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-hover dark:text-primary max-md:pt-3 max-md:min-h-14">
+                                            {f.link.text}
+                                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                                        </Link>
+                                    )}
+                                </article>
+                            </div>
                         ))}
-                    </div>
+                    </Wischreihe>
                 </Abschnitt>
             ))}
 
+            {/* S2027-D2: auf dem Handy Aufklappzeilen (Symbol, Titel, Pfeil), ab 768 px dieselben Karten */}
             <Abschnitt titel="Was der Assistent bewusst nicht tut" intro={<p>Ein guter Assistent kennt seine Grenzen. Diese hier sind Absicht.</p>} hintergrund="surface">
-                <ul className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    {nichtTun.map((n) => (
-                        <li key={n.titel} className="h-full rounded-2xl border border-border bg-card p-6">
-                            <Ban className="w-5 h-5 text-text-secondary mb-4" aria-hidden="true" />
-                            <h3 className="font-bold text-text-primary mb-2">{n.titel}</h3>
+                <Aufklappzeilen als="ul" rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5 max-md:grid-cols-1!">
+                    {nichtTun.map((n, i) => (
+                        <Aufklappzeile
+                            als="li"
+                            key={n.titel}
+                            offen={i === 0}
+                            karteKlasse="h-full rounded-2xl border border-border bg-card p-6"
+                            titelKlasse="font-bold text-text-primary mb-2"
+                            titelAbstand="mt-4"
+                            symbol={<Ban className="w-5 h-5 text-text-secondary" aria-hidden="true" />}
+                            titel={n.titel}
+                        >
                             <p className="text-text-secondary leading-relaxed">{n.text}</p>
-                        </li>
+                        </Aufklappzeile>
                     ))}
-                </ul>
+                </Aufklappzeilen>
             </Abschnitt>
 
             <Querverweise

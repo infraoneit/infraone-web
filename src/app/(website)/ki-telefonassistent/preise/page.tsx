@@ -12,6 +12,16 @@ import { chf, EINRICHTUNG_EINMALIG, MWST_HINWEIS, PAKETE, PREISE_FREIGEGEBEN, WA
 import { generateKiTelefonassistentServiceSchema } from '@/lib/seo/schema';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
 import { PRODUKT } from '@/lib/ki-produkt';
+// [11.12.2026] S2027-D2 Los 1: Untermenü auf dem Handy (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'pakete', label: 'Pakete' },
+    { id: 'anfrage', label: 'Anfrage' },
+    { id: 'rechner', label: 'Rechner' },
+    { id: 'aufbau', label: 'Aufbau' },
+    { id: 'fragen', label: 'Fragen' },
+];
 
 const TITEL = `Preise des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
 const BESCHREIBUNG =
@@ -67,15 +77,19 @@ export default function PreiseSeite() {
                 aktionen={false}
             />
 
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             <Abschnitt
                 id="pakete"
                 titel={`Pakete${entwurf}`}
                 intro={<p>Vier Pakete vom kleinen Betrieb bis zum Unternehmen mit mehreren Standorten. Das Paket {lite.name} reicht, wenn der Assistent vor allem abnimmt und Anliegen aufnimmt.</p>}
                 hintergrund="surface"
+                sprungziel
             >
                 <EntwurfsBand className="mb-8" detail={false} />
                 <PaketKarten />
-                <div className="mt-6">
+                <div className="mt-6 max-md:mt-4">
                     <PreisDetails />
                 </div>
             </Abschnitt>
@@ -91,11 +105,12 @@ export default function PreiseSeite() {
                         Bevor Sie über den Preis des Assistenten nachdenken, lohnt sich die Gegenrechnung: Was entgeht Ihnen heute durch Anrufe, die niemand annimmt? Der Rechner arbeitet nur mit Ihren eigenen Zahlen und zeigt erst ein Ergebnis, wenn alle Felder ausgefüllt sind.
                     </p>
                 }
+                sprungziel
             >
                 <RoiRechner />
             </Abschnitt>
 
-            <Abschnitt titel="So setzt sich der Preis zusammen" hintergrund="surface">
+            <Abschnitt id="aufbau" titel="So setzt sich der Preis zusammen" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
                         <strong>Monatliches Paket.</strong> Es deckt den Betrieb des Assistenten, die enthaltenen Gesprächsminuten und die Funktionen des Pakets. Gesprächsnotiz per E-Mail, Transkript und Zusammenfassung, Wissen aus Ihrer Website und Antworten rund um die Uhr sind in jedem Paket enthalten.
@@ -112,7 +127,7 @@ export default function PreiseSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Fragen zu Preisen">
+            <Abschnitt id="fragen" titel="Fragen zu Preisen" sprungziel>
                 <FaqListe eintraege={preisFaq} />
             </Abschnitt>
 

@@ -3,11 +3,22 @@ import { ArrowRight, Briefcase, Building2, Car, ClipboardList, FileText, ListChe
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
-import { Abschnitt, AbschlussCta, IconKachel, Prosa, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
+import { Abschnitt, AbschlussCta, IconZeilen, Prosa, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
 import { BRANCHEN } from '@/components/ki-telefonassistent/inhalte/branchen';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { generateItemListSchema } from '@/lib/seo/schema';
 import { PRODUKT } from '@/lib/ki-produkt';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+
+/** S2027-D2: Untermenü auf dem Handy */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'im-detail', label: 'Branchen' },
+    { id: 'gemeinsam', label: 'Gemeinsam' },
+    { id: 'unterschiede', label: 'Unterschiede' },
+    { id: 'weitere', label: 'Weitere' },
+];
 
 const PFAD = `${KI_BASIS}/branchen`;
 const TITEL = `KI-Telefonassistent ${PRODUKT} nach Branchen | InfraOne`;
@@ -56,8 +67,12 @@ export default function BranchenSeite() {
                 }
             />
 
-            <Abschnitt titel="Sechs Branchen im Detail" hintergrund="surface">
-                <ul className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
+            {/* S2027-D2: auf dem Handy Wischreihe (sechs Branchen zum Durchblättern) */}
+            <Abschnitt id="im-detail" titel="Sechs Branchen im Detail" hintergrund="surface" sprungziel>
+                <Wischreihe als="ul" label="Branchen" rasterKlasse="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
                     {BRANCHEN.map((b) => {
                         const Icon = ICONS[b.slug];
                         return (
@@ -86,20 +101,15 @@ export default function BranchenSeite() {
                             </li>
                         );
                     })}
-                </ul>
+                </Wischreihe>
             </Abschnitt>
 
-            <Abschnitt titel="Was alle Branchen gemeinsam haben" intro={<p>So unterschiedlich die Betriebe sind, am Telefon kämpfen sie mit denselben vier Dingen. Genau dort setzt der Assistent an.</p>}>
-                <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    {gemeinsam.map((g) => (
-                        <IconKachel key={g.titel} icon={g.icon} titel={g.titel}>
-                            {g.text}
-                        </IconKachel>
-                    ))}
-                </div>
+            {/* S2027-D2: auf dem Handy Aufklappzeilen */}
+            <Abschnitt id="gemeinsam" titel="Was alle Branchen gemeinsam haben" intro={<p>So unterschiedlich die Betriebe sind, am Telefon kämpfen sie mit denselben vier Dingen. Genau dort setzt der Assistent an.</p>} sprungziel>
+                <IconZeilen rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5" eintraege={gemeinsam} />
             </Abschnitt>
 
-            <Abschnitt titel="Was sich je Branche unterscheidet" hintergrund="surface">
+            <Abschnitt id="unterschiede" titel="Was sich je Branche unterscheidet" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
                         <strong>Notfallregeln.</strong> In der <Link href={`${PFAD}/sanitaer-heizung`}>Haustechnik</Link> und beim <Link href={`${PFAD}/elektriker`}>Elektriker</Link> entscheidet die Einordnung zwischen Notfall und Anliegen, wer nachts geweckt wird. Im <Link href={`${PFAD}/treuhand`}>Treuhandbüro</Link> gibt es meist keine Notfälle, dafür Fristen und viele Rückrufwünsche.
@@ -119,7 +129,7 @@ export default function BranchenSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Ihre Branche fehlt?">
+            <Abschnitt id="weitere" titel="Ihre Branche fehlt?" sprungziel>
                 <Prosa>
                     <p>
                         Die sechs Branchen sind Beispiele, keine Grenze. Gastronomie, Coiffeur, Physiotherapie, Handel oder Beratung funktionieren nach demselben Prinzip: Der Assistent nimmt ab, beantwortet Fragen aus Ihrem Wissen, nimmt Anliegen auf und schickt Ihnen eine Notiz.

@@ -128,6 +128,40 @@
     }
 }
 
+/* [11.12.2026] S2027-D2: unter 768 px stehen die Stufen in einer Wischreihe nebeneinander (Knoten oben, wie ab 1024 px).
+   Die Linie läuft darum waagrecht vom Knoten zur nächsten Karte; der Abstand der Reihe ist 0.75rem (mobil.module.css). */
+@media (width < 48rem) {
+    .ablauf {
+        --abstand: 0.75rem;
+    }
+
+    .linie {
+        left: calc(var(--pad) + var(--knoten));
+        top: calc(var(--pad) + var(--knoten) / 2 - 1px);
+        width: calc(100% + var(--abstand) - var(--knoten));
+        height: 2px;
+    }
+
+    .linieGestrichelt,
+    .linieMobilGestrichelt {
+        background: repeating-linear-gradient(to right, color-mix(in oklab, var(--primary) 55%, transparent) 0 6px, transparent 6px 12px);
+    }
+
+    .linie::after {
+        top: 0;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(to right, transparent, var(--primary), transparent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .linie::after {
+            animation-name: flussWaagrecht;
+        }
+    }
+}
+
 @keyframes flussWaagrecht {
     0% {
         left: -40%;

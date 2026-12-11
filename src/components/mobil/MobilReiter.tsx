@@ -12,6 +12,8 @@
  * - Zeigt die Adresse (#…) auf einen Inhalt oder ein Element darin, öffnet sich dieser Reiter. Ist das Ziel der
  *   Inhalt selbst, rollt die Seite zu den Reitern (der gewählte Reiter bleibt im Bild), sonst zum Element.
  * - Kein Layout-Sprung: Der Server liefert schon den ersten Reiter offen aus, die Sichtbarkeit regelt CSS.
+ * - Ohne JavaScript (scripting: none) entfallen die Reiterknöpfe, alle Inhalte stehen untereinander wie früher;
+ *   Titel, die auf dem Handy nur für Hilfstechnik da sind (max-md:sr-only, weil der Reiter sie nennt), werden dann sichtbar.
  *
  * Die Inhalte kommen als Kinder vom Server (Server-Markup), in derselben Reihenfolge wie `eintraege`.
  *
@@ -163,7 +165,7 @@ export function MobilReiter({ name, label, eintraege, rasterKlasse, reiterKlasse
                         data-reiter-inhalt=""
                         role={handy ? 'tabpanel' : undefined}
                         aria-labelledby={handy ? reiterId(i) : undefined}
-                        className={`md:contents ${i === aktiv ? '' : 'max-md:hidden'}`}
+                        className={`md:contents ${styles.reiterInhalt} ${i === aktiv ? '' : 'max-md:hidden'}`}
                     >
                         {inhalt}
                     </div>

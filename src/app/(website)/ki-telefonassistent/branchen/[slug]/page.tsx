@@ -22,6 +22,18 @@ import { BRANCHEN, branche } from '@/components/ki-telefonassistent/inhalte/bran
 import { anwendung } from '@/components/ki-telefonassistent/inhalte/anwendungen';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { InEntwicklungBadge } from '@/components/ki-telefonassistent/InEntwicklung';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
+
+/** S2027-D2: Untermenü auf dem Handy */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'alltag', label: 'Alltag' },
+    { id: 'anrufe', label: 'Anrufe' },
+    { id: 'beispiel', label: 'Beispiel' },
+    { id: 'einbindung', label: 'Einbindung' },
+    { id: 'hinweise', label: 'Hinweise' },
+];
 
 export const dynamicParams = false;
 
@@ -80,8 +92,11 @@ export default async function BranchenSeite({ params }: { params: Promise<{ slug
             {/* [01.11.2026] AUFTRAG-116: pfad für «Aktualisiert am …» in der Brotkrumen-Zeile */}
             <SeitenKopf pfad={pfad} krumen={krumen} eyebrow={`Branche: ${b.name}`} titel={b.h1} lead={<p>{b.lead}</p>} />
 
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {/* Alltag der Branche */}
-            <Abschnitt titel={b.alltag.titel} hintergrund="surface">
+            <Abschnitt id="alltag" titel={b.alltag.titel} hintergrund="surface" sprungziel>
                 <Prosa>
                     {b.alltag.absaetze.map((t) => (
                         <p key={t}>{t}</p>
@@ -90,7 +105,7 @@ export default async function BranchenSeite({ params }: { params: Promise<{ slug
             </Abschnitt>
 
             {/* Typische Anrufe */}
-            <Abschnitt titel="Typische Anrufe und wie der Assistent sie behandelt" intro={<p>Wie er im Einzelfall reagiert, legen Sie bei der Einrichtung fest. So sieht es typischerweise aus:</p>}>
+            <Abschnitt id="anrufe" titel="Typische Anrufe und wie der Assistent sie behandelt" intro={<p>Wie er im Einzelfall reagiert, legen Sie bei der Einrichtung fest. So sieht es typischerweise aus:</p>} sprungziel>
                 <div className="rounded-3xl border border-border bg-card overflow-hidden">
                     <div className="hidden md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] border-b border-border bg-surface/60 text-sm font-semibold text-text-secondary">
                         <div className="px-6 py-4">Anruf</div>
@@ -99,8 +114,8 @@ export default async function BranchenSeite({ params }: { params: Promise<{ slug
                     <ul className="divide-y divide-border">
                         {b.anrufe.map((x) => (
                             <li key={x.anruf} className="grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-                                <p className="px-5 pt-5 md:px-6 md:py-5 font-semibold text-text-primary">{x.anruf}</p>
-                                <p className="px-5 pt-2 pb-5 md:px-6 md:py-5 text-text-secondary leading-relaxed">{x.antwort}</p>
+                                <p className="px-5 pt-5 md:px-6 md:py-5 font-semibold text-text-primary max-md:px-4 max-md:pt-4">{x.anruf}</p>
+                                <p className="px-5 pt-2 pb-5 md:px-6 md:py-5 text-text-secondary leading-relaxed max-md:px-4 max-md:pt-1 max-md:pb-4 max-md:text-[0.9375rem]">{x.antwort}</p>
                             </li>
                         ))}
                     </ul>
@@ -108,41 +123,50 @@ export default async function BranchenSeite({ params }: { params: Promise<{ slug
             </Abschnitt>
 
             {/* Beispielgespräch */}
-            <Abschnitt titel="Beispielgespräch" intro={<p>Dasselbe Gespräch in Mundart und auf Hochdeutsch.</p>} hintergrund="surface">
+            <Abschnitt id="beispiel" titel="Beispielgespräch" intro={<p>Dasselbe Gespräch in Mundart und auf Hochdeutsch.</p>} hintergrund="surface" sprungziel>
                 <GespraechPaar beispiel={b.beispiel} firma={b.firma} />
             </Abschnitt>
 
-            {/* Integration */}
-            <Abschnitt titel="So fügt er sich in Ihren Betrieb ein">
-                <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            {/* Integration (S2027-D2: auf dem Handy Aufklappzeilen; offen sind die erste und jede mit Hinweis «In Entwicklung»,
+                damit der Hinweis ohne Antippen sichtbar ist; ab 768 px dieselben Karten) */}
+            <Abschnitt id="einbindung" titel="So fügt er sich in Ihren Betrieb ein" sprungziel>
+                <Aufklappzeilen rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5 max-md:grid-cols-1!">
                     {b.integration.map((x, i) => {
                         const Icon = integrationIcon(x.titel, i);
                         return (
-                            <div key={x.titel} className="h-full p-6 rounded-2xl bg-card border border-border">
-                                <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-5" aria-hidden="true">
-                                    <Icon className="w-5 h-5" />
-                                </span>
-                                <h3 className="text-lg font-bold text-text-primary mb-2">{x.titel}</h3>
+                            <Aufklappzeile
+                                key={x.titel}
+                                offen={i === 0 || !!x.inEntwicklung}
+                                karteKlasse="h-full p-6 rounded-2xl bg-card border border-border"
+                                titelKlasse="text-lg font-bold text-text-primary mb-2"
+                                titelAbstand="mt-5"
+                                symbol={
+                                    <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center max-md:contents" aria-hidden="true">
+                                        <Icon className="w-5 h-5" />
+                                    </span>
+                                }
+                                titel={x.titel}
+                            >
                                 {/* AUFTRAG-113/114: Badge nur noch für den Kalendereintrag */}
                                 {x.inEntwicklung && <InEntwicklungBadge className="mb-2" />}
                                 <p className="text-text-secondary leading-relaxed">{x.text}</p>
-                            </div>
+                            </Aufklappzeile>
                         );
                     })}
-                </div>
+                </Aufklappzeilen>
             </Abschnitt>
 
-            {/* Besonderheiten */}
-            <Abschnitt titel={b.achten.titel} hintergrund="surface">
-                <div className="grid md:grid-cols-3 gap-5">
+            {/* Besonderheiten (S2027-D2: auf dem Handy schlichte Zeilen mit Trennlinie, alles sichtbar) */}
+            <Abschnitt id="hinweise" titel={b.achten.titel} hintergrund="surface" sprungziel>
+                <div className="grid md:grid-cols-3 gap-5 max-md:gap-0 max-md:border-t max-md:border-border">
                     {b.achten.punkte.map((p) => (
-                        <div key={p.titel} className="h-full p-6 rounded-2xl bg-card border border-border">
-                            <h3 className="text-lg font-bold text-text-primary mb-2">{p.titel}</h3>
-                            <p className="text-text-secondary leading-relaxed">{p.text}</p>
+                        <div key={p.titel} className="h-full p-6 rounded-2xl bg-card border border-border max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-4">
+                            <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-1.5 max-md:leading-snug">{p.titel}</h3>
+                            <p className="text-text-secondary leading-relaxed max-md:text-[0.9375rem]">{p.text}</p>
                         </div>
                     ))}
                 </div>
-                <p className="mt-8 text-text-secondary">
+                <p className="mt-8 text-text-secondary max-md:mt-6">
                     Weitere Branchen:{' '}
                     {andere.map((x, i) => (
                         <span key={x.slug}>

@@ -2,9 +2,20 @@ import { AudioLines, Ear, Globe2, ListChecks, MessageSquareText, ShieldCheck, Vo
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
-import { Abschnitt, AbschlussCta, FaqListe, IconKachel, Prosa, Querverweise, SeitenKopf, type FaqEintrag } from '@/components/ki-telefonassistent/Bausteine';
+import { Abschnitt, AbschlussCta, FaqListe, IconZeilen, Prosa, Querverweise, SeitenKopf, type FaqEintrag } from '@/components/ki-telefonassistent/Bausteine';
 import { Gespraech } from '@/components/ki-telefonassistent/Gespraech';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+
+/** S2027-D2: Untermenü auf dem Handy */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'warum', label: 'Warum' },
+    { id: 'verstehen', label: 'Verstehen' },
+    { id: 'sprechen', label: 'Sprechen' },
+    { id: 'grenzen', label: 'Grenzen' },
+    { id: 'fragen', label: 'Fragen' },
+];
 
 const PFAD = `${KI_BASIS}/schweizerdeutsch`;
 const TITEL = 'KI-Telefonassistent auf Schweizerdeutsch | InfraOne';
@@ -106,7 +117,10 @@ export default function SchweizerdeutschSeite() {
                 }
             />
 
-            <Abschnitt titel="Warum Mundart am Telefon zählt" hintergrund="surface">
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
+            <Abschnitt id="warum" titel="Warum Mundart am Telefon zählt" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
                         In der Deutschschweiz ist Mundart die Alltagssprache, auch am Telefon. Wer bei einem Betrieb anruft, redet so, wie er immer redet, besonders wenn es schnell gehen muss oder etwas nicht stimmt. Wer aufgeregt ist, weil im Keller Wasser steht, stellt nicht auf Hochdeutsch um.
@@ -117,8 +131,8 @@ export default function SchweizerdeutschSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Verstehen: Mundart, wie sie am Telefon klingt">
-                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <Abschnitt id="verstehen" titel="Verstehen: Mundart, wie sie am Telefon klingt" sprungziel>
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start max-md:gap-6">
                     <Prosa className="lg:col-span-6">
                         <p>
                             Der Assistent versteht Schweizerdeutsch, nicht nur einzelne Stichworte. Anrufende können ganze Sätze mit Dialektwörtern sagen, Uhrzeiten wie «am halbi drü» oder Ortsnamen aus der Region, und das Anliegen landet in der Notiz für Ihr Team.
@@ -131,7 +145,7 @@ export default function SchweizerdeutschSeite() {
                         <p className="px-5 py-3 border-b border-border bg-surface/60 text-sm font-semibold text-text-primary">Wörter, die am Telefon vorkommen</p>
                         <dl className="divide-y divide-border">
                             {woerter.map((w) => (
-                                <div key={w.mundart} className="grid grid-cols-2 gap-4 px-5 py-3">
+                                <div key={w.mundart} className="grid grid-cols-2 gap-4 px-5 py-3 max-md:py-2.5">
                                     <dt className="font-semibold text-text-primary" lang="gsw">
                                         {w.mundart}
                                     </dt>
@@ -143,8 +157,8 @@ export default function SchweizerdeutschSeite() {
                 </div>
             </Abschnitt>
 
-            <Abschnitt titel="Sprechen: Antworten in Mundart oder Hochdeutsch" hintergrund="surface">
-                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <Abschnitt id="sprechen" titel="Sprechen: Antworten in Mundart oder Hochdeutsch" hintergrund="surface" sprungziel>
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start max-md:gap-6">
                     <Prosa className="lg:col-span-6">
                         <p>
                             Der Assistent spricht selbst Schweizerdeutsch. Sie legen fest, in welcher Sprache er begrüsst: in Mundart für die Kundschaft aus der Region, auf Hochdeutsch, wenn viele Anrufe aus Deutschland kommen, oder auf Englisch für internationale Anrufende.
@@ -153,7 +167,7 @@ export default function SchweizerdeutschSeite() {
                             Egal, in welcher Sprache das Gespräch lief: Nach dem Gespräch erhalten Sie die Notiz per E-Mail mit Name, Firma, Anliegen und Rückrufnummer, dazu eine Zusammenfassung und das Transkript.
                         </p>
                     </Prosa>
-                    <div className="lg:col-span-6 grid gap-4">
+                    <div className="lg:col-span-6 grid gap-4 max-md:gap-3">
                         <Gespraech sprache="gsw" titel="Dieselbe Antwort in Mundart" kompakt zeilen={[{ wer: 'assistent', text: 'Am Samschtig hämmer zue. Under de Wuche sind mir vo de sibni bis am föifi für Sie da.' }]} />
                         <Gespraech sprache="de" titel="… und auf Hochdeutsch" kompakt zeilen={[{ wer: 'assistent', text: 'Am Samstag haben wir geschlossen. Unter der Woche sind wir von 7 bis 17 Uhr für Sie da.' }]} />
                         <Gespraech sprache="en" titel="… and in English" kompakt zeilen={[{ wer: 'assistent', text: 'We are closed on Saturdays. On weekdays we are here for you from 7 am to 5 pm.' }]} />
@@ -161,25 +175,22 @@ export default function SchweizerdeutschSeite() {
                 </div>
             </Abschnitt>
 
+            {/* S2027-D2: auf dem Handy Aufklappzeilen (Titel aller vier Grenzen sichtbar, erste offen) */}
             <Abschnitt
+                id="grenzen"
                 titel="Grenzen, ehrlich gesagt"
                 intro={<p>Mundart ist für Sprach-KI anspruchsvoller als Hochdeutsch. Darum sagen wir offen, wo es haken kann und was hilft.</p>}
+                sprungziel
             >
-                <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    {grenzen.map((g) => (
-                        <IconKachel key={g.titel} icon={g.icon} titel={g.titel}>
-                            {g.text}
-                        </IconKachel>
-                    ))}
-                </div>
-                <Prosa className="mt-10">
+                <IconZeilen rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5" eintraege={grenzen} />
+                <Prosa className="mt-10 max-md:mt-6">
                     <p>
                         <strong>Was hilft:</strong> Testen Sie den Assistenten mit Ihrem eigenen Dialekt, bevor Sie sich entscheiden. Lassen Sie ihn bei Namen und Adressen nachfragen. Und prüfen Sie in den ersten Wochen die Transkripte: Dort sehen Sie, was er richtig verstanden hat und wo wir nachbessern.
                     </p>
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Fragen zu Sprache und Mundart" hintergrund="surface">
+            <Abschnitt id="fragen" titel="Fragen zu Sprache und Mundart" hintergrund="surface" sprungziel>
                 <FaqListe eintraege={faq} />
             </Abschnitt>
 

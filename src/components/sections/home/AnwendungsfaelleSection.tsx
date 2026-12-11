@@ -23,6 +23,7 @@ export function AnwendungsfaelleSection() {
                 <Aufklappzeilen rasterKlasse="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {ANWENDUNGSFAELLE.map((fall, i) => (
                         <Aufklappzeile
+                            als="article"
                             key={fall.link.href}
                             offen={i === 0}
                             karteKlasse="flex flex-col rounded-2xl border border-border bg-card p-6"

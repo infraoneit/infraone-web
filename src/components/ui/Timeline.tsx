@@ -3,6 +3,9 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 
+// [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px Stationen ohne Rahmenkarte (Text direkt neben der Linie),
+// knappere Abstände. Alle Texte bleiben sichtbar. Ab 768 px unverändert (alle Klassen dafür max-md:).
+
 interface TimelineEvent {
     year: string;
     title: string;
@@ -21,29 +24,29 @@ function TimelineItem({ event, index, isLast }: { event: TimelineEvent; index: n
     const isLeft = index % 2 === 0;
 
     return (
-        <div ref={ref} className="relative pb-12 lg:pb-0">
+        <div ref={ref} className="relative pb-12 lg:pb-0 max-md:pb-0">
             {/* Mobile & Tablet Layout */}
             <div className="lg:hidden">
                 <motion.div
                     initial={{ opacity: 0, x: -30 }}
                     animate={isInView ? { opacity: 1, x: 0 } : {}}
                     transition={{ duration: 0.3, delay: 0.2 }}
-                    className="ml-16 md:ml-20 relative"
+                    className="ml-16 md:ml-20 relative max-md:ml-14"
                 >
                     {/* Year Badge */}
                     <motion.div 
                         initial={{ scale: 0 }}
                         animate={isInView ? { scale: 1 } : {}}
                         transition={{ duration: 0.3, type: "spring", stiffness: 400 }}
-                        className={`absolute -left-16 md:-left-20 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center z-10 shadow-lg ${event.highlight ? 'bg-primary text-white' : 'bg-surface border-3 border-primary text-primary'}`}
+                        className={`absolute -left-16 md:-left-20 max-md:-left-14 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center z-10 shadow-lg ${event.highlight ? 'bg-primary text-white' : 'bg-surface border-3 border-primary text-primary'}`}
                     >
                         <span className="text-xs md:text-sm font-bold">{event.year.slice(-2)}</span>
                     </motion.div>
                     
                     {/* Content Card */}
-                    <div className={`p-5 md:p-6 rounded-2xl border ${event.highlight ? 'bg-primary/5 border-primary shadow-lg shadow-primary/10' : 'bg-surface border-border'}`}>
+                    <div className={`p-5 md:p-6 rounded-2xl border ${event.highlight ? 'bg-primary/5 border-primary shadow-lg shadow-primary/10' : 'bg-surface border-border'} max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:pt-2.5 max-md:pb-0 max-md:shadow-none`}>
                         <span className="text-sm font-bold text-primary">{event.year}</span>
-                        <h3 className="text-lg md:text-xl font-bold text-text-primary mt-1 mb-3">{event.title}</h3>
+                        <h3 className="text-lg md:text-xl font-bold text-text-primary mt-1 mb-3 max-md:mt-0.5 max-md:mb-1.5 max-md:leading-snug">{event.title}</h3>
                         <p className="text-sm md:text-base text-text-secondary leading-relaxed">{event.description}</p>
                     </div>
                 </motion.div>
@@ -123,9 +126,9 @@ export function Timeline({ events, introText }: TimelineProps) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4 }}
-                    className="max-w-3xl mx-auto text-center mb-12 md:mb-16 lg:mb-24 px-4"
+                    className="max-w-3xl mx-auto text-center mb-12 md:mb-16 lg:mb-24 px-4 max-md:mb-7 max-md:px-0"
                 >
-                    <p className="text-lg md:text-xl text-text-secondary leading-relaxed italic">
+                    <p className="text-lg md:text-xl text-text-secondary leading-relaxed italic max-md:text-base">
                         {introText}
                     </p>
                 </motion.div>
@@ -150,7 +153,7 @@ export function Timeline({ events, introText }: TimelineProps) {
                 </div>
 
                 {/* Timeline Events */}
-                <div className="space-y-4 lg:space-y-0">
+                <div className="space-y-4 lg:space-y-0 max-md:space-y-6">
                     {events.map((event, index) => (
                         <TimelineItem
                             key={event.year}

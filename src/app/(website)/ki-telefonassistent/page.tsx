@@ -35,7 +35,7 @@ import { generateFAQSchema, generateKiTelefonassistentServiceSchema } from '@/li
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
-import { Abschnitt, AbschlussCta, FaqListe, IconKachel, OhneMit, Prosa, Querverweise, Schrittfolge } from '@/components/ki-telefonassistent/Bausteine';
+import { Abschnitt, AbschlussCta, FaqListe, IconKachel, IconZeilen, OhneMit, Prosa, Querverweise, Schrittfolge } from '@/components/ki-telefonassistent/Bausteine';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
 import { KiAnbieterSatz } from '@/components/ki-telefonassistent/KiAnbieter';
 import { PreisTeaser } from '@/components/ki-telefonassistent/Preise';
@@ -48,6 +48,24 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 // [01.11.2026] AUFTRAG-116: Antwort-Kapsel und «Aktualisiert am …»
 import { HUB_H1, HUB_TESTEN, HUB_UEBERZEILE, hubAntwort } from '@/components/ki-telefonassistent/hub-texte';
 import { Aktualisiert } from '@/components/ki-telefonassistent/Aktualisiert';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (Abschnittsleiste, Wischreihen, Aufklappzeilen; ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+
+/**
+ * S2027-D2: Untermenü der Seite auf dem Handy, direkt nach dem Hero. Einzige klebende Leiste unter der Kopfzeile:
+ * Die Statuszeile der Demo (fest, gleiche Lage) zeigt sich nur, solange die Bühne der Demo im Bild ist; die Leiste
+ * dockt erst an, wenn der ganze Hero samt Bühne oben hinausgerollt ist. Abschnitte ohne Eintrag gehören zum Eintrag davor
+ * (Nutzen zu «Ablauf», Anfrage zu «Preise», Mundart und Anwendungen zu «Alltag», Warum und Datenschutz zu «Einstieg»).
+ */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'ablauf', label: 'Ablauf' },
+    { id: 'betriebe', label: 'Branchen' },
+    { id: 'preise', label: 'Preise' },
+    { id: 'alltag', label: 'Alltag' },
+    { id: 'so-funktioniert-es', label: 'Einstieg' },
+    { id: 'fragen', label: 'Fragen' },
+];
 
 // Hero und Widget: unverändert aus AUFTRAG-092/095/098 (Widget gehört AUFTRAG-109, nur eingebettet).
 // AUFTRAG-110: Seite wird Hub des Bereichs mit Unterseiten; Texte unterhalb des Heros neu.
@@ -202,7 +220,7 @@ export default function KiTelefonassistentPage() {
             <JsonLd daten={[serviceSchema, ...kiSeitenSchemas(KI_BASIS, `${PRODUKT}, ${GATTUNG} für Schweizer KMU`, BESCHREIBUNG, kiKrumen()), generateFAQSchema(faqFuerSchema(hubFaq))]} />
 
             {/* Hero: das Eingabefeld ist die Bühne, rechts das lebende Telefon (Demo und mobiler Ablauf unverändert) */}
-            <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20">
+            <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20 max-md:pb-8">
                 <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                     <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
                     {/* weicher Lichtfleck als Verlauf statt blur-Filter (billiger zu malen, besseres LCP auf Mobilgeräten) */}
@@ -242,8 +260,11 @@ export default function KiTelefonassistentPage() {
                 </div>
             </section>
 
+            {/* [11.12.2026] S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Hero */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {/* [10.12.2026] S2027-C: Auf einen Blick — Problem, Lösung, für wen, Kosten; dann ein Hauptweg (Demo) und ein Nebenweg (Anfrage) */}
-            <section id="ueberblick" aria-labelledby="ueberblick-titel" className="pb-16 lg:pb-24 scroll-mt-24">
+            <section id="ueberblick" aria-labelledby="ueberblick-titel" className="pb-16 lg:pb-24 scroll-mt-24 max-md:pt-8 max-md:pb-12">
                 <div className="container mx-auto px-4">
                     <h2 id="ueberblick-titel" className="text-2xl md:text-3xl font-bold tracking-tight text-text-primary text-balance">
                         {PRODUKT} auf einen Blick
@@ -291,8 +312,9 @@ export default function KiTelefonassistentPage() {
                     </p>
                 }
                 hintergrund="surface"
+                sprungziel
                 kopfRechts={
-                    <Link href={`${KI_BASIS}/funktionen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                    <Link href={`${KI_BASIS}/funktionen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap max-md:min-h-11">
                         Alle Funktionen
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
@@ -301,7 +323,7 @@ export default function KiTelefonassistentPage() {
                 <AnrufAblauf />
             </Abschnitt>
 
-            {/* Nutzen in drei Kacheln */}
+            {/* Nutzen in drei Kacheln (S2027-D2: auf dem Handy Aufklappzeilen) */}
             <Abschnitt
                 titel="Was der Assistent Ihrem Betrieb abnimmt"
                 intro={
@@ -310,29 +332,24 @@ export default function KiTelefonassistentPage() {
                     </p>
                 }
             >
-                <div className="grid md:grid-cols-3 gap-5">
-                    {nutzen.map((n) => (
-                        <IconKachel key={n.titel} icon={n.icon} titel={n.titel}>
-                            {n.text}
-                        </IconKachel>
-                    ))}
-                </div>
+                <IconZeilen rasterKlasse="grid md:grid-cols-3 gap-5" eintraege={nutzen} />
             </Abschnitt>
 
-            {/* Branchen (Anker #betriebe für das Menü «Für wen») */}
+            {/* Branchen (Anker #betriebe für das Menü «Für wen»; S2027-D2: auf dem Handy Wischreihe) */}
             <Abschnitt
                 id="betriebe"
                 titel="Für welche Betriebe"
                 intro={<p>Überall, wo das Team arbeitet, statt am Telefon zu sitzen. Für sechs Branchen zeigen wir typische Anrufe und wie der Assistent sie behandelt.</p>}
                 hintergrund="surface"
+                sprungziel
                 kopfRechts={
-                    <Link href={`${KI_BASIS}/branchen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                    <Link href={`${KI_BASIS}/branchen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap max-md:min-h-11">
                         Alle Branchen
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                 }
             >
-                <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Wischreihe als="ul" label="Branchen" rasterKlasse="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {BRANCHEN.map((b) => {
                         const Icon = branchenIcons[b.slug];
                         return (
@@ -352,8 +369,8 @@ export default function KiTelefonassistentPage() {
                             </li>
                         );
                     })}
-                </ul>
-                <p className="mt-6 text-text-secondary">
+                </Wischreihe>
+                <p className="mt-6 text-text-secondary max-md:mt-4">
                     Ihre Branche ist nicht dabei? Gastronomie, Coiffeur, Physiotherapie oder Beratung funktionieren nach demselben Prinzip.{' '}
                     <Link href="/kontakt" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary">
                         Fragen Sie uns
@@ -367,6 +384,7 @@ export default function KiTelefonassistentPage() {
                 id="preise"
                 titel="Preise"
                 intro={<p>Monatliche Pakete nach Gesprächsminuten und Funktionen, dazu eine einmalige Einrichtung. Der Testanruf ist kostenlos.</p>}
+                sprungziel
             >
                 <PreisTeaser />
             </Abschnitt>
@@ -374,17 +392,19 @@ export default function KiTelefonassistentPage() {
             {/* [31.10.2026] AUFTRAG-114: direkte Anfrage ohne vorherigen Testanruf (nach dem Preis-Teaser) */}
             <AnfrageFormular hintergrund="surface" />
 
-            {/* Ohne / Mit Assistent */}
+            {/* Ohne / Mit Assistent (S2027-D2: Sprungziel «Alltag», auf dem Handy Wischreihe) */}
             <Abschnitt
+                id="alltag"
                 titel="Ohne und mit Assistent"
                 intro={<p>Was sich im Alltag ändert, sehen Sie am besten an den Momenten, in denen heute niemand abnimmt.</p>}
+                sprungziel
             >
                 <OhneMit zeilen={ohneMit} />
             </Abschnitt>
 
             {/* Mundart */}
             <Abschnitt titel="Versteht Mundart und antwortet auch so" hintergrund="surface">
-                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start max-md:gap-6">
                     <Prosa className="lg:col-span-7">
                         <p>
                             In der Deutschschweiz ist Mundart die Alltagssprache, auch am Telefon. Der Assistent versteht Schweizerdeutsch und spricht es auch. Anrufende müssen nicht auf Hochdeutsch umstellen, und wer lieber Hochdeutsch oder Englisch spricht, wird ebenso bedient.
@@ -417,19 +437,23 @@ export default function KiTelefonassistentPage() {
                 titel="Wofür Betriebe ihn einsetzen"
                 intro={<p>Sie können mit einer Aufgabe starten und später weitere dazunehmen. Jede Anwendung zeigt ein Beispielgespräch in Mundart und auf Hochdeutsch.</p>}
                 kopfRechts={
-                    <Link href={`${KI_BASIS}/anwendungen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                    <Link href={`${KI_BASIS}/anwendungen`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap max-md:min-h-11">
                         Alle Anwendungen
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                 }
             >
-                <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
+                {/* S2027-D2: auf dem Handy Wischreihe (fünf Anwendungen zum Durchblättern) */}
+                <Wischreihe label="Anwendungen" rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-5 gap-4">
                     {ANWENDUNGEN.map((a) => (
-                        <IconKachel key={a.slug} icon={anwendungIcons[a.slug]} titel={a.name} href={`${KI_BASIS}/anwendungen/${a.slug}`}>
-                            {a.teaser}
-                        </IconKachel>
+                        // Hülle: Die Karte (h-full) streckt sich in der Wischreihe auf die Höhe der höchsten Karte
+                        <div key={a.slug}>
+                            <IconKachel icon={anwendungIcons[a.slug]} titel={a.name} href={`${KI_BASIS}/anwendungen/${a.slug}`}>
+                                {a.teaser}
+                            </IconKachel>
+                        </div>
                     ))}
-                </div>
+                </Wischreihe>
             </Abschnitt>
 
             {/* Vom Testanruf zum eigenen Assistenten: sechs Schritte */}
@@ -438,8 +462,9 @@ export default function KiTelefonassistentPage() {
                 titel="Vom Testanruf zum eigenen Assistenten"
                 intro={<p>Die ersten drei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Firma bestätigen, Anruf annehmen. Danach richten wir den Assistenten mit Ihnen für Ihren Betrieb ein.</p>}
                 hintergrund="surface"
+                sprungziel
                 kopfRechts={
-                    <Link href={`${KI_BASIS}/so-funktioniert-es`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                    <Link href={`${KI_BASIS}/so-funktioniert-es`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap max-md:min-h-11">
                         Ablauf im Detail
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
@@ -448,29 +473,23 @@ export default function KiTelefonassistentPage() {
                 <Schrittfolge schritte={schritte} spalten={3} />
             </Abschnitt>
 
-            {/* Warum InfraOne */}
+            {/* Warum InfraOne (S2027-D2: auf dem Handy Aufklappzeilen) */}
             <Abschnitt
                 titel="Warum mit InfraOne"
                 intro={<p>InfraOne ist ein IT-Dienstleister aus Winterthur. {PRODUKT} ist für uns kein Einzelprodukt, sondern Teil von Telefonie und IT, die wir für KMU betreiben.</p>}
             >
-                <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    {warumInfraOne.map((w) => (
-                        <IconKachel key={w.titel} icon={w.icon} titel={w.titel}>
-                            {w.text}
-                        </IconKachel>
-                    ))}
-                </div>
+                <IconZeilen rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5" eintraege={warumInfraOne} />
             </Abschnitt>
 
             {/* Vertrauen: Datenschutz und Technik */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section className="py-16 lg:py-24 bg-surface max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <div className="rounded-3xl border border-border bg-card p-6 md:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12">
+                    <div className="rounded-3xl border border-border bg-card p-6 md:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12 max-md:p-5 max-md:gap-6">
                         <div className="lg:col-span-7">
-                            <span className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6" aria-hidden="true">
-                                <ShieldCheck className="w-7 h-7" />
+                            <span className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 max-md:w-11 max-md:h-11 max-md:rounded-xl max-md:mb-4" aria-hidden="true">
+                                <ShieldCheck className="w-7 h-7 max-md:w-5 max-md:h-5" />
                             </span>
-                            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-5">Datenschutz, offen erklärt</h2>
+                            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-text-primary mb-5 max-md:mb-4">Datenschutz, offen erklärt</h2>
                             <Prosa>
                                 {/* [31.10.2026] AUFTRAG-114: Namen der KI-Anbieter nur noch in der Datenschutzerklärung */}
                                 <p>
@@ -507,9 +526,11 @@ export default function KiTelefonassistentPage() {
 
             {/* FAQ-Auszug */}
             <Abschnitt
+                id="fragen"
                 titel="Häufige Fragen"
+                sprungziel
                 kopfRechts={
-                    <Link href={`${KI_BASIS}/faq`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap">
+                    <Link href={`${KI_BASIS}/faq`} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 whitespace-nowrap max-md:min-h-11">
                         Alle Fragen
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>

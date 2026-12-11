@@ -313,6 +313,12 @@
         outline-offset: -2px;
         border-radius: 1rem;
     }
+    /* Die Reihe ist hier selbst eine Rollfläche: Rollgesteuerte Einblendungen einzelner Karten bezögen sich auf sie statt
+       auf die Seite (AUFTRAG-114). Karten in der Reihe blenden darum nicht einzeln ein; ab 768 px gilt das nicht. */
+    .reihe > :global(.reveal),
+    .reihe > :global(.reveal-stagger-item) {
+        animation: none !important;
+    }
     .punkte {
         display: flex;
         justify-content: center;
@@ -351,6 +357,16 @@
     .zeile:first-child {
         border-top-width: 1px;
     }
+    /* Zeile in einer Hülle (huelleKlasse): nur die erste Hülle trägt die obere Linie */
+    .zeilenHuelle:not(:first-child) > .zeile:first-child {
+        border-top-width: 0;
+    }
+    /* Kein Hover-Zustand der Desktop-Karte auf der Zeile (bliebe auf Touch-Geräten nach dem Antippen stehen):
+       keine Hebung, keine eingefärbte Trennlinie */
+    .zeile:hover {
+        transform: none !important;
+        border-color: var(--border) !important;
+    }
     .zeilenTitel {
         margin: 0;
     }
@@ -376,7 +392,7 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        width: 2.25rem;
+        width: var(--zeilen-symbol, 2.25rem);
         height: 2.25rem;
         border-radius: 0.625rem;
         background: color-mix(in srgb, var(--primary) 10%, transparent);
@@ -427,9 +443,10 @@
         min-height: 0;
         overflow: hidden;
     }
-    /* Text unter dem Titel einrücken: Symbol 2.25rem + Abstand 0.875rem */
+    /* Text unter dem Titel einrücken: Symbol (Standard 2.25rem) + Abstand 0.875rem; --zeilen-einzug überschreibt das
+       (z. B. 0rem bei einem breiten Logo als Symbol) */
     .zeile .klappeInnen {
-        padding-left: 3.125rem;
+        padding-left: var(--zeilen-einzug, calc(var(--zeilen-symbol, 2.25rem) + 0.875rem));
     }
     .zeile .klappeInnen > :last-child {
         margin-bottom: 0.75rem;
@@ -543,32 +560,79 @@
     }
 }
 
-/* Ohne JavaScript lässt sich nichts aufklappen: Dann stehen Aufklappzeilen und die Gruppen der Fusszeile offen.
-   (Reiter zeigen ohne JavaScript nur den ersten Inhalt; alle Inhalte stehen aber im ausgelieferten HTML.) */
-@media (width < 48rem) and (scripting: none) {
-    .klappe {
-        grid-template-rows: 1fr;
-        visibility: visible;
-    }
-    .zeilenPfeil,
-    .fussPfeil {
-        display: none;
+/* Zusatzbedingungen stehen als eigene, geschachtelte @media-Regel und nicht als «(width < 48rem) and (…)»:
+   Der CSS-Übersetzer macht aus der Kurzform «not (min-width: 48rem) and (…)», und das ist eine ungültige
+   Medienabfrage, die nie zutrifft (am 11.12.2026 gemessen: Die Regeln für «ohne JavaScript» griffen nicht). */
+
+/* Ohne JavaScript lässt sich nichts aufklappen und kein Reiter wählen: Dann stehen Aufklappzeilen und die Gruppen der
+   Fusszeile offen, und die Reiter-Inhalte stehen untereinander wie früher (Reiterknöpfe entfallen). */
+@media (width < 48rem) {
+    @media (scripting: none) {
+        .klappe {
+            grid-template-rows: 1fr;
+            visibility: visible;
+        }
+        .zeilenPfeil,
+        .fussPfeil,
+        .reiterListe {
+            display: none;
+        }
+        .reiterInhalt {
+            display: block;
+        }
+        /* Der Name stand im Reiterknopf; in der Karte ist er auf dem Handy nur für Hilfstechnik da (max-md:sr-only).
+           Ohne Knöpfe wird er wieder sichtbar (Gegenstück zu Tailwinds not-sr-only). */
+        .reiterInhalt :global(.max-md\:sr-only) {
+            position: static;
+            width: auto;
+            height: auto;
+            margin: 0 0 0.75rem;
+            overflow: visible;
+            clip-path: none;
+            white-space: normal;
+        }
     }
 }
 
-@media (width < 48rem) and (prefers-reduced-motion: reduce) {
-    .leiste,
-    .leisteLink,
-    .leisteLink::after,
-    .reiter,
-    .punkt,
-    .zeilenPfeil,
-    .fussPfeil,
-    .klappe,
-    [data-offen='true'] > .klappe {
-        transition: none;
+@media (width < 48rem) {
+    @media (prefers-reduced-motion: reduce) {
+        .leiste,
+        .leisteLink,
+        .leisteLink::after,
+        .reiter,
+        .punkt,
+        .zeilenPfeil,
+        .fussPfeil,
+        .klappe,
+        [data-offen='true'] > .klappe {
+            transition: none;
+        }
+        .reihe {
+            scroll-behavior: auto;
+        }
     }
-    .reihe {
-        scroll-behavior: auto;
+}
+
+/* Wischreihe mit `einblenden`: Die Reihe blendet auf dem Handy als Ganzes ein (wie die Abschnitte der Seite:
+   rollgesteuert, nur wo der Browser es beherrscht und Bewegung erwünscht ist). Ab 768 px ohne Wirkung. */
+@media (width < 48rem) {
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .reiheEin {
+                animation: reiheEin 0.4s linear both;
+                animation-timeline: view();
+                animation-range: entry 0% cover 20%;
+            }
+        }
+    }
+}
+@keyframes reiheEin {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
     }
 }

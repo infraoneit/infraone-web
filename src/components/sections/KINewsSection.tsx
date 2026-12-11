@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react';
 // erneuert sich täglich beim ersten Aufruf. Bei Fehler oder Timeout (5 s)
 // wird die Sektion stumm weggelassen (return null) — nie leer/kaputt rendern.
 // Urheberrecht: nur Titel + Kurzauszug (max. 200 Zeichen) + Quellenlink.
+// [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px Abstände wie auf der übrigen Seite (py-12), Link 44 px hoch.
 
 const FEED_URL = 'https://the-decoder.de/feed/';
 const FEED_QUELLE = 'the-decoder.de';
@@ -103,9 +104,9 @@ export default async function KINewsSection() {
     // [01.11.2026] AUFTRAG-116 (Nachtrag N2): data-ki-news als stabiler Haken für Prüfskripte — die Sektion zeigt
     // fremde Schlagzeilen (the-decoder.de); die A-114-Prüfung der Anbieter-Namen nimmt sie aus.
     return (
-        <section data-ki-news="" className="py-16 lg:py-24 bg-background border-t border-border">
+        <section data-ki-news="" className="py-16 lg:py-24 bg-background border-t border-border max-md:py-12">
             <div className="container mx-auto px-4">
-                <div className="text-center mb-12">
+                <div className="text-center mb-12 max-md:mb-6">
                     <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
                         Aktuell aus der KI-Welt
                     </h2>
@@ -137,7 +138,7 @@ export default async function KINewsSection() {
                                 href={item.link}
                                 target="_blank"
                                 rel="noopener nofollow"
-                                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline mt-auto"
+                                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline mt-auto max-md:min-h-11 max-md:self-start"
                             >
                                 Weiterlesen bei the-decoder.de
                                 <ArrowRight className="w-4 h-4" />
@@ -146,7 +147,7 @@ export default async function KINewsSection() {
                     ))}
                 </div>
 
-                <p className="text-xs text-text-secondary text-center mt-8">
+                <p className="text-xs text-text-secondary text-center mt-8 max-md:mt-6">
                     Automatisch aktualisierte Auswahl. Die verlinkten Artikel stammen von den jeweiligen Quellen.
                 </p>
             </div>

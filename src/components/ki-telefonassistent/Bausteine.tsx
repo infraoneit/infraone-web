@@ -2,12 +2,20 @@
  * Bausteine des Bereichs /ki-telefonassistent (AUFTRAG-110).
  * Reine Server-Komponenten im Stil der Site: Container volle Breite,
  * Fliesstext mit Lesebreite, Karten rounded-2xl bg-card border-border.
+ *
+ * [11.12.2026] S2027-D2 Los 1 (Handy-Ansicht verdichten): alle Handy-Anpassungen als `max-md:`-Klassen bzw. über die
+ * Handy-Bausteine aus src/components/mobil (Wischreihe, Aufklappzeilen). Ab 768 px bildpunktgleich wie vorher.
+ * Abschnitt: auf dem Handy py-12, Kopf mb-6, Einleitung text-base (wie Startseite Phase 1); `sprungziel` für die
+ * Abschnittsleiste. Querverweise und OhneMit: Wischreihe. IconZeilen: Icon-Kacheln als Aufklappzeilen.
  */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, ChevronDown, Minus, Phone, PhoneCall, type LucideIcon } from 'lucide-react';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { Button } from '@/components/ui/Button';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
+import mobil from '@/components/mobil/mobil.module.css';
 import { cn } from '@/lib/utils';
 import { Brotkrumen, type Krume } from './Brotkrumen';
 import { Aktualisiert } from './Aktualisiert';
@@ -47,7 +55,7 @@ export function SeitenKopf({
     unterLead?: ReactNode;
 }) {
     return (
-        <section className="relative overflow-clip pt-8 pb-14 sm:pt-10 lg:pt-12 lg:pb-20">
+        <section className="relative overflow-clip pt-8 pb-14 sm:pt-10 lg:pt-12 lg:pb-20 max-md:pb-10">
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                 <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
                 <div className="absolute -top-56 right-[-15%] w-[48rem] h-[48rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_12%,transparent),transparent)]" />
@@ -58,9 +66,12 @@ export function SeitenKopf({
                     <Brotkrumen krumen={krumen} />
                     <Aktualisiert pfad={pfad} />
                 </div>
-                {/* [10.12.2026] S2027-C: Reiter der Produktseiten «OneCall AI» (mobil wischbar) */}
-                <ProduktNav pfad={pfad} className="-mt-3 mb-8 lg:-mt-4 lg:mb-10" />
-                <div className={cn('grid gap-10 lg:gap-14', aside && 'lg:grid-cols-12 lg:items-center')}>
+                {/* [10.12.2026] S2027-C: Reiter der Produktseiten «OneCall AI» (mobil wischbar).
+                    [11.12.2026] S2027-D2: Die Produktnavigation bleibt im Seitenkopf und klebt NICHT: Sie wechselt zwischen
+                    Seiten, die Abschnittsleiste direkt nach dem Seitenkopf springt innerhalb der Seite und ist auf dem Handy
+                    die einzige klebende Leiste unter der Kopfzeile (nie zwei Leisten übereinander). */}
+                <ProduktNav pfad={pfad} className="-mt-3 mb-8 lg:-mt-4 lg:mb-10 max-md:mb-6" />
+                <div className={cn('grid gap-10 lg:gap-14 max-md:gap-8', aside && 'lg:grid-cols-12 lg:items-center')}>
                     <div className={cn(aside && 'lg:col-span-7')}>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                             {/* [10.12.2026] S2027-C: Produktname «OneCall AI» vor der Eyebrow auf jeder Unterseite des Bereichs */}
@@ -75,9 +86,9 @@ export function SeitenKopf({
                         <h1 className="mt-4 text-[2.1rem] leading-[1.08] sm:text-5xl lg:text-[3.25rem] font-bold tracking-[-0.03em] text-text-primary text-balance">
                             {titel}
                         </h1>
-                        <div className="mt-5 text-lg md:text-xl text-text-secondary leading-relaxed max-w-[42rem] space-y-4">{lead}</div>
+                        <div className="mt-5 text-lg md:text-xl text-text-secondary leading-relaxed max-w-[42rem] space-y-4 max-md:mt-4 max-md:text-base">{lead}</div>
                         {unterLead}
-                        {aktionen && <AktionenStandard className="mt-8" />}
+                        {aktionen && <AktionenStandard className="mt-8 max-md:mt-6" />}
                     </div>
                     {aside && <div className="lg:col-span-5 min-w-0">{aside}</div>}
                 </div>
@@ -123,6 +134,7 @@ export function Abschnitt({
     children,
     className = '',
     kopfRechts,
+    sprungziel = false,
 }: {
     id?: string;
     titel: ReactNode;
@@ -131,14 +143,16 @@ export function Abschnitt({
     children?: ReactNode;
     className?: string;
     kopfRechts?: ReactNode;
+    /** S2027-D2: Ziel der Abschnittsleiste (scroll-margin auf dem Handy für Kopfzeile plus Leiste) */
+    sprungziel?: boolean;
 }) {
     return (
-        <section id={id} className={cn('py-16 lg:py-24 scroll-mt-24', hintergrund === 'surface' ? 'bg-surface' : 'bg-background', className)}>
+        <section id={id} className={cn('py-16 lg:py-24 scroll-mt-24 max-md:py-12', hintergrund === 'surface' ? 'bg-surface' : 'bg-background', sprungziel && mobil.sprungziel, className)}>
             <div className="container mx-auto px-4">
-                <AnimatedSection animation="slideUp" className={cn('mb-10 lg:mb-12', kopfRechts && 'flex flex-col gap-5 md:flex-row md:items-end md:justify-between')}>
+                <AnimatedSection animation="slideUp" className={cn('mb-10 lg:mb-12 max-md:mb-6', kopfRechts && 'flex flex-col gap-5 md:flex-row md:items-end md:justify-between max-md:gap-3')}>
                     <div>
                         <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-text-primary text-balance">{titel}</h2>
-                        {intro && <div className="mt-4 text-lg text-text-secondary leading-relaxed max-w-3xl space-y-4">{intro}</div>}
+                        {intro && <div className="mt-4 text-lg text-text-secondary leading-relaxed max-w-3xl space-y-4 max-md:mt-3 max-md:text-base">{intro}</div>}
                     </div>
                     {kopfRechts}
                 </AnimatedSection>
@@ -150,7 +164,7 @@ export function Abschnitt({
 
 /** Fliesstext-Block mit Lesebreite */
 export function Prosa({ children, className = '' }: { children: ReactNode; className?: string }) {
-    return <div className={cn('max-w-3xl text-lg text-text-secondary leading-relaxed space-y-5 [&_strong]:text-text-primary [&_a]:text-text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-primary', className)}>{children}</div>;
+    return <div className={cn('max-w-3xl text-lg text-text-secondary leading-relaxed space-y-5 [&_strong]:text-text-primary [&_a]:text-text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-primary max-md:text-base max-md:space-y-4', className)}>{children}</div>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -183,6 +197,36 @@ export function IconKachel({ icon: Icon, titel, children, href, linkText }: { ic
     );
 }
 
+/**
+ * S2027-D2: Icon-Kacheln (wie IconKachel ohne Link) als Aufklappzeilen. Auf dem Handy Zeile mit Symbol, Titel und Pfeil,
+ * Text zum Aufklappen (erste Zeile offen); ab 768 px dieselbe Karte wie IconKachel (Abstand Symbol-Titel als mt-5 statt
+ * mb-5 am Symbol, bildpunktgleich).
+ */
+export function IconZeilen({ eintraege, rasterKlasse }: { eintraege: Array<{ icon: LucideIcon; titel: string; text: ReactNode }>; rasterKlasse: string }) {
+    // unter 768 px immer eine Spalte (sm:grid-cols-2 griffe sonst schon ab 640 px; max-md steht im CSS vor sm, darum «!»)
+    return (
+        <Aufklappzeilen rasterKlasse={`${rasterKlasse} max-md:grid-cols-1!`}>
+            {eintraege.map((e, i) => (
+                <Aufklappzeile
+                    key={e.titel}
+                    offen={i === 0}
+                    karteKlasse="group h-full flex flex-col p-6 rounded-2xl bg-card border border-border transition-colors"
+                    titelKlasse="text-lg font-bold text-text-primary mb-2 leading-snug"
+                    titelAbstand="mt-5"
+                    symbol={
+                        <span className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center max-md:contents" aria-hidden="true">
+                            <e.icon className="w-5 h-5" />
+                        </span>
+                    }
+                    titel={e.titel}
+                >
+                    <div className="text-text-secondary leading-relaxed text-[0.975rem]">{e.text}</div>
+                </Aufklappzeile>
+            ))}
+        </Aufklappzeilen>
+    );
+}
+
 export interface LinkKarte {
     titel: string;
     text: string;
@@ -190,11 +234,14 @@ export interface LinkKarte {
     icon?: LucideIcon;
 }
 
-/** Interne Verlinkung: «Weiterlesen» mit Karten */
+/**
+ * Interne Verlinkung: «Weiterlesen» mit Karten.
+ * S2027-D2: auf dem Handy eine Wischreihe (verwandte Seiten zum Durchblättern), ab 768 px das bisherige Raster.
+ */
 export function Querverweise({ titel = 'Weiterlesen', links, hintergrund = 'surface' }: { titel?: string; links: LinkKarte[]; hintergrund?: 'background' | 'surface' }) {
     return (
         <Abschnitt titel={titel} hintergrund={hintergrund}>
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            <Wischreihe als="ul" label={titel} rasterKlasse="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
                 {links.map((l) => (
                     <li key={l.href}>
                         <Link href={l.href} className="group h-full flex items-start gap-4 p-5 rounded-2xl bg-card border border-border hover:border-primary/50 transition-colors">
@@ -213,7 +260,7 @@ export function Querverweise({ titel = 'Weiterlesen', links, hintergrund = 'surf
                         </Link>
                     </li>
                 ))}
-            </ul>
+            </Wischreihe>
         </Abschnitt>
     );
 }
@@ -229,22 +276,32 @@ export interface Schritt {
     id?: string;
 }
 
+/**
+ * S2027-D2: auf dem Handy schlichte Zeilen mit Trennlinie ohne Rahmen (Nummer links neben Titel und Text, Symbol nur ab
+ * 768 px); alle Texte bleiben sichtbar. Ab 768 px unverändert.
+ */
 export function Schrittfolge({ schritte, spalten = 4 }: { schritte: Schritt[]; spalten?: 3 | 4 }) {
     return (
-        <ol className={cn('grid gap-px rounded-3xl overflow-hidden border border-border bg-border', spalten === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3')}>
+        <ol
+            className={cn(
+                'grid gap-px rounded-3xl overflow-hidden border border-border bg-border',
+                spalten === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3',
+                'max-md:grid-cols-1! max-md:gap-0 max-md:rounded-none max-md:border-x-0 max-md:border-b-0 max-md:bg-transparent max-md:overflow-visible',
+            )}
+        >
             {schritte.map((s, i) => (
-                <li key={s.titel} id={s.id} className="bg-card p-6 lg:p-8 scroll-mt-24">
-                    <div className="flex items-center gap-3 mb-5">
+                <li key={s.titel} id={s.id} className="bg-card p-6 lg:p-8 scroll-mt-24 max-md:grid max-md:grid-cols-[2.25rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-3.5 max-md:border-b max-md:border-border max-md:bg-transparent max-md:px-0 max-md:py-4">
+                    <div className="flex items-center gap-3 mb-5 max-md:row-span-2 max-md:mb-0">
                         <span className="w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm" aria-hidden="true">
                             {i + 1}
                         </span>
-                        {s.icon && <s.icon className="w-5 h-5 text-primary" aria-hidden="true" />}
+                        {s.icon && <s.icon className="w-5 h-5 text-primary max-md:hidden" aria-hidden="true" />}
                     </div>
-                    <h3 className="text-xl font-bold text-text-primary mb-2">
+                    <h3 className="text-xl font-bold text-text-primary mb-2 max-md:mb-1 max-md:pt-1 max-md:text-lg max-md:leading-7">
                         <span className="sr-only">Schritt {i + 1}: </span>
                         {s.titel}
                     </h3>
-                    <div className="text-text-secondary leading-relaxed">{s.text}</div>
+                    <div className="text-text-secondary leading-relaxed max-md:text-[0.9375rem]">{s.text}</div>
                 </li>
             ))}
         </ol>
@@ -255,17 +312,20 @@ export function Schrittfolge({ schritte, spalten = 4 }: { schritte: Schritt[]; s
 /* Ohne / Mit Assistent                                                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * S2027-D2: auf dem Handy eine Wischreihe (je Situation eine Karte mit «Ohne» und «Mit»), ab 768 px die bisherige Tabelle.
+ */
 export function OhneMit({ zeilen }: { zeilen: Array<{ thema: string; ohne: string; mit: string; inEntwicklung?: boolean }> }) {
     return (
-        <div className="rounded-3xl border border-border bg-card overflow-hidden">
+        <div className="rounded-3xl border border-border bg-card overflow-hidden max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:overflow-visible">
             <div className="hidden md:grid md:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1fr)] border-b border-border bg-surface/60 text-sm font-semibold text-text-secondary">
                 <div className="px-6 py-4">Situation</div>
                 <div className="px-6 py-4">Ohne Assistent</div>
                 <div className="px-6 py-4 text-primary-hover dark:text-primary">Mit Assistent</div>
             </div>
-            <ul className="divide-y divide-border">
+            <Wischreihe als="ul" label="Ohne und mit Assistent" rasterKlasse="divide-y divide-border">
                 {zeilen.map((z) => (
-                    <li key={z.thema} className="grid md:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                    <li key={z.thema} className="grid md:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1fr)] max-md:content-start max-md:rounded-2xl max-md:border max-md:border-border max-md:bg-card">
                         <p className="px-5 pt-5 md:px-6 md:py-5 font-semibold text-text-primary">{z.thema}</p>
                         <p className="px-5 pt-3 md:px-6 md:py-5 flex gap-3 text-text-secondary leading-relaxed">
                             <Minus className="w-5 h-5 mt-0.5 flex-shrink-0 text-text-secondary/70" aria-hidden="true" />
@@ -290,7 +350,7 @@ export function OhneMit({ zeilen }: { zeilen: Array<{ thema: string; ohne: strin
                         </p>
                     </li>
                 ))}
-            </ul>
+            </Wischreihe>
         </div>
     );
 }
@@ -353,10 +413,10 @@ export function AbschlussCta({
 }) {
     const istAnker = liveHref.startsWith('#');
     return (
-        <section className="py-16 lg:py-20 bg-primary">
+        <section className="py-16 lg:py-20 bg-primary max-md:py-12">
             <div className="container mx-auto px-4 text-center text-white">
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance">{titel}</h2>
-                <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">{text}</p>
+                <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-balance max-md:mb-3">{titel}</h2>
+                <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto max-md:mb-6">{text}</p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Button variant="secondary" size="lg" className="bg-white text-primary-hover hover:bg-white/90 border-0" asChild>
                         {istAnker ? (

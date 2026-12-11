@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { ExternalLink, Handshake, Cpu } from 'lucide-react';
 import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
 import { PromoSection } from '@/components/sections/PromoSection';
+import { Aufklappzeile, Aufklappzeilen } from '@/components/mobil/Aufklappzeilen';
 import { gewerbepartner, technologiepartner } from '@/data/partners';
 import { BASE_URL } from '@/lib/constants';
 
@@ -19,7 +20,7 @@ export default function PartnerPage() {
     return (
         <>
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 <div className="container mx-auto px-4 relative z-10">
                     <AnimatedSection animation="slideUp">
                         <div className="max-w-3xl">
@@ -40,7 +41,7 @@ export default function PartnerPage() {
             </section>
 
             {/* Gewerbepartner */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section className="py-16 lg:py-24 bg-surface max-md:py-12">
                 <div className="container mx-auto px-4">
                     <AnimatedSection animation="slideUp">
                         <div className="flex items-center gap-3 mb-4">
@@ -49,7 +50,7 @@ export default function PartnerPage() {
                                 Partner im Gewerbe
                             </h2>
                         </div>
-                        <p className="text-text-secondary max-w-2xl mb-10">
+                        <p className="text-text-secondary max-w-2xl mb-10 max-md:mb-6">
                             Betriebe, mit denen wir Projekte gemeinsam ausführen — jeder macht das, was er am
                             besten kann.
                         </p>
@@ -68,7 +69,7 @@ export default function PartnerPage() {
                                         href={p.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+                                        className="inline-flex items-center gap-2 text-primary hover:underline font-medium max-md:min-h-11"
                                     >
                                         Website besuchen
                                         <ExternalLink className="w-4 h-4" />
@@ -80,8 +81,11 @@ export default function PartnerPage() {
                 </div>
             </section>
 
-            {/* Technologiepartner */}
-            <section className="py-16 lg:py-24 bg-background">
+            {/* Technologiepartner. [11.12.2026] S2027-D Handy-Ansicht: unter 768 px vierzehn Zeilen zum Aufklappen (Logo und
+                Name sichtbar, Beschrieb und Link beim Antippen; die erste offen), damit alle Hersteller auf einen Blick zu
+                sehen sind. Ab 768 px die bisherigen Karten, jede blendet wie bisher einzeln ein (gleiche Verzögerung wie
+                das frühere StaggerContainer). */}
+            <section className="py-16 lg:py-24 bg-background max-md:py-12">
                 <div className="container mx-auto px-4">
                     <AnimatedSection animation="slideUp">
                         <div className="flex items-center gap-3 mb-4">
@@ -90,24 +94,31 @@ export default function PartnerPage() {
                                 Technologie, die wir einsetzen
                             </h2>
                         </div>
-                        <p className="text-text-secondary max-w-2xl mb-10">
+                        <p className="text-text-secondary max-w-2xl mb-10 max-md:mb-6">
                             Diese Hersteller stecken in den Lösungen, die wir bei unseren Kunden aufbauen und
                             betreuen.
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer
-                        className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-                        staggerDelay={0.05}
-                    >
-                        {technologiepartner.map(p => (
-                            <StaggerItem key={p.name}>
-                                <div className="bg-card border border-border rounded-2xl p-6 h-full flex flex-col">
-                                    <div className="h-14 mb-5 flex items-center">
+                    <Aufklappzeilen rasterKlasse="reveal-stagger-container grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {technologiepartner.map((p, index) => (
+                            <Aufklappzeile
+                                key={p.name}
+                                offen={index === 0}
+                                stil={{ animationDelay: `${index * 0.05}s` }}
+                                karteKlasse="reveal-stagger-item bg-card border border-border rounded-2xl p-6 h-full flex flex-col max-md:[--zeilen-symbol:5.5rem] max-md:[--zeilen-einzug:0rem]"
+                                titelKlasse="text-lg font-bold text-text-primary"
+                                titelAbstand="mt-5"
+                                symbolKlasse="max-md:bg-white! max-md:px-1.5 max-md:py-1 max-md:ring-1 max-md:ring-black/10"
+                                symbol={
+                                    // Das Logo wiederholt nur den Namen daneben: für Hilfstechnik ausgeblendet (sonst stünde er
+                                    // doppelt in der Überschrift); der Alternativtext bleibt für die Bildsuche.
+                                    <span className="h-14 flex items-center max-md:contents" aria-hidden="true">
                                         {/* Einheitlicher weisser Logo-Chip (AUFTRAG-016, Baustein C): Veeam (gruener Block)
                                             und Milestone (weisser Grund) blieben sonst weisse Rechtecke; dunkle Logo-Teile
-                                            (Fortinet, HPE, Synology, Swisscom, Ubiquiti) wuerden auf dunklem Chip verschwinden. */}
-                                        <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-black/10">
+                                            (Fortinet, HPE, Synology, Swisscom, Ubiquiti) wuerden auf dunklem Chip verschwinden.
+                                            Auf dem Handy ist das Symbol-Feld der Zeile selbst der weisse Chip. */}
+                                        <span className="rounded-lg bg-white px-3 py-2 ring-1 ring-black/10 max-md:contents">
                                             {/* h-8 + eager: peoplefone/iWay-SVGs haben keine intrinsische Groesse
                                                 (nur viewBox) und blieben sonst 0x0 (Chrome-Layout-Quirk). */}
                                             <Image
@@ -116,28 +127,29 @@ export default function PartnerPage() {
                                                 width={140}
                                                 height={48}
                                                 loading="eager"
-                                                className={`h-8 w-auto object-contain${p.logoClass ? ` ${p.logoClass}` : ''}`}
+                                                className={`h-8 w-auto object-contain max-md:h-full max-md:w-full${p.logoClass ? ` ${p.logoClass}` : ''}`}
                                             />
-                                        </div>
-                                    </div>
-                                    <h3 className="text-lg font-bold text-text-primary">{p.name}</h3>
-                                    <p className="text-sm text-primary mb-3">{p.kurz}</p>
-                                    <p className="text-text-secondary text-sm leading-relaxed flex-1">
-                                        {p.text}
-                                    </p>
-                                    <a
-                                        href={p.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 text-primary hover:underline text-sm font-medium mt-5"
-                                    >
-                                        Zum Hersteller
-                                        <ExternalLink className="w-4 h-4" />
-                                    </a>
-                                </div>
-                            </StaggerItem>
+                                        </span>
+                                    </span>
+                                }
+                                titel={p.name}
+                            >
+                                <p className="text-sm text-primary mb-3 max-md:mb-2">{p.kurz}</p>
+                                <p className="text-text-secondary text-sm leading-relaxed flex-1 max-md:text-[0.9375rem]">
+                                    {p.text}
+                                </p>
+                                <a
+                                    href={p.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-2 text-primary hover:underline text-sm font-medium mt-5 max-md:mt-1 max-md:min-h-11 max-md:self-start"
+                                >
+                                    Zum Hersteller
+                                    <ExternalLink className="w-4 h-4" />
+                                </a>
+                            </Aufklappzeile>
                         ))}
-                    </StaggerContainer>
+                    </Aufklappzeilen>
                 </div>
             </section>
 

@@ -4,6 +4,7 @@
  * Alle Gespräche sind Beispiele mit fiktiven Firmen — so beschriftet.
  */
 import { AudioLines, UserRound } from 'lucide-react';
+import { MobilReiter } from '@/components/mobil/MobilReiter';
 import { cn } from '@/lib/utils';
 
 export type Sprache = 'gsw' | 'de' | 'en';
@@ -23,14 +24,29 @@ export interface Beispiel {
 const SPRACH_NAME: Record<Sprache, string> = { gsw: 'Schweizerdeutsch', de: 'Hochdeutsch', en: 'Englisch' };
 const LANG_ATTR: Record<Sprache, string> = { gsw: 'gsw', de: 'de-CH', en: 'en' };
 
-export function Gespraech({ sprache, zeilen, titel, kompakt = false, className = '' }: { sprache: Sprache; zeilen: Zeile[]; titel?: string; kompakt?: boolean; className?: string }) {
+export function Gespraech({
+    sprache,
+    zeilen,
+    titel,
+    kompakt = false,
+    className = '',
+    imReiter = false,
+}: {
+    sprache: Sprache;
+    zeilen: Zeile[];
+    titel?: string;
+    kompakt?: boolean;
+    className?: string;
+    /** S2027-D2: steht auf dem Handy in einem Reiter, der den Titel schon trägt: Kopfzeile dort nur für Hilfstechnik */
+    imReiter?: boolean;
+}) {
     return (
         <figure className={cn('rounded-2xl border border-border bg-card overflow-hidden', className)}>
-            <figcaption className={cn('flex items-center justify-between gap-3 border-b border-border bg-surface/60', kompakt ? 'px-4 py-2' : 'px-5 py-3')}>
+            <figcaption className={cn('flex items-center justify-between gap-3 border-b border-border bg-surface/60', kompakt ? 'px-4 py-2' : 'px-5 py-3', imReiter && 'max-md:sr-only')}>
                 <span className="text-sm font-semibold text-text-primary">{titel ?? 'Beispielgespräch'}</span>
                 <span className="rounded-full border border-primary/40 px-2 py-0.5 text-xs font-semibold text-primary-hover dark:text-primary">{SPRACH_NAME[sprache]}</span>
             </figcaption>
-            <ol lang={LANG_ATTR[sprache]} className={cn('space-y-3', kompakt ? 'p-4' : 'p-5')}>
+            <ol lang={LANG_ATTR[sprache]} className={cn('space-y-3', kompakt ? 'p-4' : 'p-5', imReiter && 'max-md:p-4')}>
                 {zeilen.map((z, i) =>
                     z.wer === 'hinweis' ? (
                         <li key={i} lang="de-CH" className="text-center text-xs font-medium text-text-secondary py-1">
@@ -69,17 +85,29 @@ export function Gespraech({ sprache, zeilen, titel, kompakt = false, className =
     );
 }
 
-/** Dasselbe Gespräch in Mundart und Hochdeutsch nebeneinander */
+/**
+ * Dasselbe Gespräch in Mundart und Hochdeutsch nebeneinander.
+ * S2027-D2: auf dem Handy zwei Reiter («In Mundart», «Auf Hochdeutsch»), je ein Gespräch sichtbar, beide im HTML;
+ * ab 768 px unverändert nebeneinander.
+ */
 export function GespraechPaar({ beispiel, firma }: { beispiel: Beispiel; firma: string }) {
     return (
         <div>
-            <p className="mb-5 text-text-secondary leading-relaxed max-w-3xl">
+            <p className="mb-5 text-text-secondary leading-relaxed max-w-3xl max-md:mb-4">
                 <span className="font-semibold text-text-primary">Ausgangslage:</span> {beispiel.situation}
             </p>
-            <div className="grid md:grid-cols-2 gap-5 items-start">
-                <Gespraech sprache="gsw" zeilen={beispiel.mundart} titel="In Mundart" />
-                <Gespraech sprache="de" zeilen={beispiel.hochdeutsch} titel="Auf Hochdeutsch" />
-            </div>
+            <MobilReiter
+                name="gespraech"
+                label="Sprache des Beispielgesprächs"
+                rasterKlasse="grid md:grid-cols-2 gap-5 items-start"
+                eintraege={[
+                    { id: 'mundart', label: 'In Mundart' },
+                    { id: 'hochdeutsch', label: 'Auf Hochdeutsch' },
+                ]}
+            >
+                <Gespraech sprache="gsw" zeilen={beispiel.mundart} titel="In Mundart" imReiter />
+                <Gespraech sprache="de" zeilen={beispiel.hochdeutsch} titel="Auf Hochdeutsch" imReiter />
+            </MobilReiter>
             <p className="mt-4 text-sm text-text-secondary">Beispielgespräch, gekürzt. «{firma}» ist eine erfundene Firma.</p>
         </div>
     );

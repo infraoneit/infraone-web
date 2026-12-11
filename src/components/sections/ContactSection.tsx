@@ -102,32 +102,34 @@ export function ContactSection({
     };
 
     return (
-        <section id={id} className={`py-16 lg:py-24 bg-surface${id ? ` ${mobil.sprungziel}` : ''}`}>
+        <section id={id} className={`py-16 lg:py-24 bg-surface max-md:py-12${id ? ` ${mobil.sprungziel}` : ''}`}>
             <div className="container mx-auto px-4">
-                <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
+                <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 max-md:gap-4">
                     {/* Contact Info */}
                     <AnimatedSection animation="slideRight">
                         <div>
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-2">
                                 {headline}
                             </h2>
-                            <p className="text-lg text-text-secondary mb-8">
+                            <p className="text-lg text-text-secondary mb-8 max-md:mb-4 max-md:text-base">
                                 {subheadline}
                             </p>
 
-                            <div className="space-y-6">
+                            {/* [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px vier schlichte Zeilen mit Trennlinie
+                                (Symbol, Beschriftung links, Wert rechts) statt vier Karten. Ab 768 px unverändert. */}
+                            <div className="space-y-6 max-md:space-y-0 max-md:border-t max-md:border-border">
                                 <a
                                     href="https://maps.app.goo.gl/KZcGeudRfoJSirLA9"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group"
+                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-1 max-md:hover:border-border"
                                 >
-                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors max-md:h-8 max-md:w-8">
                                         <MapPin className="w-5 h-5" />
                                     </div>
-                                    <div>
+                                    <div className="max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-baseline max-md:justify-between max-md:gap-3">
                                         <p className="font-semibold text-text-primary">Adresse</p>
-                                        <p className="text-text-secondary text-sm">
+                                        <p className="text-text-secondary text-sm max-md:text-right">
                                             Rudolf-Diesel-Strasse 25<br />
                                             8404 Winterthur
                                         </p>
@@ -136,37 +138,37 @@ export function ContactSection({
 
                                 <a
                                     href="tel:+41522221818"
-                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group"
+                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-1 max-md:hover:border-border"
                                 >
-                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors max-md:h-8 max-md:w-8">
                                         <Phone className="w-5 h-5" />
                                     </div>
-                                    <div>
+                                    <div className="max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-baseline max-md:justify-between max-md:gap-3">
                                         <p className="font-semibold text-text-primary">Telefon</p>
-                                        <p className="text-text-secondary text-sm">052 222 18 18</p>
+                                        <p className="text-text-secondary text-sm max-md:text-right">052 222 18 18</p>
                                     </div>
                                 </a>
 
                                 <a
                                     href="mailto:info@infraone.ch"
-                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group"
+                                    className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors group max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-1 max-md:hover:border-border"
                                 >
-                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-white transition-colors max-md:h-8 max-md:w-8">
                                         <Mail className="w-5 h-5" />
                                     </div>
-                                    <div>
+                                    <div className="max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-baseline max-md:justify-between max-md:gap-3">
                                         <p className="font-semibold text-text-primary">E-Mail</p>
-                                        <p className="text-text-secondary text-sm">info@infraone.ch</p>
+                                        <p className="text-text-secondary text-sm max-md:text-right">info@infraone.ch</p>
                                     </div>
                                 </a>
 
-                                <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border">
-                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                                <div className="flex items-start gap-4 p-4 rounded-xl bg-card border border-border max-md:min-h-11 max-md:items-center max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-1">
+                                    <div className="w-12 h-12 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 max-md:h-8 max-md:w-8">
                                         <Clock className="w-5 h-5" />
                                     </div>
-                                    <div>
+                                    <div className="max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-baseline max-md:justify-between max-md:gap-3">
                                         <p className="font-semibold text-text-primary">Öffnungszeiten</p>
-                                        <p className="text-text-secondary text-sm">Mo-Fr 8:00-17:00</p>
+                                        <p className="text-text-secondary text-sm max-md:text-right">Mo-Fr 8:00-17:00</p>
                                     </div>
                                 </div>
                             </div>

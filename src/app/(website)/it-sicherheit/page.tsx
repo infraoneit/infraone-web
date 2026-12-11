@@ -227,6 +227,7 @@ export default function ITSicherheitPage() {
                 processSteps={processSteps}
                 advantages={advantages}
                 faqs={faqs}
+                abschnittsleiste
                 ctaHeadline="Wo steht Ihre IT-Sicherheit heute?"
                 ctaButtonLabel="Bestandsaufnahme anfragen"
                 ctaButtonHref="/kontakt"

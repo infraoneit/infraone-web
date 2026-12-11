@@ -24,6 +24,18 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { inEntwicklung } from '@/lib/in-entwicklung';
 import { AnrufAblauf } from '@/components/ki-telefonassistent/AnrufAblauf';
 import { PRODUKT } from '@/lib/ki-produkt';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import mobil from '@/components/mobil/mobil.module.css';
+
+/** S2027-D2: Untermenü auf dem Handy («Was Sie bereithalten sollten» gehört zum Eintrag «Dauer») */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'live-testen', label: 'Testen' },
+    { id: 'einrichten', label: 'Einrichten' },
+    { id: 'betrieb', label: 'Betrieb' },
+    { id: 'anruf', label: 'Anruf' },
+    { id: 'dauer', label: 'Dauer' },
+];
 
 const PFAD = `${KI_BASIS}/so-funktioniert-es`;
 const TITEL = 'So funktioniert der KI-Telefonassistent | InfraOne';
@@ -110,14 +122,14 @@ export default function SoFunktioniertEsSeite() {
                     </p>
                 }
                 unterLead={
-                    <ol className="mt-8 flex flex-wrap gap-2 text-sm font-medium">
+                    <ol className="mt-8 flex flex-wrap gap-2 text-sm font-medium max-md:mt-6">
                         {[
                             ['#live-testen', '1. Live testen'],
                             ['#einrichten', '2. Einrichten'],
                             ['#betrieb', '3. Betrieb'],
                         ].map(([href, text]) => (
                             <li key={href}>
-                                <a href={href} className="inline-flex rounded-full border border-border bg-card px-3.5 py-1.5 text-text-primary hover:border-primary/60 hover:text-primary transition-colors">
+                                <a href={href} className="inline-flex rounded-full border border-border bg-card px-3.5 py-1.5 text-text-primary hover:border-primary/60 hover:text-primary transition-colors max-md:min-h-11 max-md:items-center">
                                     {text}
                                 </a>
                             </li>
@@ -125,6 +137,9 @@ export default function SoFunktioniertEsSeite() {
                     </ol>
                 }
             />
+
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
 
             <Abschnitt
                 id="live-testen"
@@ -135,10 +150,11 @@ export default function SoFunktioniertEsSeite() {
                     </p>
                 }
                 hintergrund="surface"
+                sprungziel
             >
                 <Schrittfolge schritte={testSchritte} />
-                <p className="mt-8">
-                    <Link href={KI_BASIS} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2">
+                <p className="mt-8 max-md:mt-5">
+                    <Link href={KI_BASIS} className="inline-flex items-center gap-2 font-semibold text-text-primary underline underline-offset-4 decoration-primary hover:decoration-2 max-md:min-h-11">
                         Zum Testanruf
                     </Link>
                 </p>
@@ -152,29 +168,36 @@ export default function SoFunktioniertEsSeite() {
                         Aus dem Testassistenten wird Ihr Assistent: mit geprüftem Wissen, Ihrer Begrüssung, Ihren Regeln und Ihrer Nummer. Wir führen durch jeden Schritt, Sie entscheiden.
                     </p>
                 }
+                sprungziel
             >
-                <ol className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {/* S2027-D2: auf dem Handy schlichte Zeilen mit Trennlinie (Nummer links neben Titel und Text, Symbol aus);
+                    Anker der HowTo-Schritte bleiben und landen unter Kopfzeile und Leiste */}
+                <ol className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 max-md:gap-0 max-md:border-t max-md:border-border">
                     {einrichtung.map((s, i) => (
-                        <li key={s.id} id={s.id} className="h-full rounded-2xl border border-border bg-card p-6 scroll-mt-24">
-                            <div className="flex items-center gap-3 mb-4">
+                        <li
+                            key={s.id}
+                            id={s.id}
+                            className={`h-full rounded-2xl border border-border bg-card p-6 scroll-mt-24 max-md:grid max-md:grid-cols-[2.25rem_minmax(0,1fr)] max-md:items-start max-md:gap-x-3.5 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:bg-transparent max-md:px-0 max-md:py-4 ${mobil.sprungziel}`}
+                        >
+                            <div className="flex items-center gap-3 mb-4 max-md:row-span-2 max-md:mb-0">
                                 <span className="w-9 h-9 rounded-full bg-primary text-white font-bold flex items-center justify-center text-sm" aria-hidden="true">
                                     {i + 1}
                                 </span>
-                                {s.icon && <s.icon className="w-5 h-5 text-primary" aria-hidden="true" />}
+                                {s.icon && <s.icon className="w-5 h-5 text-primary max-md:hidden" aria-hidden="true" />}
                             </div>
-                            <h3 className="text-lg font-bold text-text-primary mb-2">
+                            <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-1 max-md:pt-1 max-md:leading-7">
                                 <span className="sr-only">Schritt {i + 1}: </span>
                                 {s.titel}
                             </h3>
-                            <p className="text-text-secondary leading-relaxed">{s.text}</p>
+                            <p className="text-text-secondary leading-relaxed max-md:text-[0.9375rem]">{s.text}</p>
                         </li>
                     ))}
                 </ol>
             </Abschnitt>
 
-            <Abschnitt id="betrieb" titel="Phase 3: Betrieb" intro={<p>Im Alltag merken Sie vom Assistenten vor allem eines: die Notizen in Ihrem Postfach. Er bleibt aber nicht stehen.</p>} hintergrund="surface">
+            <Abschnitt id="betrieb" titel="Phase 3: Betrieb" intro={<p>Im Alltag merken Sie vom Assistenten vor allem eines: die Notizen in Ihrem Postfach. Er bleibt aber nicht stehen.</p>} hintergrund="surface" sprungziel>
                 <Schrittfolge schritte={betrieb} spalten={3} />
-                <Prosa className="mt-10">
+                <Prosa className="mt-10 max-md:mt-6">
                     <p>
                         Für Fragen im Betrieb erreichen Sie InfraOne unter <a href="tel:+41522221818">052 222 18 18</a> oder per E-Mail an <a href="mailto:info@infraone.ch">info@infraone.ch</a>. Als IT-Dienstleister mit Standorten in Winterthur, Schaffhausen, Tägerwilen und Kleinandelfingen kümmern wir uns auf Wunsch auch um Telefonanlage und IT rundherum.
                     </p>
@@ -186,11 +209,12 @@ export default function SoFunktioniertEsSeite() {
                 id="anruf"
                 titel={`Was bei einem Anruf passiert`}
                 intro={<p>So nimmt {PRODUKT} im Betrieb einen Anruf entgegen, verarbeitet und dokumentiert ihn und leitet bei Bedarf weiter. Die Regeln dafür legen Sie in Phase 2 fest.</p>}
+                sprungziel
             >
                 <AnrufAblauf />
             </Abschnitt>
 
-            <Abschnitt titel="Wie lange dauert das?">
+            <Abschnitt id="dauer" titel="Wie lange dauert das?" sprungziel>
                 <Prosa>
                     <p>
                         Den Testanruf erleben Sie in einer Minute. Für die Einrichtung nennen wir bewusst keine Pauschalzeit: Sie hängt vor allem davon ab, wie schnell das Wissen geprüft ist, die Regeln feststehen und die Rufumleitung eingerichtet ist. Im Erstgespräch erhalten Sie einen konkreten Termin.

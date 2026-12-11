@@ -1,3 +1,13 @@
+/**
+ * IT-Support (Hub, rund die Hälfte der Google-Sichtbarkeit der Website).
+ *
+ * [11.12.2026] S2027-D2 Handy-Ansicht (Los 2): nur unter 768 px verdichtet, ab 768 px bildpunktgleich (alle Anpassungen
+ * als max-md:-Klassen oder Bausteine, die ab md das bisherige Raster zeigen). Kein Text, keine Überschrift, kein Link
+ * geändert. Abschnittsleiste nach dem Hero (Preise, Rechner, Betreuung, Regionen, Fragen); Stundensätze als Reiter mit
+ * dem Preis im Reiter (alle vier Preise ohne Antippen sichtbar); die zwei Betreuungswege als Reiter; Ablauf, Probleme,
+ * Regionen und Gründe als Zeilen mit Trennlinie. Der Kostenrechner bleibt unangetastet (#kostenrechner und
+ * #kostenrechner-betreuung als natives <a>).
+ */
 import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -22,6 +32,29 @@ import { FAQList } from '@/components/ui/FAQList';
 import { SupportKostenRechner } from '@/components/tools/SupportKostenRechner';
 import { FernwartungDialog } from '@/components/support/FernwartungDialog';
 import { getITSupportData } from '@/lib/leistungen';
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { MobilReiter } from '@/components/mobil/MobilReiter';
+import mobil from '@/components/mobil/mobil.module.css';
+
+// Handy: Untermenü der Seite (Sprungziele: #preise, #kostenrechner im Rechner, #betreuung, #regionen, #fragen)
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'preise', label: 'Preise' },
+    { id: 'kostenrechner', label: 'Rechner' },
+    { id: 'betreuung', label: 'Betreuung' },
+    { id: 'regionen', label: 'Regionen' },
+    { id: 'fragen', label: 'Fragen' },
+];
+
+// Handy: Kurzform der Preiskarten-Titel für die Reiter (unbekannte Titel aus dem CMS erscheinen ungekürzt)
+const REITER_KURZ: Record<string, string> = {
+    'Telefon- & Remote-Support': 'Telefon & Remote',
+    'Vor-Ort-Support (Privatkunden)': 'Vor Ort Privat',
+    'Vor-Ort-Support (Firma / KMU)': 'Vor Ort KMU',
+    'Schulungen / Workshops / Beratung': 'Schulung & Beratung',
+};
+
+// Handy: lange Vertragsnamen im schmalen Reiter an den Wortfugen trennbar (weiches Trennzeichen, nur Darstellung)
+const trennbar = (s: string) => s.replace('Dienstleistungsvertrag', 'Dienst­leistungs­vertrag');
 
 export const metadata: Metadata = {
     title: 'IT-Support Preise: ab CHF 145/h, online berechnen',
@@ -245,7 +278,7 @@ export default async function ITSupportPage() {
             />
 
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 <div className="absolute inset-0 opacity-10">
                     <Image src="/images/hero_it_network_1768423176860.webp" alt="IT-Support und Netzwerk-Infrastruktur für Schweizer KMU" fill className="object-cover" priority aria-hidden="true" />
                 </div>
@@ -307,11 +340,14 @@ export default async function ITSupportPage() {
                 </div>
             </section>
 
+            {/* Handy: Untermenü der Seite (ab 768 px nicht vorhanden) */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
             {/* Support Types & Pricing */}
-            <section id="preise" className="py-16 lg:py-24 bg-surface">
+            <section id="preise" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-3">
                             {pricingSection.sectionTitle}
                         </h2>
                         <p className="text-text-secondary max-w-2xl mx-auto">
@@ -319,15 +355,28 @@ export default async function ITSupportPage() {
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className={`grid ${gridClass} gap-6`} staggerDelay={0.1}>
+                    {/* Handy: ein Reiter je Einsatzart, der Preis steht im Reiter selbst (aus denselben Daten wie die
+                        Karte), alle vier Preise ohne Antippen sichtbar. Ab md das bisherige Raster. Jede Karte trägt
+                        dieselbe Einblendung wie bisher (reveal-in-up mit derselben Verzögerung). */}
+                    <MobilReiter
+                        name="stundensaetze"
+                        label="Einsatzarten und Stundensätze"
+                        rasterKlasse={`grid ${gridClass} gap-6`}
+                        eintraege={pricingSection.priceCards.map((card, index) => ({
+                            id: String(index + 1),
+                            label: REITER_KURZ[card.title] ?? card.title,
+                            symbol: iconMap[card.icon] || <Monitor className="w-8 h-8" />,
+                            zusatz: card.price,
+                        }))}
+                    >
                         {pricingSection.priceCards.map((card, index) => (
-                            <StaggerItem key={index}>
-                                <div className="h-full p-6 rounded-2xl bg-card border border-border hover:border-primary/50 transition-colors flex flex-col">
-                                    <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
+                            <AnimatedSection key={index} animation="slideUp" delay={index * 0.1}>
+                                <div className="h-full p-6 rounded-2xl bg-card border border-border hover:border-primary/50 transition-colors flex flex-col max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0">
+                                    <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 max-md:hidden">
                                         {iconMap[card.icon] || <Monitor className="w-8 h-8" />}
                                     </div>
                                     <h3 className="text-lg font-bold text-text-primary mb-2">{card.title}</h3>
-                                    <p className="text-sm text-text-secondary mb-4 flex-grow">{card.description}</p>
+                                    <p className="text-sm text-text-secondary mb-4 flex-grow max-md:mb-3 max-md:text-[0.9375rem] max-md:leading-relaxed">{card.description}</p>
                                     <div>
                                         <p className="text-2xl font-bold text-primary mb-2">{card.price}</p>
                                         {(card as any).billing && (
@@ -335,21 +384,21 @@ export default async function ITSupportPage() {
                                         )}
                                     </div>
                                 </div>
-                            </StaggerItem>
+                            </AnimatedSection>
                         ))}
-                    </StaggerContainer>
+                    </MobilReiter>
 
                     {/* Times & Surcharges + Emergency Grid */}
-                    <div className="mt-12 grid lg:grid-cols-2 gap-8">
+                    <div className="mt-12 grid lg:grid-cols-2 gap-8 max-md:mt-6 max-md:gap-4">
                         {/* Supportzeiten & Zuschläge */}
                         <AnimatedSection animation="slideUp" delay={0.2}>
-                            <div className="p-8 rounded-2xl border border-border bg-card h-full">
-                                <h3 className="text-2xl font-bold text-text-primary mb-6">Supportzeiten & Zuschläge</h3>
-                                <div className="space-y-4 mb-8">
+                            <div className="p-8 rounded-2xl border border-border bg-card h-full max-md:p-5">
+                                <h3 className="text-2xl font-bold text-text-primary mb-6 max-md:mb-4 max-md:text-xl">Supportzeiten & Zuschläge</h3>
+                                <div className="space-y-4 mb-8 max-md:space-y-2.5 max-md:mb-5">
                                     {(pricingSection.supportHours as any).times?.map((item: any, i: number) => (
                                         <div 
                                             key={i} 
-                                            className={`flex justify-between items-center pb-2 ${
+                                            className={`flex justify-between items-center pb-2 max-md:flex-wrap max-md:gap-x-3 ${
                                                 i === 0 
                                                     ? 'border-b border-dashed border-border' 
                                                     : item.style === 'warning'
@@ -360,7 +409,7 @@ export default async function ITSupportPage() {
                                             }`}
                                         >
                                             <span className="font-mono font-medium text-text-primary">{item.time}</span>
-                                            <span className={`${
+                                            <span className={`max-md:ml-auto max-md:text-right ${
                                                 item.style === 'warning' 
                                                     ? 'text-yellow-600 dark:text-yellow-500 font-bold' 
                                                     : item.style === 'danger' 
@@ -383,16 +432,16 @@ export default async function ITSupportPage() {
 
                         {/* Emergency & Travel Block */}
                         <AnimatedSection animation="slideUp" delay={0.3}>
-                            <div className="flex flex-col gap-8 h-full">
+                            <div className="flex flex-col gap-8 h-full max-md:gap-4">
                                 {/* Emergency Box */}
-                                <div className="flex-1 p-8 rounded-2xl bg-primary text-white shadow-xl flex flex-col justify-center items-center text-center relative overflow-hidden group">
+                                <div className="flex-1 p-8 rounded-2xl bg-primary text-white shadow-xl flex flex-col justify-center items-center text-center relative overflow-hidden group max-md:px-5 max-md:py-6">
                                     <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition"></div>
                                     <div className="relative z-10">
-                                        <h3 className="text-xl font-bold mb-2 uppercase tracking-wide">IT-Notfall – Telefon & WhatsApp</h3>
-                                        <a href="tel:0765875055" className="block text-4xl md:text-5xl font-black my-4 hover:scale-105 transition-transform">
+                                        <h3 className="text-xl font-bold mb-2 uppercase tracking-wide max-md:text-lg">IT-Notfall – Telefon & WhatsApp</h3>
+                                        <a href="tel:0765875055" className="block text-4xl md:text-5xl font-black my-4 hover:scale-105 transition-transform max-md:my-2 max-md:py-1">
                                             076 587 50 55
                                         </a>
-                                        <a href="https://wa.me/41765875055" target="_blank" rel="noopener noreferrer" className="inline-block bg-white text-primary px-4 py-1 rounded-full text-sm font-bold mb-4 hover:bg-gray-100 transition">
+                                        <a href="https://wa.me/41765875055" target="_blank" rel="noopener noreferrer" className="inline-block bg-white text-primary px-4 py-1 rounded-full text-sm font-bold mb-4 hover:bg-gray-100 transition max-md:mb-3 max-md:inline-flex max-md:min-h-11 max-md:items-center max-md:px-5">
                                             WhatsApp
                                         </a>
                                         <p className="text-white/90 font-medium">Sofort erreichbar bis 23:00 Uhr</p>
@@ -400,9 +449,9 @@ export default async function ITSupportPage() {
                                 </div>
 
                                 {/* Travel Costs */}
-                                <div className="p-8 rounded-2xl border border-border bg-card flex-1 flex flex-col justify-center">
-                                    <h3 className="text-xl font-bold text-text-primary mb-4">Anfahrtskosten</h3>
-                                    <ul className="space-y-2 mb-4">
+                                <div className="p-8 rounded-2xl border border-border bg-card flex-1 flex flex-col justify-center max-md:p-5">
+                                    <h3 className="text-xl font-bold text-text-primary mb-4 max-md:mb-3">Anfahrtskosten</h3>
+                                    <ul className="space-y-2 mb-4 max-md:mb-3">
                                         <li className="flex items-center gap-2">
                                             <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                                             <span className="text-text-primary">{pricingSection.travelCosts.freeRegions}: <span className="text-text-secondary">{pricingSection.travelCosts.freeRegionsNote}</span></span>
@@ -430,10 +479,10 @@ export default async function ITSupportPage() {
                 Position gewählt: Der Block schliesst den Preis-/Einsatz-Teil ab
                 ("was passiert, wenn ich anrufe"), bevor die Problem-Liste folgt. */}
             {processSection && (
-                <section className="py-16 lg:py-24 bg-background border-t border-border">
+                <section className="py-16 lg:py-24 bg-background border-t border-border max-md:py-12">
                     <div className="container mx-auto px-4">
-                        <AnimatedSection animation="slideUp" className="text-center mb-12">
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                        <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-3">
                                 {processSection.sectionTitle}
                             </h2>
                             <p className="text-text-secondary max-w-2xl mx-auto">
@@ -442,18 +491,19 @@ export default async function ITSupportPage() {
                         </AnimatedSection>
 
                         <div>
-                            <StaggerContainer className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6" staggerDelay={0.1}>
+                            {/* Handy: Schritte als Zeilen mit Trennlinie statt Karten, Text bleibt offen (kurzer Ablauf zum Lesen) */}
+                            <StaggerContainer className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 max-md:space-y-0 max-md:border-t max-md:border-border" staggerDelay={0.1}>
                                 {processSection.steps.map((step: { title: string; text: string }, index: number) => (
                                     <StaggerItem key={index}>
-                                        <div className="flex gap-6 p-6 rounded-xl bg-surface border border-border hover:border-primary/50 transition-all">
-                                            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg">
+                                        <div className="flex gap-6 p-6 rounded-xl bg-surface border border-border hover:border-primary/50 transition-all max-md:gap-4 max-md:rounded-none max-md:border-0 max-md:border-b max-md:bg-transparent max-md:px-0 max-md:py-4">
+                                            <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg max-md:h-9 max-md:w-9 max-md:text-base">
                                                 {index + 1}
                                             </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-text-primary mb-2">
+                                                <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-1 max-md:leading-snug">
                                                     {step.title}
                                                 </h3>
-                                                <p className="text-text-secondary">
+                                                <p className="text-text-secondary max-md:text-[0.9375rem] max-md:leading-relaxed">
                                                     {step.text}
                                                 </p>
                                             </div>
@@ -469,10 +519,10 @@ export default async function ITSupportPage() {
             {/* Laufende Betreuung - eigene Sektion NACH dem Ablauf (AUFTRAG-014).
                 #preise beginnt dadurch direkt mit den Stundensaetzen; das
                 Betreuungsangebot bekommt seinen eigenen Block weiter unten. */}
-            <section id="betreuung" className="py-16 lg:py-24 bg-surface scroll-mt-24">
+            <section id="betreuung" className={`py-16 lg:py-24 bg-surface scroll-mt-24 max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-3">
                             Laufende Betreuung statt Feuerwehr
                         </h2>
                         <p className="text-text-secondary max-w-2xl mx-auto">
@@ -480,79 +530,38 @@ export default async function ITSupportPage() {
                         </p>
                     </AnimatedSection>
 
-                    {maintenanceSection && (
-                        <AnimatedSection animation="slideUp" className="mb-12">
-                            <div className="rounded-2xl border-2 border-primary/30 bg-card overflow-hidden">
-                                <div className="grid lg:grid-cols-5 gap-0">
-                                    <div className="lg:col-span-3 p-6 lg:p-10">
-                                        <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3">
-                                            {maintenanceSection.eyebrow}
-                                        </p>
-                                        <h3 className="text-2xl md:text-3xl font-bold text-text-primary mb-4">
-                                            {maintenanceSection.headline}
-                                        </h3>
-                                        <p className="text-text-secondary leading-relaxed mb-6">
-                                            {maintenanceSection.intro}
-                                        </p>
-                                        <ul className="space-y-3 mb-6">
-                                            {maintenanceSection.included?.map((punkt: string, i: number) => (
-                                                <li key={i} className="flex gap-3 text-text-secondary">
-                                                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                                                    <span>{punkt}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                        <p className="text-sm text-text-secondary border-l-2 border-border pl-4 italic">
-                                            {maintenanceSection.limitation}
-                                        </p>
-                                    </div>
-                                    <div className="lg:col-span-2 bg-surface p-6 lg:p-10 flex flex-col justify-center items-start lg:items-center lg:text-center">
-                                        <p className="text-4xl md:text-5xl font-bold text-primary">
-                                            {maintenanceSection.price}
-                                        </p>
-                                        <p className="text-text-secondary mb-6">{maintenanceSection.priceUnit}</p>
-                                        <Button variant="primary" size="lg" asChild>
-                                            {/* Bewusst <a> statt <Link>: Next setzt Hashes per pushState,
-                                                das feuert kein hashchange - der Rechner wuerde weder
-                                                scrollen noch den Betreuungsmodus vorwaehlen. */}
-                                            <a href={maintenanceSection.ctaHref}>
-                                                {maintenanceSection.ctaLabel}
-                                            </a>
-                                        </Button>
-                                    </div>
-                                </div>
-                            </div>
-                        </AnimatedSection>
+                    {/* Handy: die zwei Wege als Reiter (Monatsprodukt mit Preis im Reiter, Jahresprodukt), ab md wie
+                        bisher untereinander. Ohne CMS-Block bleibt der Wartungsvertrag allein, ohne Reiter. */}
+                    {maintenanceSection ? (
+                        <MobilReiter
+                            name="betreuung"
+                            label="Betreuungswege"
+                            rasterKlasse=""
+                            eintraege={[
+                                { id: 'dienstleistungsvertrag', label: trennbar(maintenanceSection.eyebrow), zusatz: maintenanceSection.price },
+                                { id: 'wartungsvertrag', label: 'Wartungsvertrag', zusatz: 'Jahresprodukt' },
+                            ]}
+                        >
+                            <Dienstleistungsvertrag daten={maintenanceSection} />
+                            <Wartungsvertrag />
+                        </MobilReiter>
+                    ) : (
+                        <Wartungsvertrag />
                     )}
-
-                    {/* Wartungsvertrag (Jahresprodukt) - hart kodiert, KEINE neuen
-                        JSON-Felder: Keystatic entfernt unbekannte Felder beim Speichern. */}
-                    <AnimatedSection animation="slideUp">
-                        <div className="rounded-2xl border border-border bg-card p-6 lg:p-8">
-                            <h3 className="text-xl font-bold text-text-primary mb-4">
-                                Wartungsvertrag – das Jahresprodukt
-                            </h3>
-                            <p className="text-text-secondary leading-relaxed mb-6">
-                                Für Firmen, die keine monatliche Betreuung brauchen, aber ihre Anlage nicht sich selbst überlassen wollen: ein Jahresvertrag mit mindestens einer fest eingeplanten Wartung pro Jahr. Termin, Umfang und Preis werden vorab definiert – Sie wissen, wann wir kommen und was es kostet.
-                            </p>
-                            <p className="text-sm text-text-secondary border-l-2 border-border pl-4 italic">
-                                Nicht zu verwechseln mit dem IT-Dienstleistungsvertrag: Der IT-Dienstleistungsvertrag ist die monatliche Rundum-Betreuung (ab CHF 200 pro Monat, monatlich kündbar). Der Wartungsvertrag ist das Jahresprodukt mit fest geplanten Wartungsterminen.
-                            </p>
-                        </div>
-                    </AnimatedSection>
                 </div>
             </section>
 
             {/* Häufige Probleme */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section className="py-16 lg:py-24 bg-background max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-0">
                             Häufige Probleme, die wir sofort lösen
                         </h2>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" staggerDelay={0.05}>
+                    {/* Handy: schlichte Zeilen mit Trennlinie statt dreizehn Rahmenkarten, alle sichtbar */}
+                    <StaggerContainer className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-md:gap-x-6 max-md:gap-y-0 max-md:border-t max-md:border-border" staggerDelay={0.05}>
                         {[
                             'PC startet nicht / schwarzer Bildschirm',
                             'Outlook Fehler / E-Mails senden nicht',
@@ -569,7 +578,7 @@ export default async function ITSupportPage() {
                             'Kein Ton / Audio defekt',
                         ].map((problem, index) => (
                             <StaggerItem key={index}>
-                                <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors h-full">
+                                <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-card hover:border-primary/50 transition-colors h-full max-md:rounded-none max-md:border-0 max-md:border-b max-md:bg-transparent max-md:px-0 max-md:py-3">
                                     <AlertTriangle className="w-5 h-5 text-primary flex-shrink-0" />
                                     <span className="font-medium text-text-primary text-sm">{problem}</span>
                                 </div>
@@ -580,10 +589,10 @@ export default async function ITSupportPage() {
             </section>
 
             {/* Regional Support */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section id="regionen" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-3">
                             {regionsSection.sectionTitle}
                         </h2>
                         <p className="text-text-secondary max-w-2xl mx-auto">
@@ -591,15 +600,16 @@ export default async function ITSupportPage() {
                         </p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.1}>
+                    {/* Handy: sechs Regionen als Zeilen mit Trennlinie (alle Namen auf einen Blick), ab md die Karten */}
+                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-md:gap-0 max-md:border-t max-md:border-border" staggerDelay={0.1}>
                         {regionsSection.regions.map((region, index) => (
                             <StaggerItem key={index}>
                                 <Link href={`/it-support/${region.slug}`} className="block h-full group">
-                                    <div className={`h-full p-6 rounded-2xl border transition-all ${region.isFree
+                                    <div className={`h-full p-6 rounded-2xl border transition-all max-md:rounded-none max-md:border-0 max-md:border-b max-md:border-border max-md:bg-transparent max-md:px-0 max-md:py-4 ${region.isFree
                                         ? 'bg-primary/5 border-primary/30 hover:border-primary'
                                         : 'bg-card border-border hover:border-primary/50'
                                         }`}>
-                                        <div className="flex items-start justify-between mb-4">
+                                        <div className="flex items-start justify-between mb-4 max-md:mb-1 max-md:items-center">
                                             <h3 className="text-lg font-bold text-text-primary group-hover:text-primary transition-colors">
                                                 {region.name}
                                             </h3>
@@ -609,7 +619,7 @@ export default async function ITSupportPage() {
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-sm text-text-secondary mb-4">{region.description}</p>
+                                        <p className="text-sm text-text-secondary mb-4 max-md:mb-2">{region.description}</p>
                                         <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
                                             Mehr erfahren
                                             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -623,26 +633,27 @@ export default async function ITSupportPage() {
             </section>
 
             {/* Warum InfraOne */}
-            <section className="py-16 lg:py-24 bg-background">
+            <section className="py-16 lg:py-24 bg-background max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <div className="grid lg:grid-cols-2 gap-16 items-start">
+                    <div className="grid lg:grid-cols-2 gap-16 items-start max-md:gap-5">
                         <AnimatedSection animation="slideUp">
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-6">
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-6 max-md:mb-3">
                                 Warum InfraOne für Support?
                             </h2>
-                            <p className="text-lg text-text-secondary mb-6">
+                            <p className="text-lg text-text-secondary mb-6 max-md:mb-2 max-md:text-base">
                                 Schnell, transparent, persönlich – seit Jahren vertrauen uns KMU und Privatpersonen ihre IT an.
                             </p>
-                            <Link 
-                                href="/unternehmen" 
-                                className="inline-flex items-center gap-2 text-primary font-semibold hover:underline group"
+                            <Link
+                                href="/unternehmen"
+                                className="inline-flex items-center gap-2 text-primary font-semibold hover:underline group max-md:min-h-11"
                             >
                                 Mehr über InfraOne
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </Link>
                         </AnimatedSection>
 
-                        <StaggerContainer className="grid md:grid-cols-2 gap-4" staggerDelay={0.05}>
+                        {/* Handy: Gründe als Zeilen mit Trennlinie statt Rahmenkarten */}
+                        <StaggerContainer className="grid md:grid-cols-2 gap-4 max-md:gap-x-6 max-md:gap-y-0 max-md:border-t max-md:border-border" staggerDelay={0.05}>
                             {[
                                 'Keine Warteschleife',
                                 'Reaktionszeit im Notfall: innerhalb von 2–4 Stunden',
@@ -654,7 +665,7 @@ export default async function ITSupportPage() {
                                 'Keine Mindeststunden bei Notfalleinsätzen',
                             ].map((benefit, index) => (
                                 <StaggerItem key={index}>
-                                    <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-card hover:border-primary/50 transition-all hover:scale-[1.02] h-full">
+                                    <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-card hover:border-primary/50 transition-all hover:scale-[1.02] h-full max-md:rounded-none max-md:border-0 max-md:border-b max-md:bg-transparent max-md:px-0 max-md:py-3">
                                         <CheckCircle className="w-6 h-6 text-primary flex-shrink-0" />
                                         <span className="font-medium text-text-primary">{benefit}</span>
                                     </div>
@@ -666,10 +677,10 @@ export default async function ITSupportPage() {
             </section>
 
             {/* FAQs */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section id="fragen" className={`py-16 lg:py-24 bg-surface max-md:py-12 ${mobil.sprungziel}`}>
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">{faqsSection.sectionTitle}</h2>
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-3">{faqsSection.sectionTitle}</h2>
                         <p className="text-text-secondary max-w-2xl mx-auto">{faqsSection.sectionSubtitle}</p>
                     </AnimatedSection>
                     <div>
@@ -679,12 +690,12 @@ export default async function ITSupportPage() {
             </section>
 
             {/* Emergency Contact */}
-            <section className="py-16 lg:py-20 bg-primary">
+            <section className="py-16 lg:py-20 bg-primary max-md:py-12">
                 <div className="container mx-auto px-4 text-center text-white">
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         {ctaSection.headline}
                     </h2>
-                    <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">
+                    <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto max-md:mb-6">
                         {ctaSection.subtitle}
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -713,5 +724,73 @@ export default async function ITSupportPage() {
                 </div>
             </section>
         </>
+    );
+}
+
+/** IT-Dienstleistungsvertrag (Monatsprodukt, Daten aus dem CMS). Markup unverändert, Handy-Abstände als max-md:. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function Dienstleistungsvertrag({ daten }: { daten: Record<string, any> }) {
+    return (
+        <AnimatedSection animation="slideUp" className="mb-12 max-md:mb-0">
+            <div className="rounded-2xl border-2 border-primary/30 bg-card overflow-hidden">
+                <div className="grid lg:grid-cols-5 gap-0">
+                    <div className="lg:col-span-3 p-6 lg:p-10 max-md:p-5">
+                        <p className="text-sm font-medium text-primary uppercase tracking-wider mb-3 max-md:mb-2">
+                            {daten.eyebrow}
+                        </p>
+                        <h3 className="text-2xl md:text-3xl font-bold text-text-primary mb-4 max-md:mb-3">
+                            {daten.headline}
+                        </h3>
+                        <p className="text-text-secondary leading-relaxed mb-6 max-md:mb-4 max-md:text-[0.9375rem]">
+                            {daten.intro}
+                        </p>
+                        <ul className="space-y-3 mb-6 max-md:space-y-2 max-md:mb-4">
+                            {daten.included?.map((punkt: string, i: number) => (
+                                <li key={i} className="flex gap-3 text-text-secondary max-md:text-[0.9375rem]">
+                                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                                    <span>{punkt}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="text-sm text-text-secondary border-l-2 border-border pl-4 italic">
+                            {daten.limitation}
+                        </p>
+                    </div>
+                    <div className="lg:col-span-2 bg-surface p-6 lg:p-10 flex flex-col justify-center items-start lg:items-center lg:text-center max-md:p-5">
+                        <p className="text-4xl md:text-5xl font-bold text-primary">
+                            {daten.price}
+                        </p>
+                        <p className="text-text-secondary mb-6 max-md:mb-4">{daten.priceUnit}</p>
+                        <Button variant="primary" size="lg" asChild>
+                            {/* Bewusst <a> statt <Link>: Next setzt Hashes per pushState,
+                                das feuert kein hashchange - der Rechner wuerde weder
+                                scrollen noch den Betreuungsmodus vorwaehlen. */}
+                            <a href={daten.ctaHref}>
+                                {daten.ctaLabel}
+                            </a>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </AnimatedSection>
+    );
+}
+
+/** Wartungsvertrag (Jahresprodukt), hart kodiert, KEINE neuen JSON-Felder: Keystatic entfernt unbekannte Felder beim Speichern. */
+function Wartungsvertrag() {
+    return (
+        <AnimatedSection animation="slideUp">
+            <div className="rounded-2xl border border-border bg-card p-6 lg:p-8 max-md:p-5">
+                <h3 className="text-xl font-bold text-text-primary mb-4 max-md:mb-3">
+                    Wartungsvertrag – das Jahresprodukt
+                </h3>
+                <p className="text-text-secondary leading-relaxed mb-6 max-md:mb-4 max-md:text-[0.9375rem]">
+                    Für Firmen, die keine monatliche Betreuung brauchen, aber ihre Anlage nicht sich selbst überlassen wollen: ein Jahresvertrag mit mindestens einer fest eingeplanten Wartung pro Jahr. Termin, Umfang und Preis werden vorab definiert – Sie wissen, wann wir kommen und was es kostet.
+                </p>
+                <p className="text-sm text-text-secondary border-l-2 border-border pl-4 italic">
+                    Nicht zu verwechseln mit dem IT-Dienstleistungsvertrag: Der IT-Dienstleistungsvertrag ist die monatliche Rundum-Betreuung (ab CHF 200 pro Monat, monatlich kündbar). Der Wartungsvertrag ist das Jahresprodukt mit fest geplanten Wartungsterminen.
+                </p>
+            </div>
+        </AnimatedSection>
     );
 }

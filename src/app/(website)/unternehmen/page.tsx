@@ -12,6 +12,9 @@ import {
 } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
 
+// [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px knappere Abstände (py-12), kleineres Porträt, Zeitleiste
+// ohne Rahmenkarten (src/components/ui/Timeline.tsx), Werte im Raster 2 x 2. Alle Texte sichtbar, ab 768 px unverändert.
+
 export const metadata: Metadata = {
     title: 'Über uns | InfraOne IT Solutions Winterthur',
     description: 'InfraOne IT Solutions – Ihr IT-Partner in Winterthur. Erfahren Sie mehr über unser Team, unsere Geschichte und unsere Philosophie.',
@@ -145,7 +148,7 @@ export default function UnternehmenPage() {
             />
 
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden max-md:py-12">
                 <div className="absolute inset-0 opacity-10">
                     <Image src="/images/hero_homepage_1768423161913.webp" alt="InfraOne IT Solutions Hauptsitz Winterthur und Team" fill className="object-cover" priority aria-hidden="true" />
                 </div>
@@ -155,7 +158,7 @@ export default function UnternehmenPage() {
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-text-primary mb-6">
                                 <span className="gradient-text">Über InfraOne</span>
                             </h1>
-                            <p className="text-xl text-text-secondary mb-8">
+                            <p className="text-xl text-text-secondary mb-8 max-md:mb-0 max-md:text-lg">
                                 IT-Lösungen mit Verstand und Herz – für Unternehmen, die mehr wollen als Standard.
                             </p>
                         </AnimatedSection>
@@ -164,19 +167,19 @@ export default function UnternehmenPage() {
             </section>
 
             {/* CEO Section */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section className="py-16 lg:py-24 bg-surface max-md:py-12">
                 <div className="container mx-auto px-4">
                     <div>
-                        <AnimatedSection animation="slideUp" className="text-center mb-12">
-                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                        <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                            <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-2">
                                 Führung mit Vision
                             </h2>
                             <p className="text-text-secondary">Das Gesicht hinter InfraOne</p>
                         </AnimatedSection>
 
-                        <div className="grid lg:grid-cols-2 gap-12 items-center">
+                        <div className="grid lg:grid-cols-2 gap-12 items-center max-md:gap-8">
                             <AnimatedSection animation="slideUp" delay={0.1}>
-                                <div className="relative">
+                                <div className="relative max-md:mx-auto max-md:max-w-[16rem]">
                                     <div className="aspect-[4/5] relative rounded-2xl overflow-hidden border border-border">
                                         <Image
                                             src="/images/team/profilbild-ceo.webp"
@@ -194,7 +197,7 @@ export default function UnternehmenPage() {
 
                             <AnimatedSection animation="slideUp" delay={0.2}>
                                 <div className="lg:pl-8">
-                                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
+                                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6 max-md:mb-4">
                                         <Award className="w-4 h-4" />
                                         <span>Geschäftsführer & Gründer</span>
                                     </div>
@@ -206,7 +209,7 @@ export default function UnternehmenPage() {
                                         Dipl. Techniker HF Systemtechnik
                                     </p>
 
-                                    <div className="prose prose-lg text-text-secondary mb-8">
+                                    <div className="prose prose-lg text-text-secondary mb-8 max-md:mb-6 max-md:text-base">
                                         <p className="mb-4">
                                             Mit einem Hintergrund in Elektrotechnik und IT verbindet Aladdin Avci
                                             zwei Disziplinen, die heute enger zusammengehören als je zuvor. Nach
@@ -245,13 +248,13 @@ export default function UnternehmenPage() {
                 </div>
             </section>
             {/* Timeline */}
-            <section className="py-16 lg:py-24 bg-background overflow-hidden">
+            <section className="py-16 lg:py-24 bg-background overflow-hidden max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-8">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-8 max-md:mb-4">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-2">
                             Unsere Geschichte
                         </h2>
-                        <p className="text-lg text-primary font-medium">
+                        <p className="text-lg text-primary font-medium max-md:text-base">
                             Von der Einzelfirma 2004 zur InfraOne IT Solutions GmbH
                         </p>
                     </AnimatedSection>
@@ -264,23 +267,23 @@ export default function UnternehmenPage() {
             </section>
 
             {/* Values */}
-            <section className="py-16 lg:py-24 bg-surface">
+            <section className="py-16 lg:py-24 bg-surface max-md:py-12">
                 <div className="container mx-auto px-4">
-                    <AnimatedSection animation="slideUp" className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4">
+                    <AnimatedSection animation="slideUp" className="text-center mb-12 max-md:mb-6">
+                        <h2 className="text-3xl md:text-4xl font-bold text-text-primary mb-4 max-md:mb-2">
                             Unsere Werte
                         </h2>
                         <p className="text-text-secondary">Was uns antreibt und leitet</p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-8" staggerDelay={0.1}>
+                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-md:grid-cols-2 max-md:gap-3" staggerDelay={0.1}>
                         {values.map((value, index) => (
                             <StaggerItem key={index}>
-                                <div className="text-center p-6 rounded-2xl bg-background border border-border hover:border-primary/50 transition-all">
-                                    <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4">
+                                <div className="text-center p-6 rounded-2xl bg-background border border-border hover:border-primary/50 transition-all max-md:h-full max-md:px-3 max-md:py-4">
+                                    <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 max-md:h-12 max-md:w-12 max-md:mb-3 max-md:[&_svg]:h-6 max-md:[&_svg]:w-6">
                                         {value.icon}
                                     </div>
-                                    <h3 className="text-lg font-bold text-text-primary mb-2">{value.title}</h3>
+                                    <h3 className="text-lg font-bold text-text-primary mb-2 max-md:mb-1 max-md:text-base max-md:[overflow-wrap:anywhere]">{value.title}</h3>
                                     <p className="text-sm text-text-secondary">{value.description}</p>
                                 </div>
                             </StaggerItem>
@@ -290,7 +293,7 @@ export default function UnternehmenPage() {
             </section>
 
             {/* CTA */}
-            <section className="py-16 lg:py-20 bg-primary">
+            <section className="py-16 lg:py-20 bg-primary max-md:py-12">
                 <div className="container mx-auto px-4 text-center text-white">
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         Lernen Sie uns kennen

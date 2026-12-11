@@ -10,6 +10,18 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { InEntwicklungBadge } from '@/components/ki-telefonassistent/InEntwicklung';
 import { generateItemListSchema } from '@/lib/seo/schema';
 import { PRODUKT } from '@/lib/ki-produkt';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
+import { WischZeile } from '@/components/mobil/WischZeile';
+
+/** S2027-D2: Untermenü auf dem Handy */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'aufgaben', label: 'Aufgaben' },
+    { id: 'ablauf', label: 'Ablauf' },
+    { id: 'wegweiser', label: 'Wegweiser' },
+    { id: 'einstieg', label: 'Einstieg' },
+];
 
 const PFAD = `${KI_BASIS}/anwendungen`;
 const TITEL = `Anwendungen des KI-Telefonassistenten ${PRODUKT} | InfraOne`;
@@ -68,9 +80,12 @@ export default function AnwendungenSeite() {
                 }
             />
 
-            {/* Die fünf Anwendungen */}
-            <Abschnitt titel="Fünf Aufgaben, ein Assistent" hintergrund="surface" intro={<p>Jede Seite zeigt das Problem, die Lösung, ein Beispielgespräch in Mundart und auf Hochdeutsch und was nach dem Anruf passiert.</p>}>
-                <ul className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
+            {/* Die fünf Anwendungen (S2027-D2: auf dem Handy Wischreihe) */}
+            <Abschnitt id="aufgaben" titel="Fünf Aufgaben, ein Assistent" hintergrund="surface" intro={<p>Jede Seite zeigt das Problem, die Lösung, ein Beispielgespräch in Mundart und auf Hochdeutsch und was nach dem Anruf passiert.</p>} sprungziel>
+                <Wischreihe als="ul" label="Anwendungen" rasterKlasse="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
                     {ANWENDUNGEN.map((a) => {
                         const Icon = ICONS[a.slug];
                         return (
@@ -103,20 +118,20 @@ export default function AnwendungenSeite() {
                             <p className="mt-2 text-text-secondary leading-relaxed">
                                 Haben Sie einen Ablauf am Telefon, der hier fehlt? Erzählen Sie uns davon. Für Abläufe, die über Notiz, SMS, Weiterleitung und Notfallmeldung hinausgehen, prüfen wir mit Ihnen eigene Integrationen.
                             </p>
-                            <Link href="/kontakt" className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-text-primary hover:text-primary">
+                            <Link href="/kontakt" className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-text-primary hover:text-primary max-md:min-h-14">
                                 Beratung vereinbaren
                                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
                             </Link>
                         </div>
                     </li>
-                </ul>
+                </Wischreihe>
             </Abschnitt>
 
-            {/* Ein Anruf, mehrere Aufgaben */}
-            <Abschnitt titel="Ein Anruf, mehrere Aufgaben" intro={<p>Im echten Gespräch greifen die Anwendungen ineinander. Eine Kundin fragt nach den Öffnungszeiten, erwähnt dann ihr eigentliches Anliegen und möchte gleich einen Termin. Der Assistent führt durch alle Schritte in einem Gespräch.</p>}>
-                <ol className="grid gap-3 md:grid-cols-5">
+            {/* Ein Anruf, mehrere Aufgaben (S2027-D2: die fünf Schritte auf dem Handy in einer wischbaren Zeile) */}
+            <Abschnitt id="ablauf" titel="Ein Anruf, mehrere Aufgaben" intro={<p>Im echten Gespräch greifen die Anwendungen ineinander. Eine Kundin fragt nach den Öffnungszeiten, erwähnt dann ihr eigentliches Anliegen und möchte gleich einen Termin. Der Assistent führt durch alle Schritte in einem Gespräch.</p>} sprungziel>
+                <WischZeile als="ol" className="grid gap-3 md:grid-cols-5 max-md:flex">
                     {ablauf.map((s, i) => (
-                        <li key={s.titel} className="relative rounded-2xl border border-border bg-card p-5">
+                        <li key={s.titel} className="relative rounded-2xl border border-border bg-card p-5 max-md:w-[9.5rem] max-md:p-4">
                             <span className="text-xs font-semibold text-text-secondary">Schritt {i + 1}</span>
                             <h3 className="mt-1 font-bold text-text-primary">{s.titel}</h3>
                             <p className="mt-1 text-sm text-text-secondary">{s.text}</p>
@@ -125,8 +140,8 @@ export default function AnwendungenSeite() {
                             )}
                         </li>
                     ))}
-                </ol>
-                <Prosa className="mt-10">
+                </WischZeile>
+                <Prosa className="mt-10 max-md:mt-6">
                     <p>
                         Welche Schritte der Assistent in einem Gespräch ausführt, hängt davon ab, was Sie freigeben. Ein Betrieb, der keine Termine am Telefon vergibt, lässt die Terminbuchung weg; ein Büro ohne Pikett braucht keine Notfallregeln. Die Gesprächsnotiz per E-Mail erhalten Sie in jedem Fall.
                     </p>
@@ -134,17 +149,17 @@ export default function AnwendungenSeite() {
             </Abschnitt>
 
             {/* Wegweiser */}
-            <Abschnitt titel="Welche Anwendung passt zu Ihnen?" hintergrund="surface" intro={<p>Ein kurzer Wegweiser. Er ersetzt kein Gespräch, zeigt aber, wo Sie am meisten gewinnen.</p>}>
+            <Abschnitt id="wegweiser" titel="Welche Anwendung passt zu Ihnen?" hintergrund="surface" intro={<p>Ein kurzer Wegweiser. Er ersetzt kein Gespräch, zeigt aber, wo Sie am meisten gewinnen.</p>} sprungziel>
                 <ul className="rounded-3xl border border-border bg-card divide-y divide-border overflow-hidden">
                     {wegweiser.map((w) => {
                         const a = ANWENDUNGEN.find((x) => x.slug === w.dann)!;
                         return (
-                            <li key={w.dann} className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2 md:gap-6 px-5 py-5 md:px-6 items-center">
+                            <li key={w.dann} className="grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2 md:gap-6 px-5 py-5 md:px-6 items-center max-md:gap-0 max-md:pt-4 max-md:pb-2">
                                 <p className="text-text-secondary leading-relaxed">
                                     <span className="font-semibold text-text-primary">Wenn </span>
                                     {w.wenn},
                                 </p>
-                                <Link href={`${PFAD}/${a.slug}`} className="inline-flex items-center gap-2 font-semibold text-text-primary hover:text-primary">
+                                <Link href={`${PFAD}/${a.slug}`} className="inline-flex items-center gap-2 font-semibold text-text-primary hover:text-primary max-md:min-h-11">
                                     <ListChecks className="w-4 h-4 text-primary" aria-hidden="true" />
                                     dann: {a.name}
                                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -156,7 +171,7 @@ export default function AnwendungenSeite() {
             </Abschnitt>
 
             {/* Womit anfangen */}
-            <Abschnitt titel="Womit Sie anfangen">
+            <Abschnitt id="einstieg" titel="Womit Sie anfangen" sprungziel>
                 <Prosa>
                     <p>
                         Fangen Sie mit dem an, was heute am meisten schmerzt. Naheliegend für kleine Betriebe ist die Erreichbarkeit zusammen mit dem Erfassen von Anliegen: Der Assistent nimmt ab, wenn niemand Zeit hat, und Sie erhalten nach jedem Gespräch eine vollständige Notiz.

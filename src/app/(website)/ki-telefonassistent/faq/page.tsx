@@ -41,7 +41,7 @@ export default function FaqSeite() {
                                 <li key={k.id}>
                                     <a
                                         href={`#${k.id}`}
-                                        className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-text-primary hover:border-primary/60 hover:text-primary transition-colors"
+                                        className="inline-flex items-center rounded-full border border-border bg-card px-3.5 py-1.5 text-sm font-medium text-text-primary hover:border-primary/60 hover:text-primary transition-colors max-md:min-h-11"
                                     >
                                         {k.titel}
                                     </a>

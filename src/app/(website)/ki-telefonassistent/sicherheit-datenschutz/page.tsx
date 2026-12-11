@@ -4,13 +4,25 @@ import { Ban, FileLock2, ListChecks, MicOff, Scale, ShieldCheck, UserCheck } fro
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
-import { Abschnitt, AbschlussCta, FaqListe, Hakenliste, IconKachel, Prosa, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
+import { Abschnitt, AbschlussCta, FaqListe, Hakenliste, IconZeilen, Prosa, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
 import { faqNachIds } from '@/components/ki-telefonassistent/inhalte/faq';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { MitHinweis } from '@/components/ki-telefonassistent/InEntwicklung';
 import { inEntwicklung } from '@/lib/in-entwicklung';
 import { KiAnbieterSatz } from '@/components/ki-telefonassistent/KiAnbieter';
 import { SICHERHEIT_DATENSCHUTZ_BESCHREIBUNG } from '@/lib/ki-anbieter';
+// [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
+
+/** S2027-D2: Untermenü auf dem Handy («Handwerk» gehört zum Eintrag «Testanruf») */
+const ABSCHNITTE: AbschnittsEintrag[] = [
+    { id: 'orte', label: 'Orte' },
+    { id: 'grundsaetze', label: 'Grundsätze' },
+    { id: 'daten', label: 'Daten' },
+    { id: 'recht', label: 'Recht' },
+    { id: 'testanruf', label: 'Testanruf' },
+    { id: 'fragen', label: 'Fragen' },
+];
 
 const PFAD = `${KI_BASIS}/sicherheit-datenschutz`;
 const TITEL = 'Sicherheit und Datenschutz beim KI-Telefonassistenten';
@@ -58,7 +70,10 @@ export default function SicherheitDatenschutzSeite() {
                 }
             />
 
-            <Abschnitt titel="Wo was läuft" intro={<p>Ein Telefonassistent besteht aus mehreren Teilen. Hier sehen Sie, welcher Teil wo läuft.</p>} hintergrund="surface">
+            {/* S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Seitenkopf */}
+            <Abschnittsleiste eintraege={ABSCHNITTE} />
+
+            <Abschnitt id="orte" titel="Wo was läuft" intro={<p>Ein Telefonassistent besteht aus mehreren Teilen. Hier sehen Sie, welcher Teil wo läuft.</p>} hintergrund="surface" sprungziel>
                 <div className="rounded-3xl border border-border bg-card overflow-hidden">
                     <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.3fr)] border-b border-border bg-surface/60 text-sm font-semibold text-text-secondary">
                         <div className="px-6 py-4">Teil</div>
@@ -68,29 +83,24 @@ export default function SicherheitDatenschutzSeite() {
                     <ul className="divide-y divide-border">
                         {orte.map((o) => (
                             <li key={o.was} className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.3fr)]">
-                                <p className="px-5 pt-5 md:px-6 md:py-5 font-semibold text-text-primary">{o.was}</p>
-                                <p className="px-5 pt-1 md:px-6 md:py-5 text-text-primary">
+                                <p className="px-5 pt-5 md:px-6 md:py-5 font-semibold text-text-primary max-md:px-4 max-md:pt-4">{o.was}</p>
+                                <p className="px-5 pt-1 md:px-6 md:py-5 text-text-primary max-md:px-4">
                                     <MitHinweis text={o.wo} />
                                 </p>
-                                <p className="px-5 pt-1 pb-5 md:px-6 md:py-5 text-text-secondary leading-relaxed">{o.hinweis}</p>
+                                <p className="px-5 pt-1 pb-5 md:px-6 md:py-5 text-text-secondary leading-relaxed max-md:px-4 max-md:pb-4 max-md:text-[0.9375rem]">{o.hinweis}</p>
                             </li>
                         ))}
                     </ul>
                 </div>
             </Abschnitt>
 
-            <Abschnitt titel="Vier Grundsätze">
-                <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                    {grundsaetze.map((g) => (
-                        <IconKachel key={g.titel} icon={g.icon} titel={g.titel}>
-                            {g.text}
-                        </IconKachel>
-                    ))}
-                </div>
+            {/* S2027-D2: auf dem Handy Aufklappzeilen (alle vier Grundsätze als Titel sichtbar, erste offen) */}
+            <Abschnitt id="grundsaetze" titel="Vier Grundsätze" sprungziel>
+                <IconZeilen rasterKlasse="grid sm:grid-cols-2 xl:grid-cols-4 gap-5" eintraege={grundsaetze} />
             </Abschnitt>
 
-            <Abschnitt titel="Welche Daten entstehen" hintergrund="surface">
-                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <Abschnitt id="daten" titel="Welche Daten entstehen" hintergrund="surface" sprungziel>
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start max-md:gap-6">
                     <Prosa className="lg:col-span-7">
                         <p>
                             Bei jedem Gespräch entstehen die Angaben, die der Assistent für Ihr Team festhält: in der Regel Name, Firma, Anliegen und Rückrufnummer der anrufenden Person, dazu ein Transkript und eine Zusammenfassung. Diese Notiz erhalten Sie per E-Mail.
@@ -102,14 +112,14 @@ export default function SicherheitDatenschutzSeite() {
                             Wie lange Transkripte und Zusammenfassungen bei uns gespeichert bleiben, vereinbaren wir mit Ihnen und halten es im Auftragsverarbeitungsvertrag fest. Für die Notizen in Ihrem E-Mail-Postfach gelten Ihre eigenen Regeln.
                         </p>
                     </Prosa>
-                    <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6">
-                        <h3 className="font-bold text-text-primary mb-4">Pro Gespräch</h3>
+                    <div className="lg:col-span-5 rounded-2xl border border-border bg-card p-6 max-md:p-5">
+                        <h3 className="font-bold text-text-primary mb-4 max-md:mb-3">Pro Gespräch</h3>
                         <Hakenliste punkte={['Name und Firma', 'Anliegen', 'Rückrufnummer', 'Transkript des Gesprächs', 'Zusammenfassung', 'keine Tonaufnahme']} />
                     </div>
                 </div>
             </Abschnitt>
 
-            <Abschnitt titel="Rechtlicher Rahmen: DSG und Auftragsverarbeitung">
+            <Abschnitt id="recht" titel="Rechtlicher Rahmen: DSG und Auftragsverarbeitung" sprungziel>
                 <Prosa>
                     <p>
                         Im Sinne des Schweizer Datenschutzgesetzes (DSG) sind Sie für die Daten Ihrer Anrufenden verantwortlich; InfraOne bearbeitet sie in Ihrem Auftrag. Das regeln wir in einem Auftragsverarbeitungsvertrag (AVV), den Sie bei uns anfordern können. <KiAnbieterSatz />
@@ -120,7 +130,7 @@ export default function SicherheitDatenschutzSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Datenschutz beim Testanruf" hintergrund="surface">
+            <Abschnitt id="testanruf" titel="Datenschutz beim Testanruf" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
                         Für den Testanruf lesen wir die öffentlich erreichbaren Seiten der Website, die Sie eingeben, und gleichen die Firma mit dem Schweizer Handelsregister ab. Ihre Telefonnummer verwenden wir für diesen Anruf und für eine Rückmeldung von uns, falls Sie Fragen haben, nicht für Werbung. Pro Gerät sind zwei Testanrufe am Tag möglich.
@@ -139,7 +149,7 @@ export default function SicherheitDatenschutzSeite() {
                 </Prosa>
             </Abschnitt>
 
-            <Abschnitt titel="Fragen zu Datenschutz und Sicherheit" hintergrund="surface">
+            <Abschnitt id="fragen" titel="Fragen zu Datenschutz und Sicherheit" hintergrund="surface" sprungziel>
                 <FaqListe eintraege={faq} />
             </Abschnitt>
 

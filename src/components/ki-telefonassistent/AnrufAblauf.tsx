@@ -6,11 +6,14 @@
  * die Belege stehen je Stufe im Feld `beleg` (Quelle im Repo) und im Bericht S2027-C.
  * Was nur in bestimmten Paketen enthalten ist, trägt den Paketnamen aus src/lib/ki-telefonassistent-preise.ts.
  *
- * Mobil senkrecht (Knoten links, Linie nach unten), ab 1024 px waagrecht mit Abzweig unter «Verarbeiten».
- * Bewegung: ein Lichtpunkt läuft die Linie entlang (CSS, nur ohne «Bewegung reduzieren»). Reine Server-Komponente.
+ * Von 768 bis 1023 px senkrecht (Knoten links, Linie nach unten), ab 1024 px waagrecht mit Abzweig unter «Verarbeiten».
+ * [11.12.2026] S2027-D2: unter 768 px eine Wischreihe (Baustein Wischreihe): die Stufen als Karten nebeneinander, Knoten
+ * oben, Linie waagrecht zur nächsten Karte wie ab 1024 px (statt rund 2.5 Bildschirme untereinander). Ab 768 px unverändert.
+ * Bewegung: ein Lichtpunkt läuft die Linie entlang (CSS, nur ohne «Bewegung reduzieren»). Server-Komponente.
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { AudioLines, Check, ClipboardList, Mail, MessageSquareText, PhoneForwarded, PhoneIncoming, Siren, type LucideIcon } from 'lucide-react';
+import { Wischreihe } from '@/components/mobil/Wischreihe';
 import { cn } from '@/lib/utils';
 import { PAKETE } from '@/lib/ki-telefonassistent-preise';
 import { PRODUKT } from '@/lib/ki-produkt';
@@ -164,7 +167,7 @@ export function AnrufAblauf({ className = '', unterschrift = true }: { className
     const paketSms = abPaket('SMS-Bestätigung an Anrufende');
     return (
         <figure className={cn(styles.ablauf, className)} data-anruf-ablauf="">
-            <ol className="grid gap-[var(--abstand)] lg:grid-cols-[minmax(0,0.85fr)_repeat(3,minmax(0,1fr))]">
+            <Wischreihe als="ol" label={`Ablauf eines Anrufs mit ${PRODUKT}`} rasterKlasse="grid gap-[var(--abstand)] lg:grid-cols-[minmax(0,0.85fr)_repeat(3,minmax(0,1fr))]">
                 {ANRUF_STUFEN.map((s, i) => {
                     const Icon = ICON[s.id];
                     const letzte = i === ANRUF_STUFEN.length - 1;
@@ -176,7 +179,7 @@ export function AnrufAblauf({ className = '', unterschrift = true }: { className
                             id={`anruf-${s.id}`}
                             data-stufe={s.id}
                             className={cn(
-                                'relative flex gap-3.5 rounded-2xl p-[var(--pad)] lg:flex-col lg:gap-0',
+                                'relative flex gap-3.5 rounded-2xl p-[var(--pad)] lg:flex-col lg:gap-0 max-md:flex-col max-md:gap-0',
                                 optional ? 'border-2 border-dashed border-primary/45 bg-card/60' : 'border border-border bg-card',
                                 PLATZ[s.id],
                             )}
@@ -208,14 +211,14 @@ export function AnrufAblauf({ className = '', unterschrift = true }: { className
                             >
                                 <Icon className="w-[1.125rem] h-[1.125rem] lg:w-5 lg:h-5" />
                             </span>
-                            <div className="min-w-0 flex-1 lg:mt-4 flex flex-col">
+                            <div className="min-w-0 flex-1 lg:mt-4 flex flex-col max-md:mt-3.5">
                                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.08em] text-primary-hover dark:text-primary">
                                     {s.marke}
                                     {optional && <PaketMarke name={paketWeiterleitung} />}
                                 </p>
                                 <h3 className="mt-1.5 text-lg font-bold leading-snug text-text-primary">{s.titel}</h3>
                                 <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-text-secondary">{s.text}</p>
-                                <div className="mt-4 lg:mt-auto lg:pt-4">
+                                <div className="mt-4 lg:mt-auto lg:pt-4 max-md:mt-auto max-md:pt-4">
                                     <Stueck id={s.id} />
                                     {s.id === 'dokumentieren' && paketSms && (
                                         <p className="mt-2">
@@ -228,7 +231,7 @@ export function AnrufAblauf({ className = '', unterschrift = true }: { className
                         </li>
                     );
                 })}
-            </ol>
+            </Wischreihe>
             {unterschrift && (
                 <figcaption className="mt-5 text-sm text-text-secondary leading-relaxed max-w-3xl">
                     Schema eines Anrufs mit {PRODUKT}. Welche Schritte im Einzelfall vorkommen, legen Sie bei der Einrichtung fest. «Muster AG» ist eine erfundene Beispielfirma.
