@@ -106,11 +106,17 @@ export function FernwartungDialog({
         };
     }, [open, close]);
 
-    // Fokus in den Dialog holen und beim Schliessen zurückgeben
+    // Fokus in den Dialog holen und beim Schliessen zurückgeben.
+    // [11.12.2026] S2027-D: nur zurückgeben, wenn der Dialog vorher offen war. Bisher lief der else-Zweig auch beim
+    // ersten Rendern: Auf jeder Seite sprang der Tastaturfokus beim Laden auf den Knopf in der Fusszeile (dauernd
+    // sichtbarer Fokusrahmen, Tastatur und Vorleseprogramme starteten unten statt oben; auf infraone.ch nachgemessen).
+    const warOffen = useRef(false);
     useEffect(() => {
         if (open) {
+            warOffen.current = true;
             dialogRef.current?.focus();
-        } else {
+        } else if (warOffen.current) {
+            warOffen.current = false;
             triggerRef.current?.focus({ preventScroll: true });
         }
     }, [open]);

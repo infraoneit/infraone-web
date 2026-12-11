@@ -1,0 +1,574 @@
+/* Handy-Bausteine (S2027-D): Abschnittsleiste, MobilReiter, Wischreihe, WischZeile, Aufklappzeilen, FussGruppe.
+
+   Grundregel: JEDE Regel in dieser Datei steht in @media (width < 48rem), also nur unter Tailwinds `md`
+   (768 px). Ab 768 px gilt von hier nichts, das bisherige Layout bleibt bildpunktgleich. Was ab `md`
+   anders sein muss (z. B. Hüllen als display: contents), steht als Tailwind-Klasse `md:…` im Markup.
+
+   Die Regeln hier stehen in keiner Kaskadenebene und gehen darum den Tailwind-Klassen (@layer utilities)
+   vor: Eine Karte mit `rounded-2xl border p-6` wird auf dem Handy zur schlichten Zeile, ohne !important.
+   Farben und Abstände aus src/app/globals.css (--primary, --border, --card, …), damit Hell und Dunkel stimmen.
+   Bewegt werden nur transform, opacity und grid-template-rows; prefers-reduced-motion schaltet sie ab. */
+
+@media (width < 48rem) {
+    /* ------------------------------------------------------------------ */
+    /* Gemeinsam: Sprungziele unter Kopfzeile (4rem + Safe-Area) + Leiste */
+    /* ------------------------------------------------------------------ */
+    .sprungziel {
+        /* Kopfzeile (4rem + Safe-Area) plus Leiste (48 px, bei 14 px Grundschrift 46 px; Vergleichsform Raster: echte
+           Höhe aus --leiste-hoehe, gesetzt von der Leiste) */
+        scroll-margin-top: calc(4rem + max(1rem, env(safe-area-inset-top)) + var(--leiste-hoehe, max(3rem, 46px)));
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Abschnittsleiste («Untermenü» der Seite)                            */
+    /* ------------------------------------------------------------------ */
+    .leiste {
+        position: sticky;
+        /* Höhe der mobilen Kopfzeile: h-16 plus padding-top max(1rem, Safe-Area) (globals.css, Header.tsx) */
+        top: calc(4rem + max(1rem, env(safe-area-inset-top)));
+        z-index: 40; /* unter der Kopfzeile (z-50) und damit unter dem mobilen Menü */
+        background: color-mix(in srgb, var(--background) 92%, transparent);
+        -webkit-backdrop-filter: saturate(1.5) blur(14px);
+        backdrop-filter: saturate(1.5) blur(14px);
+        border-block: 1px solid var(--border);
+        transition: box-shadow 0.2s ease;
+    }
+    /* Angedockt: Kopfzeile und Leiste wirken wie eine Fläche, der Schatten wandert an die Leiste */
+    .leiste[data-klebt='true'] {
+        border-top-color: transparent;
+        box-shadow: 0 14px 28px -22px rgb(10 18 10 / 0.55);
+    }
+    :global(.dark) .leiste[data-klebt='true'] {
+        box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.85);
+    }
+    /* Die Kopfzeile verliert dabei Schatten und Trennlinie: Regel in globals.css (html[data-leiste-klebt]),
+       weil CSS-Module fremde Elemente nicht ansprechen dürfen. */
+
+    .leisteListe {
+        contain: inline-size;
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        /* mit den zwei Trennlinien höchstens 48 px; Tippziele mindestens 44 px (auch bei 14 px Grundschrift) */
+        height: max(calc(3rem - 2px), 44px);
+        /* so breit wie der Inhalt (Tailwind-Container ab sm 40rem): Die Einträge stehen über dem Text, nicht am Rand */
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 0 0.25rem;
+        list-style: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+    .leisteListe::-webkit-scrollbar {
+        display: none;
+    }
+    /* Einträge teilen sich die Breite: Ab 360 px passen fünf kurze Einträge ohne Wischen in die Zeile, der
+       Platz verteilt sich gleichmässig. Reicht er nicht (mehr Einträge, grössere Schrift), rollt die Zeile. */
+    .leisteListe > li {
+        display: flex;
+        flex: 1 0 auto;
+        justify-content: center;
+    }
+    .leisteLink {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        color: var(--text-secondary);
+        text-decoration: none;
+        border-radius: 0.5rem;
+        transition: color 0.15s ease;
+    }
+    .leisteLink:hover {
+        color: var(--text-primary);
+    }
+    .leisteLink:focus-visible {
+        outline-offset: -3px;
+    }
+    /* Markierung: 2 px Balken auf der Trennlinie, wie ein Reiter */
+    .leisteLink::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0.375rem;
+        bottom: -1px;
+        height: 2px;
+        border-radius: 2px 2px 0 0;
+        background: var(--primary);
+        transform: scaleX(0);
+        transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .leisteLink[aria-current='location'] {
+        color: var(--primary-hover);
+    }
+    :global(.dark) .leisteLink[aria-current='location'] {
+        color: var(--primary);
+    }
+    .leisteLink[aria-current='location']::after {
+        transform: scaleX(1);
+    }
+
+    /* Verlauf am Rand: Hinweis, dass es seitlich weitergeht (Zustand setzt WischHinweis) */
+    .verlauf[data-rechts='true'] {
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
+    }
+    .verlauf[data-links='true'] {
+        -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.75rem), transparent);
+        mask-image: linear-gradient(to left, #000 calc(100% - 2.75rem), transparent);
+    }
+    .verlauf[data-links='true'][data-rechts='true'] {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 2.75rem, #000 calc(100% - 2.75rem), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 2.75rem, #000 calc(100% - 2.75rem), transparent);
+    }
+
+    /* Vergleichsform «Raster» (?leiste=raster): zwei Spalten wie bei SDS */
+    .leiste[data-form='raster'] .leisteListe {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.375rem;
+        height: auto;
+        padding: 0.5rem 1rem;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .leiste[data-form='raster'] .leisteListe > li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+    .leiste[data-form='raster'] .leisteLink {
+        justify-content: center;
+        width: 100%;
+        min-height: 2.75rem;
+        border: 1px solid var(--border);
+        border-radius: 0.625rem;
+        background: var(--card);
+    }
+    .leiste[data-form='raster'] .leisteLink::after {
+        content: none;
+    }
+    .leiste[data-form='raster'] .leisteLink[aria-current='location'] {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 12%, var(--card));
+        font-weight: 600;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* WischZeile: eine Zeile Chips, seitlich wischbar, bis an den Rand    */
+    /* ------------------------------------------------------------------ */
+    .wischZeile {
+        /* Inhaltsbreite zählt nicht nach aussen: sonst drückt die lange Zeile ein Raster oder eine Spalte auf
+           die Breite aller Einträge (Überbreite der Seite) */
+        contain: inline-size;
+        /* Bezugsrahmen für absolut gesetzte Nachfahren (z. B. sr-only-Texte der Knöpfe): sonst ragen sie aus der
+           Rollfläche heraus und verbreitern die Seite */
+        position: relative;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        /* bis an den Bildschirmrand, erster Eintrag fluchtet mit dem Inhalt; oben und unten Luft für den Fokusrahmen */
+        margin: -0.25rem -1rem;
+        padding: 0.25rem 1rem;
+        scroll-padding-inline: 1rem;
+    }
+    .wischZeile::-webkit-scrollbar {
+        display: none;
+    }
+    .wischZeile > * {
+        flex: none;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* MobilReiter                                                         */
+    /* ------------------------------------------------------------------ */
+    .reiterListe {
+        display: grid;
+        grid-template-columns: repeat(var(--reiter-spalten, 2), minmax(0, 1fr));
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+        /* Sprung über die Adresse (#produkt): Reiter mit etwas Luft unter Kopfzeile und Leiste */
+        scroll-margin-top: calc(4rem + max(1rem, env(safe-area-inset-top)) + var(--leiste-hoehe, max(3rem, 46px)) + 1.25rem);
+    }
+    .reiter {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-height: 3.5rem;
+        padding: 0.5rem 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: 0.875rem;
+        background: var(--card);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+    .reiter:hover {
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    }
+    .reiter[data-gewaehlt='true'] {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 9%, var(--card));
+        box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .reiterSymbol {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.5rem;
+        background: color-mix(in srgb, var(--primary) 12%, transparent);
+        color: var(--primary);
+    }
+    .reiterSymbol svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+    .reiter[data-gewaehlt='true'] .reiterSymbol {
+        background: color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+    .reiterText {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+    }
+    .reiterZusatz {
+        margin-top: 0.125rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+    /* Badge «Neu» sitzt auf der oberen Kante des Reiters (nimmt dem Namen keinen Platz weg) */
+    .reiterBadge {
+        position: absolute;
+        top: -0.5625rem;
+        right: 0.625rem;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+        background: color-mix(in srgb, var(--primary) 12%, var(--card));
+        padding: 0 0.4375rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1rem;
+        color: var(--primary-hover);
+    }
+    :global(.dark) .reiterBadge {
+        color: var(--primary);
+    }
+    /* drei Einträge: Symbol über dem Text, zentriert */
+    .reiterListe[data-spalten='3'] .reiter {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.375rem;
+        padding: 0.625rem 0.375rem;
+        text-align: center;
+    }
+    .reiterListe[data-spalten='3'] .reiterText {
+        align-items: center;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Wischreihe (Karten, rund 84 % breit, nächste Karte angeschnitten)   */
+    /* ------------------------------------------------------------------ */
+    .reihe {
+        contain: inline-size;
+        position: relative;
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        margin-inline: -1rem;
+        padding: 0.25rem 1rem;
+        scroll-padding-inline: 1rem;
+    }
+    .reihe::-webkit-scrollbar {
+        display: none;
+    }
+    .reihe > * {
+        flex: 0 0 84%;
+        min-width: 0;
+        scroll-snap-align: start;
+    }
+    .reihe:focus-visible {
+        outline-offset: -2px;
+        border-radius: 1rem;
+    }
+    .punkte {
+        display: flex;
+        justify-content: center;
+        gap: 0.375rem;
+        margin-top: 0.75rem;
+    }
+    .punkt {
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 999px;
+        background: var(--border);
+        transition:
+            width 0.2s ease,
+            background-color 0.2s ease;
+    }
+    .punkt[data-aktiv='true'] {
+        width: 1rem;
+        background: var(--primary);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Aufklappzeilen (Karten werden schlichte Zeilen mit Trennlinie)      */
+    /* ------------------------------------------------------------------ */
+    .zeilen {
+        gap: 0;
+    }
+    .zeile {
+        display: block;
+        border-width: 0 0 1px;
+        border-style: solid;
+        border-color: var(--border);
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+    }
+    .zeile:first-child {
+        border-top-width: 1px;
+    }
+    .zeilenTitel {
+        margin: 0;
+    }
+    .zeilenKnopf {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.875rem;
+        width: 100%;
+        min-height: 3.5rem;
+        padding: 0.75rem 0;
+        color: var(--text-primary);
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .zeilenKnopf:focus-visible {
+        outline-offset: 2px;
+        border-radius: 0.5rem;
+    }
+    .zeilenSymbol {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.625rem;
+        background: color-mix(in srgb, var(--primary) 10%, transparent);
+        color: var(--primary);
+    }
+    .zeilenSymbol svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+    .zeilenText {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+    .zeilenPfeil {
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--primary);
+        transition: transform 0.2s ease;
+    }
+    .zeile[data-offen='true'] .zeilenPfeil {
+        transform: rotate(180deg);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Aufklappen ohne Messen (wie das mobile Menü, Header.module.css)     */
+    /* ------------------------------------------------------------------ */
+    .klappe {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+            grid-template-rows 0.24s cubic-bezier(0.2, 0.7, 0.2, 1),
+            visibility 0s linear 0.24s;
+    }
+    [data-offen='true'] > .klappe {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition:
+            grid-template-rows 0.24s cubic-bezier(0.2, 0.7, 0.2, 1),
+            visibility 0s;
+    }
+    .klappeInnen {
+        min-height: 0;
+        overflow: hidden;
+    }
+    /* Text unter dem Titel einrücken: Symbol 2.25rem + Abstand 0.875rem */
+    .zeile .klappeInnen {
+        padding-left: 3.125rem;
+    }
+    .zeile .klappeInnen > :last-child {
+        margin-bottom: 0.75rem;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* FussGruppe (Linkgruppe der Fusszeile als Zeile zum Aufklappen)      */
+    /* ------------------------------------------------------------------ */
+    .fussGruppe {
+        border-bottom: 1px solid var(--border);
+    }
+    .fussKnopf {
+        display: flex;
+        width: 100%;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-align: left;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .fussKnopf:focus-visible {
+        outline-offset: -2px;
+        border-radius: 0.375rem;
+    }
+    .fussPfeil {
+        flex: none;
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--text-secondary);
+        transition:
+            transform 0.2s ease,
+            color 0.2s ease;
+    }
+    .fussGruppe[data-offen='true'] .fussPfeil {
+        transform: rotate(180deg);
+        color: var(--primary);
+    }
+    /* Abstand unter dem Inhalt: an einer inneren Hülle, sonst bliebe er im geschlossenen Zustand sichtbar */
+    .fussInhalt {
+        padding: 0.125rem 0 1rem;
+    }
+    /* Regionszeile (AUFTRAG-116, Markup wortgleich): Zeilen 40 px hoch, jeder Regionslink eine 40 px hohe Tippfläche
+       (Innenabstand am Inline-Link, die Flächen zweier Zeilen überlappen nicht). Oben weniger Abstand, weil die
+       Zeilenhöhe selbst Luft bringt. */
+    .regionHuelle > nav {
+        margin-top: 1rem;
+        padding-top: 0.375rem;
+        line-height: 2.5rem;
+    }
+    .regionHuelle > nav a {
+        padding: 0.6875rem 0.25rem;
+        margin-inline: -0.25rem;
+    }
+    /* Links in den geöffneten Gruppen: 40 px hoch (Textlinks einer Liste), Text mittig statt oben in der Fläche */
+    .fussInhalt li > a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.5rem;
+        padding-block: 0;
+    }
+    /* Rechtliches als eine sichtbare Textzeile: Links 40 px hoch, Text mittig. Die Tippfläche reicht seitlich je
+       0.5rem in den Zwischenraum (mindestens 44 px breit auch bei «AGB»), ohne die Abstände zu verschieben. */
+    .rechtsZeile a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.5rem;
+        min-width: 0;
+        padding: 0 0.5rem;
+        margin-inline: -0.5rem;
+    }
+}
+
+/* Unter 375 px ist der Container-Rand 0.75rem (globals.css): Wischflächen laufen trotzdem bis an den Rand */
+@media (max-width: 374px) {
+    .wischZeile,
+    .reihe {
+        margin-inline: -0.75rem;
+        padding-inline: 0.75rem;
+        scroll-padding-inline: 0.75rem;
+    }
+    .leisteListe {
+        padding-inline: 0;
+    }
+}
+
+/* Unter 390 px (iPhone SE und mini mit 375 px, kleine Android-Geräte mit 360 und 320 px) sind die Reiter 2 x 2 nur 144 bis
+   168 px breit: «KI & Automatisierung» stiess an den Rand (gemessen: bei 375 px 7 px im Innenabstand, bei 320 px am Rahmen).
+   Symbol, Abstand und Schrift etwas kleiner; lange Wörter dürfen notfalls getrennt werden. */
+@media (max-width: 389px) {
+    .reiterListe[data-spalten='2'] .reiter {
+        gap: 0.4375rem;
+        padding: 0.5rem 0.4375rem;
+        font-size: 0.8125rem;
+    }
+    .reiterListe[data-spalten='2'] .reiterSymbol {
+        width: 1.625rem;
+        height: 1.625rem;
+    }
+    .reiterListe[data-spalten='2'] .reiterSymbol svg {
+        width: 1rem;
+        height: 1rem;
+    }
+    .reiterText {
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+}
+
+/* Ohne JavaScript lässt sich nichts aufklappen: Dann stehen Aufklappzeilen und die Gruppen der Fusszeile offen.
+   (Reiter zeigen ohne JavaScript nur den ersten Inhalt; alle Inhalte stehen aber im ausgelieferten HTML.) */
+@media (width < 48rem) and (scripting: none) {
+    .klappe {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+    .zeilenPfeil,
+    .fussPfeil {
+        display: none;
+    }
+}
+
+@media (width < 48rem) and (prefers-reduced-motion: reduce) {
+    .leiste,
+    .leisteLink,
+    .leisteLink::after,
+    .reiter,
+    .punkt,
+    .zeilenPfeil,
+    .fussPfeil,
+    .klappe,
+    [data-offen='true'] > .klappe {
+        transition: none;
+    }
+    .reihe {
+        scroll-behavior: auto;
+    }
+}

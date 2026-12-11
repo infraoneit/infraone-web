@@ -490,3 +490,20 @@ body {
     text-size-adjust: none;
   }
 }
+
+/* [11.12.2026] S2027-D Handy-Ansicht (nur unter md, 768 px):
+   1. Ist die Abschnittsleiste angedockt (src/components/mobil/Abschnittsleiste.tsx setzt html[data-leiste-klebt]),
+      verliert die Kopfzeile Schatten und Trennlinie: Kopfzeile und Leiste wirken wie eine Fläche, den Schatten
+      trägt die Leiste. Steht hier, weil das CSS-Modul der Leiste die Kopfzeile nicht ansprechen darf.
+   2. Sprünge über Anker (Abschnittsleiste) gleiten nur, wenn Bewegung erwünscht ist (scroll-behavior oben). */
+@media (width < 48rem) {
+  html[data-leiste-klebt] body header.fixed {
+    box-shadow: none;
+    border-bottom-color: transparent;
+  }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

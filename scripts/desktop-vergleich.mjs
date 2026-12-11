@@ -8,7 +8,7 @@
 // Abweichungen werden als Differenzbild im Ordner <ordner-nachher>/_abweichung abgelegt.
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import { mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { mkdirSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const [MODUS, A, B, ...rest] = process.argv.slice(2);
@@ -31,6 +31,12 @@ if (MODUS === 'erfassen') {
     for (const breite of breiten) {
         const ctx = await browser.newContext({ viewport: { width: breite, height: 900 }, deviceScaleFactor: 1, locale: 'de-CH', reducedMotion: 'reduce' });
         await ctx.route('**/*', (route) => (SPERRE.test(route.request().url()) ? route.abort() : route.continue()));
+        // Langsame Taktgeber anhalten (Wechsel der Kundenstimmen im Hero alle paar Sekunden): Sonst hängt das Bild davon
+        // ab, wie lange die Aufnahme dauert. Schnelle Taktgeber und alle Zeitgeber der Seite laufen unverändert.
+        await ctx.addInitScript(() => {
+            const echt = window.setInterval;
+            window.setInterval = (fn, ms, ...rest) => (typeof ms === 'number' && ms >= 2000 ? 0 : echt(fn, ms, ...rest));
+        });
         for (const pfad of pfade) {
             const page = await ctx.newPage();
             try {
@@ -38,15 +44,30 @@ if (MODUS === 'erfassen') {
                 await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
                 // Bewegungen einfrieren; das Entwickler-Abzeichen von `next dev` ausblenden (sonst weicht jedes Bild vom Produktions-Stand ab)
                 await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}nextjs-portal{display:none!important}' });
-                await page.evaluate(async () => {
-                    for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
-                        window.scrollTo(0, y);
-                        await new Promise((r) => setTimeout(r, 70));
-                    }
-                    window.scrollTo(0, 0);
-                    await new Promise((r) => setTimeout(r, 400));
-                });
-                await page.screenshot({ path: path.join(AUS, dateiname(pfad, breite)), fullPage: true });
+                // Einblendungen beim Rollen sicher auslösen: in halben Bildschirmhöhen rollen und kurz warten.
+                // [11.12.2026] Vorher 700 px in 70 ms: Unter Last blieb die Zeitleiste auf /unternehmen teils unsichtbar.
+                const rollen = () =>
+                    page.evaluate(async () => {
+                        const schritt = Math.max(200, Math.round(window.innerHeight / 2));
+                        for (let y = 0; y < document.documentElement.scrollHeight; y += schritt) {
+                            window.scrollTo(0, y);
+                            await new Promise((r) => setTimeout(r, 110));
+                        }
+                        window.scrollTo(0, 0);
+                        await new Promise((r) => setTimeout(r, 400));
+                    });
+                await rollen();
+                // Erst speichern, wenn zwei Aufnahmen hintereinander gleich sind (höchstens vier Versuche)
+                let bild = await page.screenshot({ fullPage: true });
+                for (let versuch = 0; versuch < 3; versuch++) {
+                    await rollen();
+                    const noch = await page.screenshot({ fullPage: true });
+                    const gleich = noch.equals(bild);
+                    bild = noch;
+                    if (gleich) break;
+                    if (versuch === 2) console.log(`UNRUHIG ${pfad}@${breite}: Bild steht nach vier Aufnahmen nicht still`);
+                }
+                writeFileSync(path.join(AUS, dateiname(pfad, breite)), bild);
             } catch (e) {
                 console.log(`FEHLER ${pfad}@${breite}: ${String(e.message).slice(0, 120)}`);
             }

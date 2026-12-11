@@ -10,6 +10,8 @@
  * Navigation und Footer erreichbar). Titel und Beschreibung (layout.tsx) bleiben unverändert.
  * Strukturierte Daten: wie bisher 16 Blöcke; Angebotskatalog jetzt aus src/lib/angebot.ts, FAQ aus
  * src/lib/startseite.ts (eine Quelle mit der Anzeige).
+ * [11.12.2026] S2027-D Handy-Ansicht: Abschnittsleiste (Untermenü der Seite) direkt nach dem Hero, nur unter 768 px.
+ * Sprungziele: #geschaeftsfelder, #produkte, #referenzen, #fragen, #kontakt. Reihenfolge und Überschriften unverändert.
  */
 import dynamic from 'next/dynamic';
 import { HeroSection } from '@/components/sections/HeroSection';
@@ -19,6 +21,7 @@ import { AnwendungsfaelleSection } from '@/components/sections/home/Anwendungsfa
 import { ReferenzenTeaser } from '@/components/sections/home/ReferenzenTeaser';
 import { GruendeSection } from '@/components/sections/home/GruendeSection';
 import { RatgeberSection } from '@/components/sections/home/RatgeberSection';
+import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
 import {
   generateWebSiteSchema,
   generateMainBusinessSchema,
@@ -51,6 +54,15 @@ const HomepageFAQSection = dynamic(
   () => import('@/components/sections/HomepageFAQSection').then(mod => ({ default: mod.HomepageFAQSection })),
   { ssr: true }
 );
+
+// Handy: Untermenü der Seite (höchstens sechs Einträge, ein bis zwei Wörter)
+const ABSCHNITTE: AbschnittsEintrag[] = [
+  { id: 'geschaeftsfelder', label: 'Leistungen' },
+  { id: 'produkte', label: 'Produkte' },
+  { id: 'referenzen', label: 'Referenzen' },
+  { id: 'fragen', label: 'Fragen' },
+  { id: 'kontakt', label: 'Kontakt' },
+];
 
 // 4 physische Standorte (src/lib/firma.ts)
 const locations = STANDORTE.map((s) => ({ city: s.ort, street: s.strasse, zip: s.plz, isMain: s.hauptsitz, mapUrl: s.karte }));
@@ -107,6 +119,8 @@ export default function HomePage() {
 
       {/* 1. Positionierung (above the fold, sofort geladen) */}
       <HeroSection />
+      {/* Handy: Untermenü der Seite, klebt danach unter der Kopfzeile */}
+      <Abschnittsleiste eintraege={ABSCHNITTE} />
       {/* 2. Vier Geschäftsfelder */}
       <GeschaeftsfelderSection />
       {/* 3. Eigene Produkte */}
@@ -122,7 +136,7 @@ export default function HomePage() {
       <HomepageFAQSection />
       {/* Drei neueste Blogbeiträge als Textlinks (interne Verlinkung wie bisher) */}
       <RatgeberSection />
-      <ContactSection />
+      <ContactSection id="kontakt" />
     </>
   );
 }

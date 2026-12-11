@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { testimonials } from '@/data/testimonials';
 import { PRODUKTE } from '@/lib/angebot';
 import { FIRMA, POSITIONIERUNG, STANDORTE } from '@/lib/firma';
+import { WischZeile } from '@/components/mobil/WischZeile';
 
 /**
  * Schnellzugriff für Besucher, die ein bestimmtes Thema suchen (klassische IT-Kunden zuerst), dahinter die ersten
@@ -144,9 +145,10 @@ export function HeroSection() {
                             </Button>
                         </div>
 
-                        {/* Schnellzugriff: jeder findet seinen Begriff sofort */}
+                        {/* Schnellzugriff: jeder findet seinen Begriff sofort.
+                            [11.12.2026] S2027-D: auf dem Handy eine wischbare Zeile statt drei Zeilen Chips (WischZeile) */}
                         <nav aria-label="Schnellzugriff" className="mb-8">
-                            <ul className="flex flex-wrap gap-2">
+                            <WischZeile className="flex flex-wrap gap-2">
                                 {SCHNELLZUGRIFF.map((s) => (
                                     <li key={s.href}>
                                         <Link
@@ -157,7 +159,7 @@ export function HeroSection() {
                                         </Link>
                                     </li>
                                 ))}
-                            </ul>
+                            </WischZeile>
                         </nav>
 
                         {/* Vertrauen: nur Belegtes */}

@@ -10,10 +10,13 @@
  * Ohne JavaScript bleiben es normale Links. Der übergebene Text ist offen einsehbar (keine versteckten
  * Anweisungen, keine «merke dir»-Befehle; vgl. Microsoft Security Blog vom 10.02.2026 zu «AI Recommendation
  * Poisoning»). Anbieterdaten und Prompt: src/lib/mit-ki-entdecken.ts.
+ * [11.12.2026] S2027-D Handy-Ansicht: bleibt sichtbar (Wunsch des Inhabers), unter 768 px kompakt gesetzt: Anbieter in
+ * einer wischbaren Zeile (WischZeile), Statuszeile ohne reservierte Höhe, solange sie leer ist. Ab 768 px unverändert.
  */
 import { useState } from 'react';
 import { Check, Copy, MessagesSquare } from 'lucide-react';
 import { KI_ANBIETER, KI_PROMPT, kiZiel, type KiAnbieter } from '@/lib/mit-ki-entdecken';
+import { WischZeile } from '@/components/mobil/WischZeile';
 
 async function inZwischenablage(text: string): Promise<boolean> {
     try {
@@ -75,18 +78,18 @@ export function MitKiEntdecken() {
     }
 
     return (
-        <section aria-labelledby="mit-ki-entdecken" className="mt-10 pt-8 border-t border-border" data-messpunkt-bereich="ki_entdecken">
-            <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10">
+        <section aria-labelledby="mit-ki-entdecken" className="mt-10 pt-8 border-t border-border max-md:mt-4 max-md:pt-4" data-messpunkt-bereich="ki_entdecken">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10 max-md:gap-3">
                 <div className="lg:max-w-sm shrink-0">
                     <h3 id="mit-ki-entdecken" className="text-base font-bold text-text-primary">
                         InfraOne mit KI entdecken
                     </h3>
-                    <p className="mt-1 text-sm text-text-secondary leading-relaxed">
+                    <p className="mt-1 text-sm text-text-secondary leading-relaxed max-md:leading-snug">
                         Lassen Sie sich unser Angebot von einem KI-Assistenten erklären. Ein Klick öffnet die Anwendung und kopiert unseren
                         Prompt.
                     </p>
                 </div>
-                <ul className="flex flex-wrap gap-2" aria-label="KI-Assistenten">
+                <WischZeile className="flex flex-wrap gap-2" aria-label="KI-Assistenten">
                     {KI_ANBIETER.map((a) => (
                         <li key={a.id}>
                             <a
@@ -106,13 +109,13 @@ export function MitKiEntdecken() {
                             </a>
                         </li>
                     ))}
-                </ul>
+                </WischZeile>
             </div>
-            <p className="mt-3 min-h-5 text-sm text-text-secondary" aria-live="polite">
+            <p className="mt-3 min-h-5 text-sm text-text-secondary max-md:mt-0 max-md:min-h-0 max-md:[&:not(:empty)]:mt-2" aria-live="polite">
                 {status}
             </p>
-            <details className="mt-2 text-sm text-text-secondary group">
-                <summary className="cursor-pointer select-none font-medium text-text-primary hover:text-primary w-fit">Welcher Text wird übergeben?</summary>
+            <details className="mt-2 text-sm text-text-secondary group max-md:mt-1">
+                <summary className="cursor-pointer select-none font-medium text-text-primary hover:text-primary w-fit max-md:py-2.5">Welcher Text wird übergeben?</summary>
                 <div className="mt-3 rounded-lg border border-border bg-card p-4">
                     <p className="leading-relaxed text-text-primary">{KI_PROMPT}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">

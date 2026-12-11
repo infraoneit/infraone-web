@@ -366,6 +366,18 @@ for (const a of ANSICHTEN) {
     if (a.breite >= 1024) {
         // zwei grosse Karten nebeneinander, gleich breit und gleich hoch; mit Central darunter die schmale Signage-Karte über die ganze Breite
         anordnung = Math.abs(k[0].y - k[1].y) <= 2 && Math.abs(k[0].b - k[1].b) <= 2 && Math.abs(k[0].h - k[1].h) <= 2 && k[1].x > k[0].x && (CENTRAL_SICHTBAR ? k[2].y > k[0].y + k[0].h && k[2].b > k[0].b * 1.8 : true);
+    } else if (a.breite < 768) {
+        // [11.12.2026] S2027-D Handy-Ansicht: ein Reiter je Produkt (MobilReiter), nur der gewählte Inhalt ist sichtbar.
+        // Geprüft: ein Reiter je Produkt, zuerst nur die erste Karte sichtbar, nach Antippen jedes Reiters genau diese Karte.
+        const reiter = prod.locator('[role="tab"]');
+        const sichtbar = () => prod.evaluate((el) => [...el.querySelectorAll('article')].map((x) => x.getBoundingClientRect().height > 0));
+        const nurEine = (liste, i) => liste.every((v, j) => v === (j === i));
+        anordnung = (await reiter.count()) === k.length && nurEine(await sichtbar(), 0);
+        for (let i = k.length - 1; i >= 0 && anordnung; i--) {
+            await reiter.nth(i).click();
+            await page.waitForTimeout(150);
+            anordnung = nurEine(await sichtbar(), i) && (await reiter.nth(i).getAttribute('aria-selected')) === 'true';
+        }
     } else {
         // untereinander, gleich breit
         anordnung = k.every((x, i) => i === 0 || (x.y > k[i - 1].y && Math.abs(x.b - k[0].b) <= 2 && Math.abs(x.x - k[0].x) <= 2));

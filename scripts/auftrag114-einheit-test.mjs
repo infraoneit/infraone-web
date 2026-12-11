@@ -108,7 +108,9 @@ const pruefliste = quellen.filter((p) => {
 const scrollend = pruefliste.filter((p) => /\.scrollLeft\b|\.scrollTo\(|\.scrollBy\(|\.scrollTop\s*=/.test(liesText(p).replace(/window\.scrollTo\(/g, '')));
 pruefe(`P1a: Prüfliste ${pruefliste.length} Dateien mit overflow-hidden und Reveal-Kindern — keine scrollt ein Element programmatisch (scrollLeft/scrollTo/scrollBy/scrollTop=)`, pruefliste.length >= 20 && scrollend.length === 0, scrollend.map(rel).join(', ') || pruefliste.map(rel).join(', '));
 const scrollIntoViewDateien = quellen.filter((p) => /scrollIntoView/.test(liesText(p))).map(rel);
-pruefe('P1a: scrollIntoView nur in ScrollToTop, KiDemo, SupportKostenRechner (scrollen Ziele in den Viewport, nicht die clip-Elemente)', JSON.stringify(scrollIntoViewDateien.sort()) === JSON.stringify(['src/components/layout/ScrollToTop.tsx', 'src/components/tools/KiDemo.tsx', 'src/components/tools/SupportKostenRechner.tsx']), scrollIntoViewDateien.join(', '));
+// [11.12.2026] S2027-D: MobilReiter kommt dazu. Er rollt nach dem Öffnen eines Reiters über die Adresse (#…) das Ziel
+// bzw. die Reiterliste in den Viewport, also dieselbe Art Aufruf wie die drei bisherigen (kein clip-Element wird gerollt).
+pruefe('P1a: scrollIntoView nur in ScrollToTop, MobilReiter, KiDemo, SupportKostenRechner (scrollen Ziele in den Viewport, nicht die clip-Elemente)', JSON.stringify(scrollIntoViewDateien.sort()) === JSON.stringify(['src/components/layout/ScrollToTop.tsx', 'src/components/mobil/MobilReiter.tsx', 'src/components/tools/KiDemo.tsx', 'src/components/tools/SupportKostenRechner.tsx']), scrollIntoViewDateien.join(', '));
 
 const layout = lies('src/app/(website)/layout.tsx');
 pruefe('P1b: <main> pt-20 lg:pt-15 (gemessene Header-Höhe; ab lg abzüglich Kontaktleiste im Fluss)', /<main className="flex-1 pt-20 lg:pt-15">/.test(layout));

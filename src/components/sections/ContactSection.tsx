@@ -6,10 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { herkunftLesen, herkunftText, messen } from '@/lib/messung';
 import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
+import mobil from '@/components/mobil/mobil.module.css';
 
 interface ContactSectionProps {
     headline?: string;
     subheadline?: string;
+    /** [11.12.2026] S2027-D: Sprungziel für die Abschnittsleiste der Startseite (#kontakt); ohne Angabe keine id */
+    id?: string;
 }
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
@@ -31,6 +34,7 @@ const VALID_SUBJECTS = [
 export function ContactSection({
     headline = 'Hinterlasse uns eine Nachricht',
     subheadline = 'Wir melden uns innert einem Arbeitstag – bei Notfällen: 052 222 18 18.',
+    id,
 }: ContactSectionProps) {
     const [status, setStatus] = useState<FormStatus>('idle');
     const [subject, setSubject] = useState('');
@@ -98,7 +102,7 @@ export function ContactSection({
     };
 
     return (
-        <section className="py-16 lg:py-24 bg-surface">
+        <section id={id} className={`py-16 lg:py-24 bg-surface${id ? ` ${mobil.sprungziel}` : ''}`}>
             <div className="container mx-auto px-4">
                 <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
                     {/* Contact Info */}
