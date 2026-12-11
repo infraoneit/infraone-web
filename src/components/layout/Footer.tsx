@@ -1,28 +1,44 @@
+/**
+ * Footer jeder Seite.
+ *
+ * [11.12.2026] S2027 (Sitzung A): nach Geschäftsfeldern und eigenen Produkten gegliedert (Daten aus
+ * src/lib/angebot.ts und src/lib/firma.ts, dieselben wie Navigation, Startseite und /ai-information).
+ * Neu: «Referenzen», «Unternehmensinformationen für KI-Systeme» (/ai-information, claude.txt Abschnitt 11) und
+ * der Bereich «InfraOne mit KI entdecken» (claude.txt Abschnitt 12). Unverändert: Standorte, Kontakt,
+ * Fernwartung, Portale, alle Links auf die Seiten des KI-Telefonassistenten (AUFTRAG-110) und die
+ * Regionszeile (AUFTRAG-116).
+ * Mobil: Linkspalten zweispaltig, Links mit mindestens 32 px Höhe.
+ */
 import Link from 'next/link';
 import { Fragment } from 'react';
 import { Phone, Mail, MapPin, Clock, ExternalLink, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { FernwartungDialog } from '@/components/support/FernwartungDialog';
+import { MitKiEntdecken } from '@/components/layout/MitKiEntdecken';
+import { GESCHAEFTSFELDER, PRODUKTE, PRODUKTE_PFAD } from '@/lib/angebot';
+import { FIRMA, POSITIONIERUNG, STANDORTE } from '@/lib/firma';
 // [01.11.2026] AUFTRAG-116: sitewide Regionszeile (IT-Support nach Region)
 import { IT_SUPPORT_REGIONEN } from '@/lib/regionen';
 
 const regionen = IT_SUPPORT_REGIONEN;
 
-const footerLinks = {
-    services: [
-        { label: 'IT-Support / Informatik', href: '/it-support' },
-        { label: 'Cloud-Telefonie', href: '/cloud-telefonie' },
-        { label: 'KI-Telefonassistent', href: '/ki-telefonassistent' },
-        { label: 'IT-Systeme & Netzwerke', href: '/it-netzwerke' },
-        { label: 'IT-Sicherheit', href: '/it-sicherheit' },
-        { label: 'Microsoft 365', href: '/microsoft-365' },
-        { label: 'WLAN', href: '/wlan' },
-        // [01.11.2026] AUFTRAG-116: «Telefonie & Kommunikation» (/telefonie, nur Weiterleitung) entfernt — Cloud-Telefonie steht oben
-        { label: 'Videoüberwachung', href: '/videoueberwachung' },
-        { label: 'Webdesign', href: '/webdesign' },
-        { label: 'KI & Software-Entwicklung', href: '/software-entwicklung' },
-        { label: 'Digital Signage', href: '/digital-signage' },
+/** Geschäftsfelder ohne die eigenen Produkte (die stehen in der Spalte «Produkte») */
+const felder = GESCHAEFTSFELDER.map((f) => ({ ...f, leistungen: f.leistungen.filter((l) => !l.produkt) }));
+/** links IT & Infrastruktur (sechs Einträge), rechts die drei übrigen Felder (zusammen fünf) */
+const LEISTUNGS_SPALTEN = [felder.slice(0, 1), felder.slice(1)];
+/**
+ * [11.12.2026] S2027: Unterseiten, die bisher im Header auf jeder Seite verlinkt waren (Menü «Cloud-Telefonie»).
+ * Ohne diese Zeilen fielen /cloud-telefonie/3cx und /yeastar von 77 auf 3 bzw. 4 verlinkende Seiten
+ * (Vorher/Nachher-Vergleich). Microsoft Teams steht bereits als eigene Leistung im Feld.
+ */
+const FOOTER_UNTERSEITEN: Record<string, { label: string; href: string }[]> = {
+    '/cloud-telefonie': [
+        { label: '3CX Telefonanlage', href: '/cloud-telefonie/3cx' },
+        { label: 'Yeastar Telefonanlage', href: '/cloud-telefonie/yeastar' },
     ],
-    // AUFTRAG-110: eigene Spalte für den Bereich KI-Telefonassistent
+};
+
+const footerLinks = {
+    // AUFTRAG-110: alle Seiten des KI-Telefonassistenten bleiben im Footer verlinkt (jetzt unter «OneCall AI»)
     ki: [
         { label: 'Übersicht und Live-Test', href: '/ki-telefonassistent' },
         { label: 'Funktionen', href: '/ki-telefonassistent/funktionen' },
@@ -36,6 +52,7 @@ const footerLinks = {
     ],
     company: [
         { label: 'Über uns', href: '/unternehmen' },
+        { label: 'Referenzen', href: '/referenzen' },
         { label: 'Partner', href: '/partner' },
         { label: 'Blog', href: '/blog' },
         { label: 'Kontakt', href: '/kontakt' },
@@ -45,6 +62,8 @@ const footerLinks = {
         { label: 'Datenschutz', href: '/datenschutz' },
         { label: 'Impressum', href: '/impressum' },
     ],
+    // claude.txt Abschnitt 11: nicht in der Hauptnavigation, aber im Footer mit verständlicher Bezeichnung
+    kiInfo: { label: 'Unternehmensinformationen für KI-Systeme', href: '/ai-information' },
     partnerSites: [
         { label: 'cloud-telefonanlagen.ch', href: 'https://cloud-telefonanlagen.ch' },
         { label: 'informatik-schweiz.ch', href: 'https://informatik-schweiz.ch' },
@@ -53,36 +72,26 @@ const footerLinks = {
     ],
 };
 
-const locations = [
-    {
-        city: 'Winterthur',
-        isMain: true,
-        street: 'Rudolf-Diesel-Strasse 25',
-        zip: '8404',
-        mapUrl: 'https://maps.app.goo.gl/KZcGeudRfoJSirLA9',
-    },
-    {
-        city: 'Schaffhausen',
-        isMain: false,
-        street: 'Solenbergstrasse 35',
-        zip: '8207',
-        mapUrl: 'https://maps.google.com/?q=Solenbergstrasse+35+8207+Schaffhausen',
-    },
-    {
-        city: 'Tägerwilen',
-        isMain: false,
-        street: 'Bahnhofstrasse 17',
-        zip: '8274',
-        mapUrl: 'https://maps.google.com/?q=Bahnhofstrasse+17+8274+Tägerwilen',
-    },
-    {
-        city: 'Kleinandelfingen',
-        isMain: false,
-        street: 'Einfangstrasse 8',
-        zip: '8451',
-        mapUrl: 'https://maps.google.com/?q=Einfangstrasse+8+8451+Kleinandelfingen',
-    },
-];
+const SOZIAL_ICONS = { LinkedIn: Linkedin, Instagram, Facebook } as const;
+
+/** Link in einer Footer-Spalte: auf dem Handy mindestens 32 px hoch, ab lg kompakt */
+const linkKlasse = 'inline-block py-1.5 lg:py-0.5 text-sm text-text-secondary hover:text-primary transition-colors';
+const spaltenTitel = 'text-base font-bold text-text-primary mb-3';
+const gruppenTitel = 'inline-block py-1 lg:py-0 text-sm font-semibold text-text-primary hover:text-primary transition-colors';
+
+function LinkListe({ links }: { links: { label: string; href: string }[] }) {
+    return (
+        <ul>
+            {links.map((link) => (
+                <li key={link.href}>
+                    <Link href={link.href} className={linkKlasse}>
+                        {link.label}
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    );
+}
 
 export function Footer() {
     const currentYear = new Date().getFullYear();
@@ -91,196 +100,163 @@ export function Footer() {
         <footer className="bg-surface border-t border-border">
             {/* Main Footer */}
             <div className="container mx-auto px-4 py-12 lg:py-16">
-                {/* AUFTRAG-110: fünf Spalten mit KI-Telefonassistent; bei lg steht der Firmenblock über den vier Linkspalten */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-8 lg:gap-10 xl:gap-x-8 xl:gap-y-12">
-                    {/* Company Info & Locations */}
-                    <div className="md:col-span-2 lg:col-span-4 xl:col-span-2">
-                        <h3 className="text-lg font-bold text-text-primary mb-4">
-                            InfraOne IT Solutions
-                        </h3>
-                        <p className="text-text-secondary mb-6 text-sm leading-relaxed">
-                            Digitale Lösungen für KMU & Privatpersonen – IT-Support, Webdesign & Cloud Telefonanlagen in der Deutschschweiz.
+                {/* Firma, Kontakt und Standorte */}
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-12 pb-10 mb-10 border-b border-border">
+                    <div>
+                        <p className="text-lg font-bold text-text-primary">{FIRMA.kurzname}</p>
+                        <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+                            {POSITIONIERUNG.satz} IT-Support, Telefonie, Websites, Software und KI für KMU in der Deutschschweiz.
                         </p>
-
-                        {/* Locations Grid */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-2 gap-4 mb-6">
-                            {locations.map((location) => (
-                                <a
-                                    key={location.city}
-                                    href={location.mapUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="group p-3 rounded-lg bg-card border border-border hover:border-primary/50 transition-colors"
-                                >
-                                    <div className="flex items-start gap-2">
-                                        <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                                        <div>
-                                            <p className="font-semibold text-text-primary text-sm flex items-center gap-1">
-                                                {location.city}
-                                                {location.isMain && (
-                                                    <span className="text-xs text-primary">(Hauptsitz)</span>
-                                                )}
-                                            </p>
-                                            <p className="text-xs text-text-secondary">
-                                                {location.street}<br />
-                                                {location.zip} {location.city}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </a>
-                            ))}
-                        </div>
-
-                        {/* Contact Info */}
-                        <div className="space-y-2 text-sm">
-                            <a
-                                href="tel:+41522221818"
-                                className="flex items-center gap-3 text-text-secondary hover:text-primary transition-colors"
-                            >
-                                <Phone className="w-4 h-4 flex-shrink-0" />
-                                <span>052 222 18 18</span>
+                        <div className="mt-5 space-y-1 text-sm">
+                            <a href={FIRMA.telefonLink} className="flex min-h-8 items-center gap-3 text-text-secondary hover:text-primary transition-colors">
+                                <Phone className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                                <span>{FIRMA.telefon}</span>
                             </a>
-                            <a
-                                href="mailto:info@infraone.ch"
-                                className="flex items-center gap-3 text-text-secondary hover:text-primary transition-colors"
-                            >
-                                <Mail className="w-4 h-4 flex-shrink-0" />
-                                <span>info@infraone.ch</span>
+                            <a href={FIRMA.emailLink} className="flex min-h-8 items-center gap-3 text-text-secondary hover:text-primary transition-colors">
+                                <Mail className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                                <span>{FIRMA.email}</span>
                             </a>
-                            <div className="flex items-center gap-3 text-text-secondary">
-                                <Clock className="w-4 h-4 flex-shrink-0" />
-                                <span>Mo-Fr 8:00-17:00</span>
+                            <div className="flex min-h-8 items-center gap-3 text-text-secondary">
+                                <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+                                <span>{FIRMA.oeffnungszeiten}</span>
                             </div>
                         </div>
-
-                        {/* Social Media */}
-                        <div className="flex gap-3 mt-6">
-                            <a
-                                href="https://www.facebook.com/profile.php?id=61587228175938"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-10 h-10 rounded-lg bg-card border border-border hover:border-primary hover:bg-primary hover:text-white text-text-secondary transition-all duration-150 flex items-center justify-center"
-                                aria-label="Facebook"
-                            >
-                                <Facebook className="w-5 h-5" />
-                            </a>
-                            <a
-                                href="https://www.instagram.com/infraoneit/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-10 h-10 rounded-lg bg-card border border-border hover:border-primary hover:bg-primary hover:text-white text-text-secondary transition-all duration-150 flex items-center justify-center"
-                                aria-label="Instagram"
-                            >
-                                <Instagram className="w-5 h-5" />
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/in/infraone-it-solutions"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-10 h-10 rounded-lg bg-card border border-border hover:border-primary hover:bg-primary hover:text-white text-text-secondary transition-all duration-150 flex items-center justify-center"
-                                aria-label="LinkedIn"
-                            >
-                                <Linkedin className="w-5 h-5" />
-                            </a>
+                        <div className="flex gap-3 mt-5">
+                            {FIRMA.sozial.map((s) => {
+                                const Icon = SOZIAL_ICONS[s.name];
+                                return (
+                                    <a
+                                        key={s.name}
+                                        href={s.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-11 h-11 rounded-lg bg-card border border-border hover:border-primary hover:bg-primary hover:text-white text-text-secondary transition-all duration-150 flex items-center justify-center"
+                                        aria-label={s.name}
+                                    >
+                                        <Icon className="w-5 h-5" aria-hidden="true" />
+                                    </a>
+                                );
+                            })}
                         </div>
                     </div>
 
-                    {/* Services Links */}
-                    <div>
-                        <h3 className="text-lg font-bold text-text-primary mb-4">Leistungen</h3>
-                        <ul className="space-y-2">
-                            {footerLinks.services.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="text-sm text-text-secondary hover:text-primary transition-colors"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                    {/* Standorte */}
+                    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 content-start">
+                        {STANDORTE.map((s) => (
+                            <a
+                                key={s.ort}
+                                href={s.karte}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="group p-3 rounded-lg bg-card border border-border hover:border-primary/50 transition-colors"
+                            >
+                                <div className="flex items-start gap-2">
+                                    <MapPin className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" aria-hidden="true" />
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-text-primary text-sm">
+                                            {s.ort}
+                                            {s.hauptsitz && <span className="block text-xs font-normal text-primary">Hauptsitz</span>}
+                                        </p>
+                                        <p className="text-xs text-text-secondary">
+                                            {s.strasse}
+                                            <br />
+                                            {s.plz} {s.ort}
+                                        </p>
+                                    </div>
+                                </div>
+                            </a>
+                        ))}
                     </div>
+                </div>
 
-                    {/* KI-Telefonassistent (AUFTRAG-110) */}
-                    <div>
-                        <h3 className="text-lg font-bold text-text-primary mb-4">KI-Telefonassistent</h3>
-                        <ul className="space-y-2">
-                            {footerLinks.ki.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="text-sm text-text-secondary hover:text-primary transition-colors"
-                                    >
-                                        {link.label}
+                {/* Linkspalten: Leistungen (zwei Spalten), Produkte, Unternehmen, Support */}
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-10 lg:gap-x-8">
+                    <nav aria-label="Leistungen" className="col-span-2">
+                        <p className={spaltenTitel}>
+                            <Link href="/leistungen" className="hover:text-primary transition-colors">
+                                Leistungen
+                            </Link>
+                        </p>
+                        <div className="grid grid-cols-2 gap-x-6">
+                            {LEISTUNGS_SPALTEN.map((spalte, i) => (
+                                <div key={i} className="space-y-5">
+                                    {spalte.map((feld) => (
+                                        <div key={feld.id}>
+                                            <Link href={`/leistungen#${feld.id}`} className={gruppenTitel}>
+                                                {feld.titel}
+                                            </Link>
+                                            <LinkListe links={feld.leistungen.flatMap((l) => [{ label: l.titel, href: l.href }, ...(FOOTER_UNTERSEITEN[l.href] ?? [])])} />
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    </nav>
+
+                    <nav aria-label="Produkte">
+                        <p className={spaltenTitel}>
+                            <Link href={PRODUKTE_PFAD} className="hover:text-primary transition-colors">
+                                Produkte
+                            </Link>
+                        </p>
+                        <ul>
+                            {PRODUKTE.map((p) => (
+                                <li key={p.id}>
+                                    <Link href={p.href} className={linkKlasse}>
+                                        {p.name}
                                     </Link>
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                        <p className="mt-5">
+                            <Link href="/ki-telefonassistent" className={gruppenTitel}>
+                                OneCall AI
+                            </Link>
+                        </p>
+                        <LinkListe links={footerLinks.ki} />
+                    </nav>
 
-                    {/* Company & Legal Links */}
-                    <div>
-                        <h3 className="text-lg font-bold text-text-primary mb-4">Unternehmen</h3>
-                        <ul className="space-y-2 mb-6">
-                            {footerLinks.company.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="text-sm text-text-secondary hover:text-primary transition-colors"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
+                    <nav aria-label="Unternehmen">
+                        <p className={spaltenTitel}>Unternehmen</p>
+                        <LinkListe links={footerLinks.company} />
+                        <p className={`${spaltenTitel} mt-6`}>Rechtliches</p>
+                        <LinkListe links={footerLinks.legal} />
+                        <p className="mt-6">
+                            {/* Weiches Trennzeichen: «Unternehmensinformationen» ist auf 375 px breiter als die Spalte (sonst 6 px abgeschnitten) */}
+                            <Link href={footerLinks.kiInfo.href} className={linkKlasse}>
+                                {footerLinks.kiInfo.label.replace('Unternehmensinformationen', 'Unternehmens\u00ADinformationen')}
+                            </Link>
+                        </p>
+                    </nav>
 
-                        <h3 className="text-lg font-bold text-text-primary mb-4">Rechtliches</h3>
-                        <ul className="space-y-2">
-                            {footerLinks.legal.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="text-sm text-text-secondary hover:text-primary transition-colors"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Support, Partner Sites & CTA */}
-                    <div>
-                        <h3 className="text-lg font-bold text-text-primary mb-4">Support</h3>
-                        <FernwartungDialog
-                            label="Fernwartung starten"
-                            variant="primary"
-                            size="sm"
-                            className="mb-6"
-                        />
+                    {/* Support, Portale */}
+                    <div className="col-span-2 md:col-span-4 lg:col-span-1">
+                        <p className={spaltenTitel}>Support</p>
+                        <FernwartungDialog label="Fernwartung starten" variant="primary" size="sm" className="mb-5" />
 
                         <div className="bg-card p-4 rounded-xl border border-border mb-6">
-                            <p className="text-sm font-semibold text-primary mb-2">
-                                Antwort innert einem Arbeitstag
-                            </p>
+                            <p className="text-sm font-semibold text-primary mb-2">{FIRMA.antwortzusage}</p>
                             <p className="text-xs text-text-secondary">
-                                Bei Notfällen erreichen Sie uns direkt: <a href="tel:+41522221818" className="text-primary underline underline-offset-2">052 222 18 18</a>.
+                                Bei Notfällen erreichen Sie uns direkt:{' '}
+                                <a href={FIRMA.telefonLink} className="text-primary underline underline-offset-2">
+                                    {FIRMA.telefon}
+                                </a>
+                                .
                             </p>
                         </div>
 
                         {/* Partner Sites */}
-                        <h3 className="text-sm font-bold text-text-primary mb-3">Unsere Portale</h3>
-                        <ul className="space-y-1">
+                        <p className="text-sm font-bold text-text-primary mb-2">Unsere Portale</p>
+                        <ul>
                             {footerLinks.partnerSites.map((site) => (
                                 <li key={site.href}>
                                     <a
                                         href={site.href}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs text-text-secondary hover:text-primary transition-colors"
+                                        className="inline-flex items-center gap-1 py-1 lg:py-0.5 text-xs text-text-secondary hover:text-primary transition-colors"
                                     >
-                                        <ExternalLink className="w-3 h-3" />
+                                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                                         {site.label}
                                     </a>
                                 </li>
@@ -288,6 +264,9 @@ export function Footer() {
                         </ul>
                     </div>
                 </div>
+
+                {/* S2027: «InfraOne mit KI entdecken» (claude.txt Abschnitt 12) */}
+                <MitKiEntdecken />
 
                 {/* [01.11.2026] AUFTRAG-116: sitewide Links auf die sechs IT-Support-Regionen (zwischen Linkspalten und unterer Leiste) */}
                 <nav aria-label="IT-Support nach Region" className="mt-10 pt-8 border-t border-border text-sm text-text-secondary">
@@ -300,7 +279,7 @@ export function Footer() {
             <div className="border-t border-border">
                 <div className="container mx-auto px-4 py-4">
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-text-secondary">
-                        <p>© {currentYear} InfraOne IT Solutions GmbH. Alle Rechte vorbehalten.</p>
+                        <p>© {currentYear} {FIRMA.name}. Alle Rechte vorbehalten.</p>
                         <p className="text-center md:text-right">
                             <span className="gradient-text font-semibold">Digitale Lösungen. Echt. Einfach.</span>
                         </p>

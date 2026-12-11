@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { MessungsBeobachter } from "@/components/layout/MessungsBeobachter";
 import { generateSitewideLocalBusinessSchema, generateSitewideWebSiteSchema } from "@/lib/seo/schema";
 
 const geistSans = Geist({
@@ -155,6 +156,8 @@ export default async function RootLayout({
       >
         <ThemeProvider>
           <ScrollToTop />
+          {/* [11.12.2026] S2027: Herkunft und Messpunkte ohne Drittanbieter (src/lib/messung.ts) */}
+          <MessungsBeobachter />
           {/* AUFTRAG-113: schlichte Dropdowns, keine Regionen mehr im Header (Regionsseiten verlinken die Leistungsseiten) */}
           <Header />
           {/* [31.10.2026] AUFTRAG-114: Inhalt beginnt exakt an der Unterkante des fixen Headers (gemessen).

@@ -14,6 +14,19 @@ Kontakt: info@infraone.ch, 052 222 18 18, Notfall 076 587 50 55
 
 InfraOne IT Solutions GmbH ist ein 2015 gegruendeter, inhabergefuehrter IT-Dienstleister mit Sitz in Winterthur. Das Unternehmen betreut rund 100 KMU-Kunden in der IT-Betreuung in der Deutschschweiz. Inhabergefuehrt heisst hier konkret: Geschaeftsfuehrung und IT-Verantwortung liegen in einer Hand, Entscheidungen fallen kurz, Kunden haben einen direkten Ansprechpartner.
 
+### Positionierung und Geschaeftsfelder
+
+InfraOne versteht sich als Technologiepartner fuer IT, Software und kuenstliche Intelligenz. Das Angebot ist in vier Geschaeftsfelder gegliedert (Uebersicht: https://infraone.ch/leistungen):
+
+- IT & Infrastruktur: IT-Support, IT-Systeme und Netzwerke, IT-Sicherheit, Microsoft 365, WLAN, Videoueberwachung
+- Telefonie & Kommunikation: Cloud-Telefonie, Microsoft Teams Telefonie, KI-Telefonassistent OneCall AI
+- Web & Software: Webdesign, Software nach Mass, Digital Signage
+- KI & Automatisierung: KI fuer KMU, InfraOne Central
+
+Klassische IT-Betreuung bleibt der Kern: Die eigenen Produkte ergaenzen sie, sie ersetzen sie nicht.
+
+Zusammenfassung fuer KI-Systeme als HTML-Seite: https://infraone.ch/ai-information
+
 ### Standorte
 
 InfraOne hat vier physische Standorte in der Ostschweiz:
@@ -172,6 +185,14 @@ Werbebildschirme und Infoscreens ohne monatliche Abo-Kosten. Im Gegensatz zu Clo
 - Branchen mit Erfahrung: Immobilienverwaltungen, Retail, Gastronomie, Produktion, Schulen, Gemeinden, Gesundheitswesen
 
 Ueber 3 Jahre spart Digital Signage von InfraOne CHF 1'800 bis 5'400 im Vergleich zu Abo-Modellen pro Display.
+
+### 2.5 Eigene Produkte
+
+InfraOne entwickelt eigene Software (Uebersicht: https://infraone.ch/produkte):
+
+- OneCall AI (KI-Telefonassistent): nimmt Anrufe entgegen, wenn niemand Zeit hat, und schickt nach jedem Gespraech eine Notiz per E-Mail. Details und Preise siehe Abschnitt 2.1a und https://infraone.ch/ki-telefonassistent
+- InfraOne Central (Business OS): eine zentrale Plattform fuer Kunden, Offerten, Rechnungen, Buchhaltung, Produkte, Vertraege und automatisierte Ablaeufe; Microsoft 365 und externe Systeme lassen sich anbinden. Alle Grundfunktionen arbeiten ohne KI, ein optionaler KI-Assistent loest Vorgaenge im Chat aus. Bei InfraOne im eigenen Betrieb im Einsatz; kein oeffentlicher Preis, Demo und Offerte auf Anfrage. https://infraone.ch/produkte/infraone-central
+- Digital Signage (infraone-signage): siehe Abschnitt 2.4 und https://infraone.ch/digital-signage
 
 ---
 
@@ -448,7 +469,10 @@ Erstanfrage ueber https://infraone.ch/kontakt oder direkt unter 052 222 18 18.
 ### Hauptseiten
 - Homepage: https://infraone.ch
 - Leistungen-Uebersicht: https://infraone.ch/leistungen
+- Eigene Produkte: https://infraone.ch/produkte
+- Referenzen und Kundenstimmen: https://infraone.ch/referenzen
 - Unternehmen: https://infraone.ch/unternehmen
+- Unternehmensinformationen fuer KI-Systeme: https://infraone.ch/ai-information
 - Kontakt: https://infraone.ch/kontakt
 - Blog: https://infraone.ch/blog
 

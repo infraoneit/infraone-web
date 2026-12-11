@@ -1,76 +1,20 @@
+/**
+ * /leistungen: Übersicht aller Leistungen.
+ *
+ * [11.12.2026] S2027 (Sitzung A, claude.txt Abschnitte 4 und 7): nach den vier Geschäftsfeldern gegliedert, je
+ * Feld ein Abschnitt mit Anker (#it-infrastruktur, #telefonie-kommunikation, #web-software, #ki-automatisierung),
+ * auf die Navigation, Startseite und Footer zeigen. Keine neuen Feldseiten (kein doppelter Inhalt zu /it-support
+ * usw.); jede Karte führt auf die bestehende Fachseite. Titel, Beschreibung und Canonical stehen unverändert in
+ * layout.tsx. Daten: src/lib/angebot.ts.
+ */
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Server, Phone, Video, Code, Palette, Tv, Plus, ShieldCheck, Cloud, Wifi } from 'lucide-react';
-import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
-
+import { ArrowRight } from 'lucide-react';
+import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { AngebotIcon } from '@/components/layout/nav-icons';
 import { generateServiceSchema } from '@/lib/seo/schema';
-
-const services = [
-    {
-        icon: Server,
-        title: 'IT-Systeme & Netzwerke',
-        subtitle: 'für Unternehmen & Privatpersonen',
-        description: 'Stabile IT-Infrastrukturen mit Server, Cloud, Microsoft 365, Backup und Netzwerksicherheit.',
-        href: '/it-netzwerke',
-    },
-    {
-        icon: ShieldCheck,
-        title: 'IT-Sicherheit',
-        subtitle: 'Fortinet • Sophos • Veeam',
-        description: 'Firewall, Virenschutz, Backup und Updates: Grundsicherung, die zum Betrieb passt.',
-        href: '/it-sicherheit',
-    },
-    {
-        icon: Cloud,
-        title: 'Microsoft 365',
-        subtitle: 'Einrichtung • Migration • Betrieb',
-        description: 'E-Mail, Teams und Office sauber eingerichtet, migriert und betreut.',
-        href: '/microsoft-365',
-    },
-    {
-        icon: Wifi,
-        title: 'WLAN',
-        subtitle: 'Ubiquiti UniFi • TP-Link Omada',
-        description: 'Flächendeckendes Firmen-WLAN: ausgemessen, installiert, überwacht.',
-        href: '/wlan',
-    },
-    {
-        icon: Phone,
-        title: 'Telefonie & Kommunikation',
-        subtitle: 'peoplefone • 3CX • Yeastar',
-        description: 'Moderne VoIP-Telefonanlagen für flexibles Arbeiten – im Büro, unterwegs oder im Homeoffice.',
-        // [01.11.2026] AUFTRAG-116: direkt auf /cloud-telefonie statt auf die Weiterleitung /telefonie
-        href: '/cloud-telefonie',
-    },
-    {
-        icon: Video,
-        title: 'Videoüberwachung',
-        subtitle: 'Milestone • UniFi Protect • Aluha',
-        description: 'Professionelle CCTV-Lösungen für Unternehmen und Privatkunden – datenschutzkonform.',
-        href: '/videoueberwachung',
-    },
-    {
-        icon: Code,
-        title: 'KI & Software-Entwicklung',
-        subtitle: 'KI-Integration • Automatisierung • Software auf Mass',
-        description: 'Massgeschneiderte Software, API-Entwicklung und Prozessautomatisierung für Ihr Unternehmen.',
-        href: '/software-entwicklung',
-    },
-    {
-        icon: Palette,
-        title: 'Webdesign',
-        subtitle: 'WordPress • Wix • Next.js',
-        description: 'Moderne, SEO-optimierte Websites ab CHF 990 – von der Visitenkarten-Website bis zur Web-App.',
-        href: '/webdesign',
-    },
-    {
-        icon: Tv,
-        title: 'Digital Signage',
-        subtitle: 'Eigene Software • Custom Widgets',
-        description: 'Display-Netzwerke für dynamische Inhalte – lokal betrieben, ohne Cloud-Abhängigkeit.',
-        href: '/digital-signage',
-    },
-];
+import { angebotsKatalogSchema } from '@/lib/seo/angebot-schema';
+import { GESCHAEFTSFELDER, PRODUKTE_PFAD } from '@/lib/angebot';
 
 export default function LeistungenPage() {
     const serviceSchema = generateServiceSchema(
@@ -82,88 +26,110 @@ export default function LeistungenPage() {
 
     return (
         <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-            />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(angebotsKatalogSchema()) }} />
+
             {/* Hero */}
-            <section className="relative py-16 lg:py-24 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
+            <section className="relative py-14 lg:py-20 bg-gradient-to-br from-background via-background to-surface overflow-hidden">
                 <div className="absolute inset-0 opacity-10">
-                    <Image src="/images/hero_homepage_1768423161913.webp" alt="Übersicht der IT-Dienstleistungen von InfraOne IT Solutions" fill className="object-cover" priority aria-hidden="true" />
+                    <Image src="/images/hero_homepage_1768423161913.webp" alt="" fill className="object-cover" priority aria-hidden="true" sizes="100vw" />
                 </div>
                 <div className="container mx-auto px-4 text-center relative z-10">
                     <AnimatedSection animation="slideUp">
                         <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-text-primary mb-4">
                             <span className="gradient-text">Unsere Leistungen</span>
                         </h1>
-                        <p className="text-xl text-text-secondary max-w-2xl mx-auto">
-                            Von der IT-Infrastruktur über Webdesign bis zur Videoüberwachung – alles aus einer Hand.
+                        <p className="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto">
+                            Vier Geschäftsfelder aus einer Hand: von IT-Support und Infrastruktur über Telefonie und Websites bis zu KI und Automatisierung.
                         </p>
                     </AnimatedSection>
+                    <nav aria-label="Geschäftsfelder" className="mt-8">
+                        <ul className="flex flex-wrap justify-center gap-2">
+                            {GESCHAEFTSFELDER.map((f) => (
+                                <li key={f.id}>
+                                    <a
+                                        href={`#${f.id}`}
+                                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-text-primary hover:border-primary/60 hover:text-primary transition-colors"
+                                    >
+                                        <AngebotIcon name={f.icon} className="h-4 w-4 text-primary" />
+                                        {f.titel}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
                 </div>
             </section>
 
-            {/* Services Grid */}
-            <section className="py-16 lg:py-24 bg-surface">
-                <div className="container mx-auto px-4">
-                    <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.08}>
-                        {services.map((service, index) => (
-                            <StaggerItem key={index}>
-                                <Link href={service.href} className="block h-full group">
-                                    <div
-                                        className="h-full p-6 rounded-2xl bg-card border border-border hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 hover:-translate-y-2 hover:scale-[1.02] transition-all duration-150 relative overflow-hidden"
-                                    >
-                                        {/* Accent Line at Top */}
-                                        <div className="absolute top-0 left-0 right-0 h-1 bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                                        {/* Icon */}
-                                        <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
-                                            <service.icon className="w-7 h-7" />
-                                        </div>
-
-                                        {/* Title */}
-                                        <h2 className="text-lg font-bold text-text-primary mb-1 group-hover:text-primary transition-colors">
-                                            {service.title}
-                                        </h2>
-
-                                        {/* Subtitle */}
-                                        <p className="text-xs font-medium text-primary mb-3">
-                                            {service.subtitle}
-                                        </p>
-
-                                        {/* Description */}
-                                        <p className="text-sm text-text-secondary mb-4 line-clamp-3">
-                                            {service.description}
-                                        </p>
-
-                                        {/* CTA Link */}
-                                        <div className="flex items-center gap-2 text-sm font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">
-                                            <span>Mehr erfahren</span>
-                                            <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-150" />
-                                        </div>
+            {/* Vier Geschäftsfelder */}
+            {GESCHAEFTSFELDER.map((feld, i) => (
+                <section key={feld.id} id={feld.id} aria-labelledby={`${feld.id}-titel`} className={`py-14 lg:py-20 scroll-mt-24 ${i % 2 === 0 ? 'bg-surface' : 'bg-background'}`}>
+                    <div className="container mx-auto px-4">
+                        <div className="max-w-3xl mb-8">
+                            <div className="flex items-center gap-3">
+                                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                    <AngebotIcon name={feld.icon} className="h-6 w-6" />
+                                </span>
+                                <h2 id={`${feld.id}-titel`} className="text-3xl md:text-4xl font-bold text-text-primary">
+                                    {feld.titel}
+                                </h2>
+                            </div>
+                            <p className="mt-4 text-lg text-text-secondary leading-relaxed">{feld.einleitung}</p>
+                        </div>
+                        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                            {feld.leistungen.map((l) => (
+                                <Link
+                                    key={l.href}
+                                    href={l.href}
+                                    className="group flex flex-col rounded-2xl border border-border bg-card p-6 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-150"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                            <AngebotIcon name={l.icon} className="h-6 w-6" />
+                                        </span>
+                                        {l.produkt && (
+                                            <span className="rounded-full border border-primary/40 px-2.5 py-0.5 text-xs font-semibold text-primary">Eigenes Produkt</span>
+                                        )}
                                     </div>
+                                    <h3 className="mt-4 text-lg font-bold text-text-primary group-hover:text-primary transition-colors">{l.titel}</h3>
+                                    {l.technik && <p className="mt-1 text-xs font-medium text-primary">{l.technik}</p>}
+                                    <p className="mt-3 mb-4 text-sm text-text-secondary leading-relaxed">{l.kurz}</p>
+                                    <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                                        Mehr erfahren
+                                        <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                                    </span>
                                 </Link>
-                            </StaggerItem>
-                        ))}
-                    </StaggerContainer>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            ))}
+
+            {/* Hinweis auf die eigenen Produkte */}
+            <section className="py-12 bg-surface border-t border-border">
+                <div className="container mx-auto px-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h2 className="text-2xl font-bold text-text-primary">Eigene Produkte</h2>
+                        <p className="mt-1 text-text-secondary">OneCall AI, InfraOne Central und Digital Signage: Software, die InfraOne selbst entwickelt.</p>
+                    </div>
+                    <Link href={PRODUKTE_PFAD} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline underline-offset-4">
+                        Alle Produkte im Überblick
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
 
             {/* CTA */}
             <section className="py-16 lg:py-20 bg-primary">
                 <div className="container mx-auto px-4 text-center text-white">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                        Nicht sicher, welche Lösung passt?
-                    </h2>
-                    <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">
-                        Wir beraten Sie gerne und finden gemeinsam die optimale Lösung für Ihr Unternehmen.
-                    </p>
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Nicht sicher, welche Lösung passt?</h2>
+                    <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">Wir beraten Sie gerne und finden gemeinsam die passende Lösung für Ihr Unternehmen.</p>
                     <Link
                         href="/kontakt"
                         className="inline-flex items-center gap-2 bg-white text-primary px-8 py-4 rounded-lg font-medium hover:bg-white/90 transition-colors"
                     >
                         Kostenloses Erstgespräch
-                        <ArrowRight className="w-5 h-5" />
+                        <ArrowRight className="w-5 h-5" aria-hidden="true" />
                     </Link>
                 </div>
             </section>

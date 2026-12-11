@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Send, Phone, Mail, MapPin, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
+import { herkunftLesen, herkunftText, messen } from '@/lib/messung';
 
 interface ContactSectionProps {
     headline?: string;
@@ -20,6 +21,8 @@ const VALID_SUBJECTS = [
     'Videoüberwachung',
     'Webdesign',
     'KI & Software-Entwicklung',
+    // [11.12.2026] S2027: Demo-Anfrage InfraOne Central (/produkte, /produkte/infraone-central: ?subject=InfraOne%20Central)
+    'InfraOne Central',
     'Andere Anfrage',
 ];
 
@@ -63,6 +66,8 @@ export function ContactSection({
         for (const [key, value] of formData.entries()) {
             body.append(key, String(value));
         }
+        // [11.12.2026] S2027: Herkunft des Besuchs (utm, Verweis-Domain, Einstiegsseite; src/lib/messung.ts)
+        body.set('herkunft', herkunftText(herkunftLesen()));
 
         try {
             const res = await fetch('/__forms.html', {
@@ -76,6 +81,7 @@ export function ContactSection({
             }
 
             setStatus('success');
+            messen('formular_gesendet', { formular: 'kontakt', betreff: String(formData.get('subject') ?? '') });
             form.reset();
             setSubject('');
             setMessage('');
@@ -283,6 +289,7 @@ export function ContactSection({
                                             <option value="Videoüberwachung">Videoüberwachung</option>
                                             <option value="Webdesign">Webdesign</option>
                                             <option value="KI & Software-Entwicklung">KI &amp; Software-Entwicklung</option>
+                                            <option value="InfraOne Central">InfraOne Central</option>
                                             <option value="Andere Anfrage">Andere Anfrage</option>
                                             {zusatzBetreff && <option value={zusatzBetreff}>{zusatzBetreff}</option>}
                                         </select>
@@ -314,6 +321,10 @@ export function ContactSection({
                                         <Send className="w-5 h-5" />
                                         Nachricht senden
                                     </Button>
+                                    {/* [11.12.2026] S2027: Hinweis zum Feld «herkunft» (Transparenz) */}
+                                    <p className="text-xs text-text-secondary">
+                                        Mit Ihrer Nachricht übermitteln wir, über welche Seite oder Kampagne Sie zu uns gefunden haben.
+                                    </p>
                                 </form>
                             )}
                         </div>

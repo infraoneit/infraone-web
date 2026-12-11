@@ -11,3 +11,6 @@ src/app/(website)/impressum/page.tsx max-w-3xl # Rechtsseite — Lesebreite fuer
 src/app/(website)/cloud-telefonie/ms-teams/page.tsx max-w-4xl # Intro-Sektion: drei lange Prosa-Absaetze (Lesebreite)
 src/app/(website)/cloud-telefonie/3cx/page.tsx max-w-4xl # Intro-Sektion: drei lange Prosa-Absaetze (Lesebreite)
 src/app/(website)/cloud-telefonie/yeastar/page.tsx max-w-4xl # Intro-Sektion: drei lange Prosa-Absaetze (Lesebreite)
+
+# Regel 2 (S2027, 11.12.2026): Erfolgsgeschichte = laufender Prosatext (Ausgangslage, Herausforderung, Umsetzung, Ergebnis) wie ein Artikel
+src/app/(website)/referenzen/[slug]/page.tsx max-w-3xl # Erfolgsgeschichte: Artikel mit Fliesstext (Lesebreite), keine Karten oder Grids
