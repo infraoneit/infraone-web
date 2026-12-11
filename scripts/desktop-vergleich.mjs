@@ -36,7 +36,8 @@ if (MODUS === 'erfassen') {
             try {
                 await page.goto(BASIS + pfad, { waitUntil: 'domcontentloaded', timeout: 60000 });
                 await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
-                await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}' });
+                // Bewegungen einfrieren; das Entwickler-Abzeichen von `next dev` ausblenden (sonst weicht jedes Bild vom Produktions-Stand ab)
+                await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}nextjs-portal{display:none!important}' });
                 await page.evaluate(async () => {
                     for (let y = 0; y < document.documentElement.scrollHeight; y += 700) {
                         window.scrollTo(0, y);
