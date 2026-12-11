@@ -6,7 +6,8 @@
  * - «Leistungen» zeigt die vier Geschäftsfelder (IT & Infrastruktur, Telefonie & Kommunikation,
  *   Web & Software, KI & Automatisierung) als vier kleine Gruppen in zwei schmalen Spalten.
  * - «Produkte» bündelt OneCall AI (KI-Telefonassistent, mit seinen wichtigsten Unterseiten),
- *   InfraOne Central und Digital Signage.
+ *   InfraOne Central und Digital Signage. [11.12.2026] InfraOne Central erscheint nur bei CENTRAL_SICHTBAR
+ *   (src/lib/central-sichtbarkeit.ts); die Einträge kommen gefiltert aus angebot.ts.
  * - «IT-Support» bleibt Direktlink: /it-support trägt rund die Hälfte der Suchimpressionen, und klassische
  *   IT-Kunden finden ihren Begriff sofort (claude.txt Abschnitt 3).
  * - «Referenzen» ist Direktlink auf die neue Seite /referenzen.

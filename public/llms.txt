@@ -134,9 +134,8 @@ Werbebildschirme und Infoscreens ohne monatliche Abo-Kosten.
 
 Software, die InfraOne selbst entwickelt und betreibt. Uebersicht auf /produkte.
 
-- [Eigene Produkte im Ueberblick](https://infraone.ch/produkte): OneCall AI, InfraOne Central und Digital Signage mit Ablauf, Preis und Stand.
+- [Eigene Produkte im Ueberblick](https://infraone.ch/produkte): OneCall AI und Digital Signage mit Ablauf, Preis und Stand.
 - [OneCall AI (KI-Telefonassistent)](https://infraone.ch/ki-telefonassistent): Nimmt Anrufe entgegen und schickt nach jedem Gespraech eine Notiz per E-Mail.
-- [InfraOne Central (Business OS)](https://infraone.ch/produkte/infraone-central): Kunden, Offerten, Vertraege, Rechnungen und Buchhaltung; bei InfraOne im Einsatz, Preis auf Anfrage.
 - [Digital Signage (infraone-signage)](https://infraone.ch/digital-signage): Infoscreens mit lokalem Mini-Server, ab CHF 1'590 einmalig, ohne Abo.
 
 ## Weitere Leistungen

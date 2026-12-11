@@ -3,12 +3,16 @@
  * [11.12.2026] S2027 (Sitzung A). OneCall AI und InfraOne Central als grosse Karten mit Ablaufgrafik,
  * Digital Signage als schmale Karte. Daten: src/lib/angebot.ts (Preise aus den Preis-Modulen).
  * Wird auch auf /produkte verwendet (mitUeberschrift=false).
+ * [11.12.2026] Inhaberentscheid: Solange InfraOne Central ausgeblendet ist (src/lib/central-sichtbarkeit.ts), zeigt der
+ * Abschnitt OneCall AI und Digital Signage als zwei gleich grosse Karten mit Ablaufgrafik (Begründung und verworfene
+ * Varianten: S2027-A-strategie-bericht.md, Abschnitt 12). Regel: die ersten zwei sichtbaren Produkte gross, der Rest schmal.
  */
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AngebotIcon } from '@/components/layout/nav-icons';
 import { PRODUKTE, PRODUKTE_PFAD, type Produkt } from '@/lib/angebot';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 /** Ablauf als kleine Prozessgrafik: Schritte mit Pfeilen, auf dem Handy umbrechend */
 export function Ablauf({ schritte, label }: { schritte: string[]; label: string }) {
@@ -86,7 +90,8 @@ export function ProduktKarte({ produkt, gross }: { produkt: Produkt; gross: bool
 }
 
 export function ProdukteSection() {
-    const [onecall, central, signage] = PRODUKTE;
+    const grosse = PRODUKTE.slice(0, 2);
+    const schmale = PRODUKTE.slice(2);
     return (
         <section id="produkte" aria-labelledby="produkte-titel" className="py-16 lg:py-24 bg-surface border-y border-border scroll-mt-24">
             <div className="container mx-auto px-4">
@@ -97,7 +102,9 @@ export function ProdukteSection() {
                             Software, die wir selbst entwickeln
                         </h2>
                         <p className="mt-4 text-lg text-text-secondary leading-relaxed">
-                            Neben den Dienstleistungen entwickelt InfraOne eigene Produkte für KMU: für Anrufe, für Geschäftsprozesse und für Bildschirme.
+                            {CENTRAL_SICHTBAR
+                                ? 'Neben den Dienstleistungen entwickelt InfraOne eigene Produkte für KMU: für Anrufe, für Geschäftsprozesse und für Bildschirme.'
+                                : 'Neben den Dienstleistungen entwickelt InfraOne eigene Produkte für KMU: für Anrufe und für Bildschirme.'}
                         </p>
                     </div>
                     <Link href={PRODUKTE_PFAD} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4 shrink-0">
@@ -107,12 +114,15 @@ export function ProdukteSection() {
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">
-                    <ProduktKarte produkt={onecall} gross />
-                    <ProduktKarte produkt={central} gross />
+                    {grosse.map((p) => (
+                        <ProduktKarte key={p.id} produkt={p} gross />
+                    ))}
                 </div>
-                <div className="mt-6">
-                    <ProduktKarte produkt={signage} gross={false} />
-                </div>
+                {schmale.map((p) => (
+                    <div key={p.id} className="mt-6">
+                        <ProduktKarte produkt={p} gross={false} />
+                    </div>
+                ))}
             </div>
         </section>
     );

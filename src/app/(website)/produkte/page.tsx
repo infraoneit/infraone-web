@@ -5,6 +5,8 @@
  * /ki-telefonassistent (OneCall AI) und /digital-signage sowie auf /produkte/infraone-central (Produktseite
  * entsteht in Sitzung B). Kein doppelter Inhalt: je Produkt Problem, Ablauf, Merkmale, Preis und Stand, die
  * Details stehen auf der Produktseite. Daten und Preise: src/lib/angebot.ts (Preise aus den Preis-Modulen).
+ * [11.12.2026] Inhaberentscheid: InfraOne Central nur bei CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts); sonst
+ * eigenständige Texte für OneCall AI und Digital Signage, Kopfnavigation zweispaltig.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -17,13 +19,16 @@ import { angebotsKatalogSchema } from '@/lib/seo/angebot-schema';
 import { BASE_URL } from '@/lib/constants';
 import { oneCallAbPreisText, PRODUKTE, PRODUKTE_PFAD, SIGNAGE_AB_EINMALIG } from '@/lib/angebot';
 import { chf } from '@/lib/ki-telefonassistent-preise';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 const URL = `${BASE_URL}${PRODUKTE_PFAD}`;
-const BESCHREIBUNG = `Eigene Software von InfraOne für KMU: der KI-Telefonassistent OneCall AI ${oneCallAbPreisText()}, das Business OS InfraOne Central und Digital Signage ab CHF ${chf(SIGNAGE_AB_EINMALIG)} ohne Abo.`;
+const BESCHREIBUNG = CENTRAL_SICHTBAR
+    ? `Eigene Software von InfraOne für KMU: der KI-Telefonassistent OneCall AI ${oneCallAbPreisText()}, das Business OS InfraOne Central und Digital Signage ab CHF ${chf(SIGNAGE_AB_EINMALIG)} ohne Abo.`
+    : `Eigene Software von InfraOne für KMU: der KI-Telefonassistent OneCall AI ${oneCallAbPreisText()} und Digital Signage ab CHF ${chf(SIGNAGE_AB_EINMALIG)} ohne Abo.`;
 
 export const metadata: Metadata = {
     // Das Layout hängt «| InfraOne» an
-    title: 'Eigene Produkte: OneCall AI, InfraOne Central',
+    title: CENTRAL_SICHTBAR ? 'Eigene Produkte: OneCall AI, InfraOne Central' : 'Eigene Produkte: OneCall AI, Digital Signage',
     description: BESCHREIBUNG,
     alternates: { canonical: URL },
     openGraph: { title: 'Eigene Produkte von InfraOne', description: BESCHREIBUNG, url: URL },
@@ -57,12 +62,13 @@ export default function ProduktePage() {
                             Software, die InfraOne <span className="gradient-text">selbst entwickelt</span>
                         </h1>
                         <p className="text-lg md:text-xl text-text-secondary leading-relaxed">
-                            Neben IT-Support, Telefonie und Webdesign entwickelt InfraOne eigene Produkte für KMU: einen KI-Telefonassistenten, ein Business OS
-                            für Geschäftsprozesse und eine Digital-Signage-Software.
+                            {CENTRAL_SICHTBAR
+                                ? 'Neben IT-Support, Telefonie und Webdesign entwickelt InfraOne eigene Produkte für KMU: einen KI-Telefonassistenten, ein Business OS für Geschäftsprozesse und eine Digital-Signage-Software.'
+                                : 'Neben IT-Support, Telefonie und Webdesign entwickelt InfraOne eigene Produkte für KMU: einen KI-Telefonassistenten und eine Digital-Signage-Software.'}
                         </p>
                     </div>
                     <nav aria-label="Produkte" className="mt-8">
-                        <ul className="grid gap-3 sm:grid-cols-3 max-w-4xl">
+                        <ul className={`grid gap-3 ${PRODUKTE.length >= 3 ? 'sm:grid-cols-3 max-w-4xl' : 'sm:grid-cols-2 max-w-2xl'}`}>
                             {PRODUKTE.map((p) => (
                                 <li key={p.id}>
                                     <a

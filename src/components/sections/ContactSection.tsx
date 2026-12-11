@@ -5,6 +5,7 @@ import { Send, Phone, Mail, MapPin, Clock, CheckCircle, AlertCircle } from 'luci
 import { Button } from '@/components/ui/Button';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { herkunftLesen, herkunftText, messen } from '@/lib/messung';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 interface ContactSectionProps {
     headline?: string;
@@ -21,8 +22,9 @@ const VALID_SUBJECTS = [
     'Videoüberwachung',
     'Webdesign',
     'KI & Software-Entwicklung',
-    // [11.12.2026] S2027: Demo-Anfrage InfraOne Central (/produkte, /produkte/infraone-central: ?subject=InfraOne%20Central)
-    'InfraOne Central',
+    // [11.12.2026] S2027: Demo-Anfrage InfraOne Central (/produkte, /produkte/infraone-central: ?subject=InfraOne%20Central),
+    // nur bei CENTRAL_SICHTBAR (Inhaberentscheid 11.12.2026, src/lib/central-sichtbarkeit.ts)
+    ...(CENTRAL_SICHTBAR ? ['InfraOne Central'] : []),
     'Andere Anfrage',
 ];
 
@@ -289,7 +291,7 @@ export function ContactSection({
                                             <option value="Videoüberwachung">Videoüberwachung</option>
                                             <option value="Webdesign">Webdesign</option>
                                             <option value="KI & Software-Entwicklung">KI &amp; Software-Entwicklung</option>
-                                            <option value="InfraOne Central">InfraOne Central</option>
+                                            {CENTRAL_SICHTBAR && <option value="InfraOne Central">InfraOne Central</option>}
                                             <option value="Andere Anfrage">Andere Anfrage</option>
                                             {zusatzBetreff && <option value={zusatzBetreff}>{zusatzBetreff}</option>}
                                         </select>

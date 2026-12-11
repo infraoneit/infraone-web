@@ -20,6 +20,10 @@
  *  S7  /ai-information, robots.ts, Seitenliste; Schreibweise der neuen Texte (kein ß, keine Gedankenstriche);
  *      keine Darstellung der Elektro-Tel AG als Mutter- oder Tochtergesellschaft.
  *
+ *  [11.12.2026] Inhaberentscheid: InfraOne Central hängt am Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts).
+ *      Die Central-Prüfungen (S2, S3, S4, S5, S6, S7) gelten je nach Schalterstand: Ein wie bisher, Aus ohne jede Nennung.
+ *      Die vollständige Prüfung der ausgelieferten Seiten macht scripts/central-sichtbarkeit-test.mjs.
+ *
  *   node scripts/s2027-einheit-test.mjs
  */
 import { registerHooks } from 'node:module';
@@ -51,6 +55,8 @@ const ki = await lade('src/lib/mit-ki-entdecken.ts');
 const messung = await lade('src/lib/messung.ts');
 const preise = await lade('src/lib/ki-telefonassistent-preise.ts');
 const liste = await lade('src/lib/seo/seitenliste.ts');
+const { CENTRAL_SICHTBAR } = await lade('src/lib/central-sichtbarkeit.ts');
+console.log(`INFO  Schalter CENTRAL_SICHTBAR = ${CENTRAL_SICHTBAR}`);
 
 let ok = 0;
 let fehl = 0;
@@ -130,7 +136,11 @@ pruefe('S2: /produkte ohne Preis-Literal (Preise aus angebot.ts)', !/CHF\s*\d/.t
 const llms = lies('public/llms.txt');
 pruefe('S2: llms.txt nennt Signage 1\'590 und Webdesign 990 / 2\'490 / 4\'990', llms.includes(`CHF ${preise.chf(angebot.SIGNAGE_AB_EINMALIG)}`) && angebot.WEBDESIGN_PAKETE.every((p) => llms.includes(`CHF ${preise.chf(p.preis)}`)));
 pruefe('S2: llms.txt nennt die KI-Preise aus dem Modul', preise.PAKETE.every((p) => p.preisMonat === null || llms.includes(`CHF ${preise.chf(p.preisMonat)}`)) && llms.includes(`CHF ${preise.chf(preise.EINRICHTUNG_EINMALIG)}`) && llms.includes(`CHF ${preise.chf(preise.PREIS_ZUSATZMINUTE)}`));
-pruefe('S2: InfraOne Central ohne Preis (preis: null, «Auf Anfrage» bzw. «Kein öffentlicher Preis»)', angebot.PRODUKTE.find((p) => p.id === 'infraone-central')?.preis === null && /Kein öffentlicher Preis/.test(alleZeilen));
+if (CENTRAL_SICHTBAR) {
+    pruefe('S2: InfraOne Central ohne Preis (preis: null, «Auf Anfrage» bzw. «Kein öffentlicher Preis»)', angebot.PRODUKTE.find((p) => p.id === 'infraone-central')?.preis === null && /Kein öffentlicher Preis/.test(alleZeilen));
+} else {
+    pruefe('S2: Central ausgeblendet: nicht unter PRODUKTE, kein Block in der Preisübersicht', !angebot.PRODUKTE.some((p) => p.id === 'infraone-central') && !uebersicht.some((b) => /Central/.test(b.titel) || b.href === CENTRAL) && !/Kein öffentlicher Preis/.test(alleZeilen));
+}
 
 /* ------------------------------------------------------------------ */
 /* S3 — Referenzen und Erfolgsgeschichten                               */
@@ -147,6 +157,7 @@ pruefe('S3: Keystatic-Sammlung «erfolgsgeschichten» mit Freigabe-Häkchen (Vor
 const ksOptionen = [...(/leistungen: fields\.multiselect\(\{[\s\S]*?options: \[([\s\S]*?)\]/.exec(ks)?.[1] ?? '').matchAll(/value: '([^']+)'/g)].map((m) => m[1]);
 const ksTot = ksOptionen.filter((h) => h !== CENTRAL && !routeExistiert(h));
 pruefe(`S3: ${ksOptionen.length} Leistungs-Optionen der Sammlung sind bestehende Seiten (Central: Sitzung B)`, ksOptionen.length >= 10 && ksTot.length === 0, ksTot.join(', '));
+pruefe('S3: Keystatic-Option «InfraOne Central» hängt am Schalter, verknüpfte Leistungen ohne Central (Loader-Filter)', /\.\.\.\(CENTRAL_SICHTBAR \? \[\{ label: 'InfraOne Central', value: '\/produkte\/infraone-central' \}\] : \[\]\)/.test(ks) && /filter\(\(h\) => CENTRAL_SICHTBAR \|\| !h\.startsWith\(CENTRAL_PFAD\)\)/.test(lies('src/lib/erfolgsgeschichten.ts')));
 pruefe('S3: Loader veröffentlicht nur mit freigabe === true', /if \(!roh\.freigabe/.test(lies('src/lib/erfolgsgeschichten.ts')));
 const eintraege = existsSync(path.join(ROOT, 'content/erfolgsgeschichten')) ? readdirSync(path.join(ROOT, 'content/erfolgsgeschichten')).filter((f) => f.endsWith('.json')) : [];
 pruefe(`S3: Stand ${eintraege.length} Einträge, ${geschichten.alleErfolgsgeschichten().length} freigegeben (keine erfundenen Referenzen)`, geschichten.alleErfolgsgeschichten().every((g) => g.freigabe === true));
@@ -177,21 +188,32 @@ const quelltexte = [
     'src/components/sections/HeroSection.tsx',
 ];
 for (const q of quelltexte) for (const m of lies(q).matchAll(/href[=:]\s*["'{`]*["'`](\/[^"'`\s{}]*)["'`]/g)) merke(path.basename(q), m[1]);
-const ohneRoute = [...ziele].filter(([h]) => !/^\/(llms(-full)?\.txt|sitemap\.xml|robots\.txt)$/.test(h) && h.split(/[?#]/)[0] !== CENTRAL && !routeExistiert(h)).map(([h, q]) => `${h} (${[...q].join(', ')})`);
-pruefe(`S4: ${ziele.size} interne Ziele sind bestehende Routen (ausser ${CENTRAL}, Sitzung B)`, ohneRoute.length === 0, ohneRoute.join(' | '));
+const ohneRoute = [...ziele].filter(([h]) => !/^\/(llms(-full)?\.txt|sitemap\.xml|robots\.txt)$/.test(h) && !(CENTRAL_SICHTBAR && h.split(/[?#]/)[0] === CENTRAL) && !routeExistiert(h)).map(([h, q]) => `${h} (${[...q].join(', ')})`);
+pruefe(`S4: ${ziele.size} interne Ziele sind bestehende Routen${CENTRAL_SICHTBAR ? ` (ausser ${CENTRAL}, Sitzung B)` : ''}`, ohneRoute.length === 0, ohneRoute.join(' | '));
+if (!CENTRAL_SICHTBAR) {
+    const zuCentral = [...ziele].filter(([h]) => h.startsWith(CENTRAL) || /InfraOne%20Central/.test(h)).map(([h, q]) => `${h} (${[...q].join(', ')})`);
+    pruefe('S4: Central ausgeblendet: kein Ziel auf /produkte/infraone-central und kein Betreff «InfraOne Central»', zuCentral.length === 0, zuCentral.join(' | '));
+}
 const ohneAnker = [...ziele.keys()].filter((h) => h.includes('#') && !ankerExistiert(h));
 pruefe('S4: alle #Anker existieren auf der Zielseite', ohneAnker.length === 0, ohneAnker.join(', '));
 const umleitung = [...ziele.keys()].filter((h) => weiterleitungsQuellen.has(h.split(/[?#]/)[0]));
 pruefe('S4: kein Ziel ist Quelle einer Weiterleitung (keine Ketten)', umleitung.length === 0, umleitung.join(', '));
 const centralDa = existsSync(path.join(APP, 'produkte', 'infraone-central', 'page.tsx'));
-console.log(`INFO  ${CENTRAL}: ${centralDa ? 'Seite vorhanden' : 'Seite fehlt in diesem Zweig (entsteht in Sitzung B); Links zeigen bis zum Zusammenführen auf 404'}`);
+console.log(`INFO  ${CENTRAL}: ${centralDa ? 'Seite vorhanden' : 'Seite fehlt in diesem Zweig (entsteht in Sitzung B)'}; ${CENTRAL_SICHTBAR ? 'Schalter ein, Links aktiv' : 'Schalter aus, keine Links'}`);
 
 /* ------------------------------------------------------------------ */
 /* S5 — InfraOne mit KI entdecken                                       */
 /* ------------------------------------------------------------------ */
 const PFLICHTENHEFT = 'C:/Users/admin/Documents/claude.txt';
 if (existsSync(PFLICHTENHEFT)) {
-    pruefe('S5: Prompt wortgleich aus dem Pflichtenheft (claude.txt)', norm(readFileSync(PFLICHTENHEFT, 'utf8')).includes(norm(ki.KI_PROMPT)), ki.KI_PROMPT.slice(0, 60));
+    const SATZ_EIN = 'Berücksichtige insbesondere InfraOne Central und OneCall AI.';
+    const SATZ_AUS = 'Berücksichtige insbesondere OneCall AI.';
+    const promptQuelle = CENTRAL_SICHTBAR ? ki.KI_PROMPT : ki.KI_PROMPT.replace(SATZ_AUS, SATZ_EIN);
+    pruefe(
+        CENTRAL_SICHTBAR ? 'S5: Prompt wortgleich aus dem Pflichtenheft (claude.txt)' : 'S5: Prompt wortgleich aus claude.txt, nur der Central-Satz lautet «Berücksichtige insbesondere OneCall AI.»',
+        norm(readFileSync(PFLICHTENHEFT, 'utf8')).includes(norm(promptQuelle)) && (CENTRAL_SICHTBAR || (ki.KI_PROMPT.includes(SATZ_AUS) && !/Central/.test(ki.KI_PROMPT))),
+        ki.KI_PROMPT.slice(0, 60),
+    );
 } else {
     console.log('INFO  claude.txt nicht gefunden: Wortlaut des Prompts nicht geprüft');
 }
@@ -227,7 +249,13 @@ pruefe('S6: MessungsBeobachter im Layout eingebunden', /<MessungsBeobachter \/>/
 const forms = lies('public/__forms.html');
 const kontakt = lies('src/components/sections/ContactSection.tsx');
 pruefe('S6: Feld «herkunft» in __forms.html und im Kontaktformular, mit sichtbarem Hinweis', /<input name="herkunft" \/>/.test(forms) && /body\.set\('herkunft', herkunftText\(herkunftLesen\(\)\)\)/.test(kontakt) && /übermitteln wir, über welche Seite oder Kampagne/.test(kontakt));
-pruefe('S6: Betreff «InfraOne Central» in __forms.html, VALID_SUBJECTS und als Option (Demo-Anfrage)', /<option>InfraOne Central<\/option>/.test(forms) && /'InfraOne Central',/.test(kontakt) && /<option value="InfraOne Central">/.test(kontakt) && angebot.PRODUKTE.find((p) => p.id === 'infraone-central')?.nebenCta?.href === '/kontakt?subject=InfraOne%20Central');
+// [11.12.2026] Betreff und Option bleiben im Quelltext, hängen aber am Schalter; __forms.html folgt ihm von Hand (docs/central-zurueckgestellt.md)
+const betreffAmSchalter = /\.\.\.\(CENTRAL_SICHTBAR \? \['InfraOne Central'\] : \[\]\)/.test(kontakt) && /\{CENTRAL_SICHTBAR && <option value="InfraOne Central">InfraOne Central<\/option>\}/.test(kontakt);
+if (CENTRAL_SICHTBAR) {
+    pruefe('S6: Betreff «InfraOne Central» in __forms.html, VALID_SUBJECTS und als Option (Demo-Anfrage)', /<option>InfraOne Central<\/option>/.test(forms) && betreffAmSchalter && angebot.PRODUKTE.find((p) => p.id === 'infraone-central')?.nebenCta?.href === '/kontakt?subject=InfraOne%20Central');
+} else {
+    pruefe('S6: Central ausgeblendet: Betreff «InfraOne Central» nicht in __forms.html, im Kontaktformular am Schalter', !/InfraOne Central/.test(forms) && betreffAmSchalter);
+}
 pruefe('S6: erfolgreicher Versand meldet «formular_gesendet»', /setStatus\('success'\);\s*messen\('formular_gesendet'/.test(kontakt));
 
 /* ------------------------------------------------------------------ */
@@ -240,7 +268,7 @@ const BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Us
 const botsFehlen = BOTS.filter((b) => !robots.includes(`userAgent: '${b}', allow: '/'`));
 pruefe(`S7: robots.ts erlaubt die ${BOTS.length} dokumentierten KI-Crawler`, botsFehlen.length === 0, botsFehlen.join(', '));
 const seiten = liste.alleSeiten(ROOT).map((e) => e.url);
-pruefe('S7: Seitenliste (Sitemap, lastmod) enthält /produkte, /referenzen, /ai-information; Central nur, wenn die Seite existiert', ['/produkte', '/referenzen', '/ai-information'].every((u) => seiten.includes(u)) && seiten.includes(CENTRAL) === centralDa);
+pruefe('S7: Seitenliste (Sitemap, lastmod) enthält /produkte, /referenzen, /ai-information; Central nur bei CENTRAL_SICHTBAR und wenn die Seite existiert', ['/produkte', '/referenzen', '/ai-information'].every((u) => seiten.includes(u)) && seiten.includes(CENTRAL) === (CENTRAL_SICHTBAR && centralDa));
 const NEUE_DATEIEN = [
     'src/lib/angebot.ts', 'src/lib/firma.ts', 'src/lib/startseite.ts', 'src/lib/referenzen.ts', 'src/lib/erfolgsgeschichten.ts', 'src/lib/mit-ki-entdecken.ts', 'src/lib/messung.ts', 'src/lib/seo/angebot-schema.ts',
     'src/components/layout/navigation.ts', 'src/components/layout/MitKiEntdecken.tsx', 'src/components/layout/MessungsBeobachter.tsx', 'src/components/layout/Footer.tsx',
@@ -248,6 +276,8 @@ const NEUE_DATEIEN = [
     ...readdirSync(path.join(ROOT, 'src/components/sections/home')).map((f) => `src/components/sections/home/${f}`),
     'src/app/(website)/page.tsx', 'src/app/(website)/leistungen/page.tsx', 'src/app/(website)/produkte/page.tsx', 'src/app/(website)/referenzen/page.tsx', 'src/app/(website)/referenzen/[slug]/page.tsx', 'src/app/(website)/ai-information/page.tsx',
     'content/anleitungen/erfolgsgeschichten-erfassen/content.mdoc',
+    // [11.12.2026] Schalter InfraOne Central
+    'src/lib/central-sichtbarkeit.ts', 'docs/central-zurueckgestellt.md', 'scripts/central-sichtbarkeit-test.mjs',
 ];
 // Ausnahme: die Hilfsfunktion, die einen Gedankenstrich in «bis» umwandelt (angebot.ts)
 const schreibFehler = NEUE_DATEIEN.flatMap((d) =>

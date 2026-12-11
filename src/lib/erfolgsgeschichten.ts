@@ -7,7 +7,8 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { alleLeistungen, PRODUKTE } from '@/lib/angebot';
+import { alleLeistungen, CENTRAL_PFAD, PRODUKTE } from '@/lib/angebot';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 export interface Erfolgsgeschichte {
     slug: string;
@@ -43,7 +44,8 @@ function lies(datei: string): Erfolgsgeschichte | null {
             kunde: roh.kunde || undefined,
             branche: roh.branche,
             region: roh.region || undefined,
-            leistungen: roh.leistungen ?? [],
+            // [11.12.2026] Inhaberentscheid: Verknüpfung mit InfraOne Central nur bei CENTRAL_SICHTBAR (sonst kein Link, keine Nennung)
+            leistungen: (roh.leistungen ?? []).filter((h) => CENTRAL_SICHTBAR || !h.startsWith(CENTRAL_PFAD)),
             datum: roh.datum ?? '',
             kurzfassung: roh.kurzfassung,
             ausgangslage: roh.ausgangslage ?? '',

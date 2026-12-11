@@ -18,13 +18,16 @@ import { testimonials } from '@/data/testimonials';
 import { PRODUKTE } from '@/lib/angebot';
 import { FIRMA, POSITIONIERUNG, STANDORTE } from '@/lib/firma';
 
-/** Schnellzugriff für Besucher, die ein bestimmtes Thema suchen (klassische IT-Kunden zuerst) */
+/**
+ * Schnellzugriff für Besucher, die ein bestimmtes Thema suchen (klassische IT-Kunden zuerst), dahinter die ersten
+ * zwei sichtbaren eigenen Produkte: OneCall AI und InfraOne Central, solange Central ausgeblendet ist
+ * (src/lib/central-sichtbarkeit.ts) OneCall AI und Digital Signage.
+ */
 const SCHNELLZUGRIFF = [
     { label: 'IT-Support', href: '/it-support' },
     { label: 'Cloud-Telefonie', href: '/cloud-telefonie' },
     { label: 'Webdesign', href: '/webdesign' },
-    { label: 'OneCall AI', href: PRODUKTE[0].href },
-    { label: 'InfraOne Central', href: PRODUKTE[1].href },
+    ...PRODUKTE.slice(0, 2).map((p) => ({ label: p.name, href: p.href })),
 ];
 
 function Serverbild({ aktuell, setAktuell }: { aktuell: number; setAktuell: (i: number) => void }) {

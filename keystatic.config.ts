@@ -1,4 +1,5 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
+import { CENTRAL_SICHTBAR } from './src/lib/central-sichtbarkeit';
 
 export default config({
     storage: {
@@ -595,7 +596,8 @@ export default config({
                         { label: 'Software nach Mass', value: '/software-entwicklung#software-nach-mass' },
                         { label: 'KI für KMU', value: '/software-entwicklung' },
                         { label: 'Digital Signage', value: '/digital-signage' },
-                        { label: 'InfraOne Central', value: '/produkte/infraone-central' },
+                        // [11.12.2026] Inhaberentscheid: nur bei CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts)
+                        ...(CENTRAL_SICHTBAR ? [{ label: 'InfraOne Central', value: '/produkte/infraone-central' }] : []),
                     ],
                 }),
                 datum: fields.date({ label: 'Abschluss des Projekts', validation: { isRequired: true } }),

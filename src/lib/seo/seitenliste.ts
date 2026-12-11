@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { KI_BASIS, KI_PREISE_PFAD, KI_SEITEN } from '@/components/ki-telefonassistent/seiten';
 import { PREISE_FREIGEGEBEN } from '@/lib/ki-telefonassistent-preise';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 export interface SeitenEintrag {
     url: string;                      // Pfad ab Domain, '' = Startseite
@@ -91,12 +92,13 @@ export function alleSeiten(root: string = process.cwd()): SeitenEintrag[] {
         statisch('/blog', 0.8, 'weekly'),
     ];
 
-    // [11.12.2026] S2027 (Sitzung A): neue Seiten. /produkte/infraone-central (Sitzung B) erst, wenn die Seite existiert;
+    // [11.12.2026] S2027 (Sitzung A): neue Seiten. /produkte/infraone-central (Sitzung B) nur bei CENTRAL_SICHTBAR
+    // (Inhaberentscheid 11.12.2026, src/lib/central-sichtbarkeit.ts) und nur, wenn die Seite existiert;
     // Erfolgsgeschichten nur mit Freigabe (wie src/lib/erfolgsgeschichten.ts).
     const s2027: SeitenEintrag[] = [
         statisch('/produkte', 0.9, 'weekly', [ANGEBOT, KI_PREISE_LIB]),
         // Priorität und Frequenz wie von Sitzung B gewünscht (S2027-B-central-bericht.md)
-        ...(fs.existsSync(path.join(root, seite(CENTRAL_PFAD))) ? [statisch(CENTRAL_PFAD, 0.8, 'monthly')] : []),
+        ...(CENTRAL_SICHTBAR && fs.existsSync(path.join(root, seite(CENTRAL_PFAD))) ? [statisch(CENTRAL_PFAD, 0.8, 'monthly')] : []),
         statisch('/referenzen', 0.7, 'monthly', [
             'src/lib/referenzen.ts',
             'src/data/testimonials.ts',

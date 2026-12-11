@@ -6,7 +6,9 @@
  * Modulen (src/lib/firma.ts, angebot.ts, startseite.ts; Preise aus ki-telefonassistent-preise.ts,
  * telefonie-paket.ts, support-kosten.ts), damit diese Seite nie von den Produktseiten abweicht.
  * «Stand» = letzter Commit einer Quelle (src/generated/lastmod.json, wie die Sitemap).
- * Hersteller aus src/data/partners.ts (wie /partner). Bewusst ohne Gründungsjahr und Mitarbeiterzahl (nicht bestätigt, siehe src/lib/firma.ts).
+ * Hersteller aus src/data/partners.ts (wie /partner). Bewusst ohne Mitarbeiterzahl (nicht bestätigt, siehe src/lib/firma.ts);
+ * Gründungsjahr seit 11.12.2026 aus FIRMA (vom Inhaber bestätigt). Produkte, Felder, Preise und Fragen folgen dem
+ * Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts) über angebot.ts und startseite.ts.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -185,7 +187,8 @@ export default function AiInformationPage() {
                             </Link>
                             .
                         </p>
-                        <div className="mt-6 grid gap-5 lg:grid-cols-3">
+                        {/* [11.12.2026] Spaltenzahl = Zahl der sichtbaren Produkte (ohne InfraOne Central zwei) */}
+                        <div className={`mt-6 grid gap-5 ${PRODUKTE.length >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'}`}>
                             {PRODUKTE.map((p) => (
                                 <div key={p.id} className="rounded-2xl border border-border bg-card p-5">
                                     <h3 className="text-xl font-bold text-text-primary">

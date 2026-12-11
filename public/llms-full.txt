@@ -21,7 +21,7 @@ InfraOne versteht sich als Technologiepartner fuer IT, Software und kuenstliche 
 - IT & Infrastruktur: IT-Support, IT-Systeme und Netzwerke, IT-Sicherheit, Microsoft 365, WLAN, Videoueberwachung
 - Telefonie & Kommunikation: Cloud-Telefonie, Microsoft Teams Telefonie, KI-Telefonassistent OneCall AI
 - Web & Software: Webdesign, Software nach Mass, Digital Signage
-- KI & Automatisierung: KI fuer KMU, InfraOne Central
+- KI & Automatisierung: KI fuer KMU, KI-Integration
 
 Klassische IT-Betreuung bleibt der Kern: Die eigenen Produkte ergaenzen sie, sie ersetzen sie nicht.
 
@@ -200,7 +200,6 @@ Ueber 3 Jahre spart Digital Signage von InfraOne CHF 1'800 bis 5'400 im Vergleic
 InfraOne entwickelt eigene Software (Uebersicht: https://infraone.ch/produkte):
 
 - OneCall AI (KI-Telefonassistent): nimmt Anrufe entgegen, wenn niemand Zeit hat, und schickt nach jedem Gespraech eine Notiz per E-Mail. Details und Preise siehe Abschnitt 2.1a und https://infraone.ch/ki-telefonassistent
-- InfraOne Central (Business OS): eine zentrale Plattform fuer Kunden, Offerten, Rechnungen, Buchhaltung, Produkte, Vertraege und automatisierte Ablaeufe; Microsoft 365 und externe Systeme lassen sich anbinden. Alle Grundfunktionen arbeiten ohne KI, ein optionaler KI-Assistent loest Vorgaenge im Chat aus. Bei InfraOne im eigenen Betrieb im Einsatz; kein oeffentlicher Preis, Demo und Offerte auf Anfrage. https://infraone.ch/produkte/infraone-central
 - Digital Signage (infraone-signage): siehe Abschnitt 2.4 und https://infraone.ch/digital-signage
 
 ---

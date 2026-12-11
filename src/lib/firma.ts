@@ -9,6 +9,8 @@
  *
  * Reines TypeScript ohne React- und Next-Importe (Node-Prüfskripte laden die Datei direkt).
  */
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
+
 export const FIRMA = {
     marke: 'InfraOne',
     name: 'InfraOne IT Solutions GmbH',
@@ -63,7 +65,11 @@ export const POSITIONIERUNG = {
     unterzeile:
         'Von zuverlässiger IT-Infrastruktur und Telefonie bis zur Automatisierung Ihrer Geschäftsprozesse, aus einer Hand und mit offenen Preisen.',
     beschreibung:
-        'InfraOne IT Solutions GmbH ist ein Schweizer IT- und Technologieunternehmen mit Hauptsitz in Winterthur. InfraOne betreut KMU in der Deutschschweiz bei IT-Support und IT-Infrastruktur, Telefonie und Kommunikation, Websites und Software sowie bei künstlicher Intelligenz und Automatisierung. Dazu entwickelt InfraOne eigene Software: den KI-Telefonassistenten OneCall AI, das Business OS InfraOne Central und eine eigene Digital-Signage-Software.',
+        'InfraOne IT Solutions GmbH ist ein Schweizer IT- und Technologieunternehmen mit Hauptsitz in Winterthur. InfraOne betreut KMU in der Deutschschweiz bei IT-Support und IT-Infrastruktur, Telefonie und Kommunikation, Websites und Software sowie bei künstlicher Intelligenz und Automatisierung. ' +
+        // [11.12.2026] Inhaberentscheid: InfraOne Central nur bei CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts)
+        (CENTRAL_SICHTBAR
+            ? 'Dazu entwickelt InfraOne eigene Software: den KI-Telefonassistenten OneCall AI, das Business OS InfraOne Central und eine eigene Digital-Signage-Software.'
+            : 'Dazu entwickelt InfraOne eigene Software: den KI-Telefonassistenten OneCall AI und eine eigene Digital-Signage-Software.'),
     zielgruppen: [
         'Kleine und mittlere Unternehmen (KMU) in der Deutschschweiz, zum Beispiel Handwerk und Haustechnik, Praxen, Treuhand, Immobilien, Gewerbe und Dienstleister',
         'Organisationen und Betriebe, die einen festen IT-Ansprechpartner suchen',

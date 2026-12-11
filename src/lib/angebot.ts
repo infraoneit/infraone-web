@@ -5,8 +5,12 @@
  * /produkte, /ai-information und die Maschinendateien /llms.txt und /llms-full.txt. Wer hier etwas ändert,
  * ändert es überall gleichzeitig.
  *
+ * [11.12.2026] Inhaberentscheid: InfraOne Central ist noch nicht sichtbar. Jeder Central-Eintrag hängt am Schalter
+ * CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts); wo ein Text Central nennt, steht daneben eine eigenständige
+ * Fassung ohne Central. Beide Fassungen bleiben im Code, der Schalter wählt.
+ *
  * Regeln (S2027-HINTERGRUND, claude.txt Abschnitte 4 und 5):
- * - Nur bestehende Seiten verlinken (Ausnahme: /produkte/infraone-central entsteht in Sitzung B).
+ * - Nur bestehende Seiten verlinken (Ausnahme: /produkte/infraone-central entsteht in Sitzung B, nur bei CENTRAL_SICHTBAR).
  * - Jede Aussage stammt aus der bestehenden Website oder aus claude.txt; keine Zahlen ohne Beleg.
  * - Preise werden NIE abgetippt, sondern aus den Preis-Modulen gelesen (ki-telefonassistent-preise.ts,
  *   telefonie-paket.ts, support-kosten.ts). Webdesign und Digital Signage haben kein eigenes Modul: ihre
@@ -42,8 +46,9 @@ import {
     PREIS_INTERNET_10GBIT,
     PREIS_INTERNET_1GBIT,
 } from '@/lib/telefonie-paket';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
-/** Adresse der Produktseite InfraOne Central (entsteht in Sitzung B) */
+/** Adresse der Produktseite InfraOne Central (entsteht in Sitzung B). Verlinkt nur bei CENTRAL_SICHTBAR. */
 export const CENTRAL_PFAD = '/produkte/infraone-central';
 export const PRODUKTE_PFAD = '/produkte';
 
@@ -120,6 +125,29 @@ export interface Geschaeftsfeld {
 /** Badge für Neuheiten (wie bisher am KI-Telefonassistenten) */
 export const NEU = 'Neu';
 
+/**
+ * Feld «KI & Automatisierung» mit und ohne InfraOne Central (Schalter in central-sichtbarkeit.ts).
+ * Ohne Central bliebe dort nur «KI für KMU» (eine einzelne Karte auf /leistungen, eine Zeile im Menü). Die Fassung
+ * ohne Central zeigt deshalb die beiden Angebote, die /software-entwicklung schon heute getrennt beschreibt
+ * (Anker #ki-potenzialanalyse und #ki-integration); alle Sätze stammen von dort.
+ */
+const KI_FELD_EINLEITUNG = CENTRAL_SICHTBAR
+    ? 'KI dort einsetzen, wo sie Zeit spart: Abläufe automatisieren, Systeme verbinden und Geschäftsprozesse zentral steuern.'
+    : 'KI dort einsetzen, wo sie Zeit spart: Potenzial prüfen, Abläufe automatisieren und Systeme verbinden.';
+const KI_FUER_KMU_KURZ = CENTRAL_SICHTBAR
+    ? 'KI-Potenzialanalyse und KI in bestehende Abläufe einbauen.'
+    : 'KI-Potenzialanalyse: wo KI in Ihren Abläufen wirklich Zeit spart, und wo nicht.';
+/** ohne Central steht «KI-Integration» als eigene Karte daneben; /software-entwicklung: «Beratung zu CHF 200 pro Stunde» */
+const KI_FUER_KMU_TECHNIK = CENTRAL_SICHTBAR ? 'KI-Potenzialanalyse · KI-Integration' : 'KI-Potenzialanalyse · Beratung';
+const CENTRAL_LEISTUNG: Leistung = { titel: 'InfraOne Central', href: CENTRAL_PFAD, kurz: 'Das Business OS von InfraOne: Kunden, Offerten, Rechnungen und Abläufe an einem Ort.', icon: 'Boxes', produkt: true, badge: NEU };
+const KI_INTEGRATION_LEISTUNG: Leistung = {
+    titel: 'KI-Integration',
+    href: '/software-entwicklung#ki-integration',
+    kurz: 'KI in bestehende Abläufe einbauen: Dokumente, die sich selbst ablegen, vorsortierte E-Mails, ein Assistent für Ihre eigenen Unterlagen.',
+    icon: 'Workflow',
+    technik: 'Dokumente · E-Mail · Assistent',
+};
+
 export const GESCHAEFTSFELDER: Geschaeftsfeld[] = [
     {
         id: 'it-infrastruktur',
@@ -163,12 +191,12 @@ export const GESCHAEFTSFELDER: Geschaeftsfeld[] = [
     {
         id: 'ki-automatisierung',
         titel: 'KI & Automatisierung',
-        einleitung: 'KI dort einsetzen, wo sie Zeit spart: Abläufe automatisieren, Systeme verbinden und Geschäftsprozesse zentral steuern.',
+        einleitung: KI_FELD_EINLEITUNG,
         stichworte: ['KI-Beratung', 'KI-Assistenten', 'Prozessautomatisierung', 'Integration'],
         icon: 'Sparkles',
         leistungen: [
-            { titel: 'KI für KMU', href: '/software-entwicklung', kurz: 'KI-Potenzialanalyse und KI in bestehende Abläufe einbauen.', icon: 'Sparkles', technik: 'KI-Potenzialanalyse · KI-Integration' },
-            { titel: 'InfraOne Central', href: CENTRAL_PFAD, kurz: 'Das Business OS von InfraOne: Kunden, Offerten, Rechnungen und Abläufe an einem Ort.', icon: 'Boxes', produkt: true, badge: NEU },
+            { titel: 'KI für KMU', href: '/software-entwicklung', kurz: KI_FUER_KMU_KURZ, icon: 'Sparkles', technik: KI_FUER_KMU_TECHNIK },
+            CENTRAL_SICHTBAR ? CENTRAL_LEISTUNG : KI_INTEGRATION_LEISTUNG,
         ],
     },
 ];
@@ -214,7 +242,8 @@ export function oneCallAbPreisText(): string {
     return `ab CHF ${chf(abPreis())} pro Monat, ${MWST_HINWEIS}`;
 }
 
-export const PRODUKTE: Produkt[] = [
+/** Alle eigenen Produkte, auch die ausgeblendeten. Angezeigt wird PRODUKTE (unten). */
+const ALLE_PRODUKTE: Produkt[] = [
     {
         id: 'onecall-ai',
         name: 'OneCall AI',
@@ -292,7 +321,19 @@ export const WEBDESIGN_PAKETE = [
     { name: 'Pro', preis: 4990 },
 ] as const;
 
-PRODUKTE.find((p) => p.id === 'digital-signage')!.preis = `ab CHF ${chf(SIGNAGE_AB_EINMALIG)} einmalig, keine Abo-Kosten`;
+ALLE_PRODUKTE.find((p) => p.id === 'digital-signage')!.preis = `ab CHF ${chf(SIGNAGE_AB_EINMALIG)} einmalig, keine Abo-Kosten`;
+
+/**
+ * Die sichtbaren eigenen Produkte: bei CENTRAL_SICHTBAR alle drei (OneCall AI, InfraOne Central, Digital Signage),
+ * sonst OneCall AI und Digital Signage. Navigation, Startseite, Footer, /produkte, /ai-information und das Schema lesen nur diese Liste.
+ */
+export const PRODUKTE: Produkt[] = ALLE_PRODUKTE.filter((p) => CENTRAL_SICHTBAR || p.id !== 'infraone-central');
+
+/** Namen der sichtbaren Produkte als Aufzählung: «OneCall AI, InfraOne Central und Digital Signage» bzw. «OneCall AI und Digital Signage» */
+export function produktNamenText(): string {
+    const namen = PRODUKTE.map((p) => p.name);
+    return namen.length < 2 ? namen.join('') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
+}
 
 /* ------------------------------------------------------------------------------------------------
  * Preisübersicht (für /ai-information und /llms.txt): alles aus den Modulen zusammengesetzt
@@ -359,10 +400,14 @@ export function preisUebersicht(): PreisBlock[] {
             zeilen: [`Komplettpaket ab CHF ${chf(SIGNAGE_AB_EINMALIG)} einmalig (Display, Mini-Server, Installation, Design, Schulung), keine Abo-Kosten`],
             hinweis: 'Preis exkl. MwSt.',
         },
-        {
-            titel: 'InfraOne Central',
-            href: CENTRAL_PFAD,
-            zeilen: ['Kein öffentlicher Preis. Demo und Offerte auf Anfrage.'],
-        },
+        ...(CENTRAL_SICHTBAR
+            ? [
+                  {
+                      titel: 'InfraOne Central',
+                      href: CENTRAL_PFAD,
+                      zeilen: ['Kein öffentlicher Preis. Demo und Offerte auf Anfrage.'],
+                  },
+              ]
+            : []),
     ];
 }

@@ -3,15 +3,21 @@
 // Prüft 14 Seiten in 1366/375 px, hell und dunkel (Status, Überbreite, Konsolenfehler, Thema), Hero A/B,
 // mobiles Menü, «InfraOne mit KI entdecken», Messung und Kontaktformular (Netlify simuliert), Kostenrechner,
 // KI-Demo-Schnittstelle (ohne Scan, ohne Anruf). Ausgabe: Bildschirmfotos und browser-pruefung.txt.
+// [11.12.2026] Inhaberentscheid InfraOne Central: Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts) wird gelesen;
+// Abschnitt 9 misst das Layout ohne bzw. mit Central in allen vier Ansichten, Kontakt nutzt einen passenden Betreff.
 // Externe Anfragen (KI-Anbieter, Google, Cloudflare) werden blockiert: nichts verlässt den Rechner.
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const [WT, AUS] = process.argv.slice(2);
 const require = createRequire(path.join(WT, 'package.json'));
 const { chromium } = require('playwright-core');
 const BASIS = 'http://localhost:3030';
+const CENTRAL_SICHTBAR = /^export const CENTRAL_SICHTBAR = true;$/m.test(readFileSync(path.join(WT, 'src', 'lib', 'central-sichtbarkeit.ts'), 'utf8'));
+console.log(`INFO  Schalter CENTRAL_SICHTBAR = ${CENTRAL_SICHTBAR}`);
+/** Betreff für den Formulartest: Demo-Anfrage Central nur bei sichtbarem Central */
+const BETREFF = CENTRAL_SICHTBAR ? 'InfraOne Central' : 'KI & Software-Entwicklung';
 mkdirSync(AUS, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
@@ -220,9 +226,15 @@ for (const a of ANSICHTEN) {
     await page.locator('main a[href^="tel:"]').first().dispatchEvent('click');
     const mess1 = await page.evaluate(() => window.__mess);
     pruefe('Messung: Klick auf Telefonnummer löst «telefon» aus', mess1.some((m) => m.punkt === 'telefon'), JSON.stringify(mess1).slice(0, 160));
-    await page.goto(BASIS + '/kontakt?subject=InfraOne%20Central', { waitUntil: 'networkidle' });
+    if (!CENTRAL_SICHTBAR) {
+        await page.goto(BASIS + '/kontakt?subject=InfraOne%20Central', { waitUntil: 'networkidle' });
+        const leer = await page.locator('select#subject').inputValue();
+        const option = await page.locator('select#subject option', { hasText: 'Central' }).count();
+        pruefe('Kontakt: Central ausgeblendet, ?subject=InfraOne Central wählt nichts vor, keine Option «InfraOne Central»', leer === '' && option === 0, `Wert «${leer}», Optionen ${option}`);
+    }
+    await page.goto(BASIS + `/kontakt?subject=${encodeURIComponent(BETREFF)}`, { waitUntil: 'networkidle' });
     const betreff = await page.locator('select#subject').inputValue();
-    pruefe('Kontakt: ?subject=InfraOne Central wählt den Betreff vor', betreff === 'InfraOne Central', betreff);
+    pruefe(`Kontakt: ?subject=${BETREFF} wählt den Betreff vor`, betreff === BETREFF, betreff);
     await page.evaluate(() => {
         window.__mess = [];
         window.addEventListener('infraone:messung', (e) => window.__mess.push(e.detail));
@@ -235,8 +247,8 @@ for (const a of ANSICHTEN) {
     const erfolg = await page.locator('text=Nachricht gesendet').count();
     const mess2 = await page.evaluate(() => window.__mess);
     const daten = new URLSearchParams(gesendet ?? '');
-    pruefe('Kontakt: Versand mit form-name=contact, Betreff und Feld «herkunft» (utm, Anzeige-Kennzeichen ohne gclid-Wert, Verweis, Einstieg)', daten.get('form-name') === 'contact' && daten.get('subject') === 'InfraOne Central' && /Anzeige: google-ads/.test(daten.get('herkunft') ?? '') && /utm_source=test/.test(daten.get('herkunft') ?? '') && /Einstieg: \/it-support/.test(daten.get('herkunft') ?? '') && !/GEHEIM123/.test(gesendet ?? ''), daten.get('herkunft') ?? 'kein Versand');
-    pruefe('Kontakt: Erfolgsmeldung und Ereignis «formular_gesendet»', erfolg > 0 && mess2.some((m) => m.punkt === 'formular_gesendet' && m.betreff === 'InfraOne Central'), JSON.stringify(mess2).slice(0, 160));
+    pruefe('Kontakt: Versand mit form-name=contact, Betreff und Feld «herkunft» (utm, Anzeige-Kennzeichen ohne gclid-Wert, Verweis, Einstieg)', daten.get('form-name') === 'contact' && daten.get('subject') === BETREFF && /Anzeige: google-ads/.test(daten.get('herkunft') ?? '') && /utm_source=test/.test(daten.get('herkunft') ?? '') && /Einstieg: \/it-support/.test(daten.get('herkunft') ?? '') && !/GEHEIM123/.test(gesendet ?? ''), daten.get('herkunft') ?? 'kein Versand');
+    pruefe('Kontakt: Erfolgsmeldung und Ereignis «formular_gesendet»', erfolg > 0 && mess2.some((m) => m.punkt === 'formular_gesendet' && m.betreff === BETREFF), JSON.stringify(mess2).slice(0, 160));
     const dl = await page.evaluate(() => typeof window.dataLayer);
     pruefe('Messung: kein window.dataLayer ohne Tag-Manager', dl === 'undefined', dl);
     await ctx.close();
@@ -323,8 +335,96 @@ for (const a of ANSICHTEN) {
     await ctx.close();
 }
 
+/* 9. InfraOne Central am Schalter (Inhaberentscheid 11.12.2026): Startseite, Hero, /produkte, /leistungen, Menü in vier Ansichten */
+for (const a of ANSICHTEN) {
+    const { ctx } = await neuerKontext(a);
+    const page = await ctx.newPage();
+    const ruhig = () => page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+    const SOLL_IDS = CENTRAL_SICHTBAR ? ['onecall-ai', 'infraone-central', 'digital-signage'] : ['onecall-ai', 'digital-signage'];
+    const name = `central-${CENTRAL_SICHTBAR ? 'ein' : 'aus'}`;
+    // Startseite: Hero-Schnellzugriff und Abschnitt «Eigene Produkte»
+    await page.goto(BASIS + '/', { waitUntil: 'networkidle' });
+    await ruhig();
+    const chips = await page.locator('nav[aria-label="Schnellzugriff"] a').allInnerTexts();
+    const chipsSoll = ['IT-Support', 'Cloud-Telefonie', 'Webdesign', 'OneCall AI', CENTRAL_SICHTBAR ? 'InfraOne Central' : 'Digital Signage'];
+    pruefe(`${a.name} Start: Schnellzugriff ${chipsSoll.join(', ')}`, JSON.stringify(chips.map((c) => c.trim())) === JSON.stringify(chipsSoll), chips.join(', '));
+    await page.screenshot({ path: path.join(AUS, `${name}-hero-${a.name}.png`) });
+    const prod = page.locator('#produkte');
+    await prod.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
+    const info = await prod.evaluate((el) => ({
+        text: el.innerText,
+        karten: [...el.querySelectorAll('article')].map((k) => {
+            const r = k.getBoundingClientRect();
+            return { id: k.id, x: Math.round(r.left), y: Math.round(r.top + window.scrollY), b: Math.round(r.width), h: Math.round(r.height), ablauf: !!k.querySelector('ol') };
+        }),
+    }));
+    const k = info.karten;
+    const ids = k.map((x) => x.id);
+    let anordnung;
+    if (a.breite >= 1024) {
+        // zwei grosse Karten nebeneinander, gleich breit und gleich hoch; mit Central darunter die schmale Signage-Karte über die ganze Breite
+        anordnung = Math.abs(k[0].y - k[1].y) <= 2 && Math.abs(k[0].b - k[1].b) <= 2 && Math.abs(k[0].h - k[1].h) <= 2 && k[1].x > k[0].x && (CENTRAL_SICHTBAR ? k[2].y > k[0].y + k[0].h && k[2].b > k[0].b * 1.8 : true);
+    } else {
+        // untereinander, gleich breit
+        anordnung = k.every((x, i) => i === 0 || (x.y > k[i - 1].y && Math.abs(x.b - k[0].b) <= 2 && Math.abs(x.x - k[0].x) <= 2));
+    }
+    pruefe(
+        `${a.name} Start «Eigene Produkte»: ${SOLL_IDS.join(', ')}; ${CENTRAL_SICHTBAR ? 'zwei grosse Karten, Signage schmal' : 'zwei gleich grosse Karten mit Ablaufgrafik'}; Anordnung gemessen`,
+        JSON.stringify(ids) === JSON.stringify(SOLL_IDS) && k.slice(0, 2).every((x) => x.ablauf) && (CENTRAL_SICHTBAR ? !k[2].ablauf : true) && anordnung && (CENTRAL_SICHTBAR || !/Central|Business OS|Geschäftsprozesse/.test(info.text)),
+        JSON.stringify(k),
+    );
+    await prod.screenshot({ path: path.join(AUS, `${name}-start-produkte-${a.name}.png`) });
+    // /produkte: Kopfnavigation und Abschnitte
+    await page.goto(BASIS + '/produkte', { waitUntil: 'networkidle' });
+    await ruhig();
+    const kopf = await page.locator('main nav[aria-label="Produkte"] li').evaluateAll((lis) => lis.map((li) => { const r = li.getBoundingClientRect(); return { t: li.innerText.split('\n')[0], x: Math.round(r.left), y: Math.round(r.top), b: Math.round(r.width) }; }));
+    const abschnitte = await page.locator('main section[id]').evaluateAll((s) => s.map((x) => x.id));
+    const kopfOk = a.breite >= 640 ? kopf.every((x) => x.y === kopf[0].y) : kopf.every((x, i) => i === 0 || x.y > kopf[i - 1].y);
+    pruefe(
+        `${a.name} /produkte: Kopfnavigation ${kopf.length} Einträge ${a.breite >= 640 ? 'in einer Reihe' : 'untereinander'}, Abschnitte ${SOLL_IDS.join(', ')}`,
+        kopf.length === SOLL_IDS.length && kopfOk && SOLL_IDS.every((id) => abschnitte.includes(id)) && (CENTRAL_SICHTBAR || !abschnitte.includes('infraone-central')),
+        JSON.stringify(kopf),
+    );
+    await page.screenshot({ path: path.join(AUS, `${name}-produkte-kopf-${a.name}.png`) });
+    // /leistungen: Feld «KI & Automatisierung»
+    await page.goto(BASIS + '/leistungen#ki-automatisierung', { waitUntil: 'networkidle' });
+    await ruhig();
+    const kiFeld = page.locator('section#ki-automatisierung');
+    await kiFeld.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const kiKarten = await kiFeld.locator('a h3').allInnerTexts();
+    const kiSoll = ['KI für KMU', CENTRAL_SICHTBAR ? 'InfraOne Central' : 'KI-Integration'];
+    pruefe(`${a.name} /leistungen «KI & Automatisierung»: ${kiSoll.join(', ')}`, JSON.stringify(kiKarten) === JSON.stringify(kiSoll), kiKarten.join(', '));
+    await kiFeld.screenshot({ path: path.join(AUS, `${name}-leistungen-ki-${a.name}.png`) });
+    // Menü «Produkte»
+    if (a.breite >= 1024) {
+        await page.goto(BASIS + '/', { waitUntil: 'networkidle' });
+        await ruhig();
+        const knopf = page.locator('header button[aria-controls="nav-panel-produkte"]');
+        await knopf.click();
+        await page.waitForTimeout(400);
+        const panel = page.locator('#nav-panel-produkte');
+        const menue = await panel.innerText();
+        pruefe(`${a.name} Menü «Produkte»: ${CENTRAL_SICHTBAR ? 'mit' : 'ohne'} InfraOne Central, OneCall AI und Digital Signage vorhanden`, /OneCall AI/.test(menue) && /Digital Signage/.test(menue) && /InfraOne Central/.test(menue) === CENTRAL_SICHTBAR && (CENTRAL_SICHTBAR || !/Business OS/.test(menue)), menue.replace(/\s+/g, ' ').slice(0, 200));
+        await page.screenshot({ path: path.join(AUS, `${name}-menue-produkte-${a.name}.png`) });
+    } else {
+        await page.goto(BASIS + '/', { waitUntil: 'networkidle' });
+        await page.locator('button[aria-controls="nav-mobil"]').click();
+        await page.waitForTimeout(400);
+        // Gruppe «Produkte» aufklappen (Akkordeon; zugeklappt fehlen ihre Einträge im Text)
+        await page.locator('#nav-mobil-knopf-produkte').click();
+        await page.waitForTimeout(500);
+        const mobil = await page.locator('#nav-mobil-produkte').innerText();
+        pruefe(`${a.name} Mobilmenü «Produkte» aufgeklappt: OneCall AI und Digital Signage, ${CENTRAL_SICHTBAR ? 'mit' : 'ohne'} InfraOne Central`, /OneCall AI/.test(mobil) && /Digital Signage/.test(mobil) && /InfraOne Central/.test(mobil) === CENTRAL_SICHTBAR, mobil.replace(/\s+/g, ' ').slice(0, 160));
+        await page.screenshot({ path: path.join(AUS, `${name}-menue-produkte-${a.name}.png`) });
+    }
+    await ctx.close();
+}
+pruefe(`Vorab-Ladeanfragen auf /produkte/infraone-central: ${zentralPrefetch}${CENTRAL_SICHTBAR ? '' : ' (Central ausgeblendet: keine Links, also 0)'}`, CENTRAL_SICHTBAR || zentralPrefetch === 0, String(zentralPrefetch));
+
 await browser.close();
 writeFileSync(path.join(AUS, 'browser-pruefung.txt'), ergebnisse.join('\n') + `\n\n${ok}/${ok + fehl} bestanden\n`);
-console.log(`Hinweis: ${zentralPrefetch} Anfragen auf /produkte/infraone-central abgebrochen (Seite fehlt bis zur Zusammenführung mit B)`);
+console.log(`Hinweis: ${zentralPrefetch} Anfragen auf /produkte/infraone-central abgebrochen${CENTRAL_SICHTBAR ? ' (Seite fehlt bis zur Zusammenführung mit B)' : ''}`);
 console.log(`\n${ok}/${ok + fehl} bestanden`);
 process.exit(fehl ? 1 : 0);

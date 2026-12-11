@@ -14,7 +14,7 @@ import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { AngebotIcon } from '@/components/layout/nav-icons';
 import { generateServiceSchema } from '@/lib/seo/schema';
 import { angebotsKatalogSchema } from '@/lib/seo/angebot-schema';
-import { GESCHAEFTSFELDER, PRODUKTE_PFAD } from '@/lib/angebot';
+import { GESCHAEFTSFELDER, PRODUKTE_PFAD, produktNamenText } from '@/lib/angebot';
 
 export default function LeistungenPage() {
     const serviceSchema = generateServiceSchema(
@@ -110,7 +110,8 @@ export default function LeistungenPage() {
                 <div className="container mx-auto px-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h2 className="text-2xl font-bold text-text-primary">Eigene Produkte</h2>
-                        <p className="mt-1 text-text-secondary">OneCall AI, InfraOne Central und Digital Signage: Software, die InfraOne selbst entwickelt.</p>
+                        {/* [11.12.2026] Produktnamen aus angebot.ts: ohne InfraOne Central, solange es ausgeblendet ist */}
+                        <p className="mt-1 text-text-secondary">{produktNamenText()}: Software, die InfraOne selbst entwickelt.</p>
                     </div>
                     <Link href={PRODUKTE_PFAD} className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline underline-offset-4">
                         Alle Produkte im Überblick

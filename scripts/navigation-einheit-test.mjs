@@ -18,6 +18,9 @@
  * - aktiverEintrag / pfadVon (Hervorhebung), auch für alle 24 Regionsseiten
  * - eine Quelle: Startseite, Footer und /leistungen lesen dieselben Daten (src/lib/angebot.ts)
  * - toter Code: ladeNavRegionen / lib/nav-regionen.ts nirgends mehr im Quelltext
+ * [11.12.2026] Inhaberentscheid: InfraOne Central hängt am Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts).
+ *   Ein: Erwartungen wie bisher. Aus: kein Central-Eintrag, im Feld «KI & Automatisierung» steht «KI-Integration»
+ *   (/software-entwicklung#ki-integration), «Neu» nur bei OneCall AI.
  *
  *   node scripts/navigation-einheit-test.mjs
  *
@@ -44,6 +47,8 @@ registerHooks({
 
 const nav = await import(pathToFileURL(path.join(ROOT, 'src/components/layout/navigation.ts')).href);
 const angebot = await import(pathToFileURL(path.join(ROOT, 'src/lib/angebot.ts')).href);
+const { CENTRAL_SICHTBAR } = await import(pathToFileURL(path.join(ROOT, 'src/lib/central-sichtbarkeit.ts')).href);
+console.log(`INFO  Schalter CENTRAL_SICHTBAR = ${CENTRAL_SICHTBAR}`);
 const { KI_SEITEN, KI_BASIS, ANWENDUNG_SLUGS, BRANCHEN_SLUGS } = await import(pathToFileURL(path.join(ROOT, 'src/components/ki-telefonassistent/seiten.ts')).href);
 
 let ok = 0;
@@ -102,7 +107,7 @@ const SOLL = {
         ],
         'KI & Automatisierung': [
             ['KI für KMU', '/software-entwicklung'],
-            ['InfraOne Central', '/produkte/infraone-central'],
+            CENTRAL_SICHTBAR ? ['InfraOne Central', '/produkte/infraone-central'] : ['KI-Integration', '/software-entwicklung#ki-integration'],
         ],
     },
     leistungenAnker: ['/leistungen#it-infrastruktur', '/leistungen#telefonie-kommunikation', '/leistungen#web-software', '/leistungen#ki-automatisierung'],
@@ -110,7 +115,7 @@ const SOLL = {
     produkte: {
         'Eigene Produkte': [
             ['OneCall AI', '/ki-telefonassistent', 'KI-Telefonassistent'],
-            ['InfraOne Central', '/produkte/infraone-central', 'Business OS'],
+            ...(CENTRAL_SICHTBAR ? [['InfraOne Central', '/produkte/infraone-central', 'Business OS']] : []),
             ['Digital Signage', '/digital-signage', 'Eigene Signage-Software'],
         ],
         'OneCall AI': [
@@ -154,7 +159,7 @@ pruefe(
 pruefe('Leistungen: Fusszeile «Alle Leistungen im Überblick» → /leistungen', paare([nav.LEISTUNGEN_UEBERSICHT]) === JSON.stringify([SOLL.leistungenFuss]));
 pruefe('Leistungen = GESCHAEFTSFELDER aus src/lib/angebot.ts (eine Quelle)', JSON.stringify(nav.LEISTUNGEN.map((g) => g.links.map((l) => l.href))) === JSON.stringify(angebot.GESCHAEFTSFELDER.map((f) => f.leistungen.map((l) => l.href))));
 pruefe(
-    'Produkte: «Eigene Produkte» (3, mit Gattungsbegriff) und «OneCall AI» (6), Einträge und Pfade exakt',
+    `Produkte: «Eigene Produkte» (${SOLL.produkte['Eigene Produkte'].length}, mit Gattungsbegriff) und «OneCall AI» (6), Einträge und Pfade exakt`,
     JSON.stringify(Object.fromEntries(nav.PRODUKTE_MENUE.map((g) => [g.titel, g.links.map((l) => (l.gattung ? [l.titel, l.href, l.gattung] : [l.titel, l.href]))]))) === JSON.stringify(SOLL.produkte),
     gruppenPaare(nav.PRODUKTE_MENUE),
 );
@@ -216,7 +221,11 @@ pruefe('Texte ohne Zahlen (ausser 3CX, Microsoft 365)', mitZahl.length === 0, mi
 pruefe('Texte ohne Superlative', !texte.some((t) => /\b(beste[nrs]?|führend\w*|top|nr\.?\s*1|einzig\w*|unschlagbar|garantiert|perfekt\w*|weltklasse|marktführer\w*|schnellste\w*|günstigste\w*)\b/i.test(t)));
 pruefe('Texte ohne ß, ohne Gedankenstriche und ohne Dachmarke Elektro-Tel', !texte.some((t) => /ß|[–—]|Elektro-Tel/i.test(t)));
 const mitBadge = [...new Set(links.filter((l) => l.badge).map((l) => `${l.titel}:${l.badge}`))].sort().join();
-pruefe('Badge «Neu» nur bei OneCall AI und InfraOne Central', mitBadge === 'InfraOne Central:Neu,OneCall AI:Neu' && nav.NEU === 'Neu', mitBadge);
+pruefe(
+    CENTRAL_SICHTBAR ? 'Badge «Neu» nur bei OneCall AI und InfraOne Central' : 'Badge «Neu» nur bei OneCall AI (InfraOne Central ausgeblendet)',
+    mitBadge === (CENTRAL_SICHTBAR ? 'InfraOne Central:Neu,OneCall AI:Neu' : 'OneCall AI:Neu') && nav.NEU === 'Neu',
+    mitBadge,
+);
 pruefe(
     'keine Beschreibungstexte in den Menüdaten (erlaubt: titel, href, badge, icon; gattung nur bei Produkten)',
     links.every((l) => Object.keys(l).every((k) => ['titel', 'href', 'badge', 'icon', 'gattung'].includes(k))) && links.filter((l) => l.gattung).every((l) => nav.PRODUKT_LINKS.includes(l)),
@@ -239,6 +248,8 @@ const ICON_SOLL = {
     'Digital Signage': 'Tv',
     'KI für KMU': 'Sparkles',
     'InfraOne Central': 'Boxes',
+    // [11.12.2026] nur ohne Central (Feld «KI & Automatisierung»), wie «So funktioniert es»
+    'KI-Integration': 'Workflow',
     Funktionen: 'ListChecks',
     'So funktioniert es': 'Workflow',
     Schweizerdeutsch: 'Languages',

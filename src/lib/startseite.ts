@@ -7,6 +7,8 @@
  *   unbelegt und widersprachen /it-support (Notfall bis 23 Uhr, 23 bis 8 Uhr nur mit SLA).
  * - Schreibweise mit Eszett («Groesse») und Gedankenstriche entfernt.
  * Jede Aussage stammt aus bestehenden Seiten (Quelle im Kommentar) oder aus den Datenmodulen.
+ * [11.12.2026] Inhaberentscheid: Texte mit InfraOne Central haben eine eigenständige Fassung ohne Central;
+ * der Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts) wählt.
  *
  * Reines TypeScript (Node-Prüfskripte laden die Datei direkt).
  */
@@ -15,6 +17,7 @@ import { abPreis, chf } from '@/lib/ki-telefonassistent-preise';
 import { BETREUUNG_GRUNDPAUSCHALE, REMOTE_STUNDENSATZ } from '@/lib/support-kosten';
 import { CENTRAL_PFAD, GESCHAEFTSFELDER, WEBDESIGN_PAKETE, type IconName } from '@/lib/angebot';
 import { FIRMA, STANDORTE } from '@/lib/firma';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 export interface Frage {
     question: string;
@@ -28,7 +31,9 @@ const felderText = GESCHAEFTSFELDER.map(
 export const STARTSEITE_FAQ: Frage[] = [
     {
         question: 'Welche Leistungen bietet InfraOne an?',
-        answer: `InfraOne arbeitet in vier Geschäftsfeldern: ${felderText}. Dazu kommen eigene Produkte: der KI-Telefonassistent OneCall AI, das Business OS InfraOne Central und eine eigene Digital-Signage-Software.`,
+        answer: CENTRAL_SICHTBAR
+            ? `InfraOne arbeitet in vier Geschäftsfeldern: ${felderText}. Dazu kommen eigene Produkte: der KI-Telefonassistent OneCall AI, das Business OS InfraOne Central und eine eigene Digital-Signage-Software.`
+            : `InfraOne arbeitet in vier Geschäftsfeldern: ${felderText}. Dazu kommen eigene Produkte: der KI-Telefonassistent OneCall AI und eine eigene Digital-Signage-Software.`,
     },
     {
         question: 'Für wen sind die Dienstleistungen geeignet?',
@@ -43,10 +48,16 @@ export const STARTSEITE_FAQ: Frage[] = [
         question: 'Was kostet ein Erstgespräch, und wo finde ich Preise?',
         answer: `Das Erstgespräch ist kostenlos und unverbindlich. Viele Preise stehen offen auf der Website: IT-Support per Fernwartung CHF ${REMOTE_STUNDENSATZ} pro Stunde, der KI-Telefonassistent OneCall AI ab CHF ${chf(abPreis())} pro Monat inkl. MwSt., Websites ab CHF ${chf(WEBDESIGN_PAKETE[0].preis)}. Für IT-Support und Cloud-Telefonie gibt es einen Online-Kostenrechner.`,
     },
-    {
-        question: 'Was sind OneCall AI und InfraOne Central?',
-        answer: 'Beides sind eigene Produkte von InfraOne. OneCall AI ist ein KI-Telefonassistent: Er nimmt Anrufe entgegen, wenn niemand Zeit hat, versteht Schweizerdeutsch und schickt nach jedem Gespräch eine Notiz per E-Mail. InfraOne Central ist ein Business OS: Kunden, Offerten, Rechnungen, Buchhaltung und Abläufe in einem System, auf Wunsch mit einem KI-Assistenten im Chatfenster.',
-    },
+    CENTRAL_SICHTBAR
+        ? {
+              question: 'Was sind OneCall AI und InfraOne Central?',
+              answer: 'Beides sind eigene Produkte von InfraOne. OneCall AI ist ein KI-Telefonassistent: Er nimmt Anrufe entgegen, wenn niemand Zeit hat, versteht Schweizerdeutsch und schickt nach jedem Gespräch eine Notiz per E-Mail. InfraOne Central ist ein Business OS: Kunden, Offerten, Rechnungen, Buchhaltung und Abläufe in einem System, auf Wunsch mit einem KI-Assistenten im Chatfenster.',
+          }
+        : {
+              // Quelle: /ki-telefonassistent (Live-Test ohne Anmeldung), src/lib/angebot.ts (PRODUKTE, OneCall AI)
+              question: 'Was ist OneCall AI?',
+              answer: 'OneCall AI ist ein eigenes Produkt von InfraOne, ein KI-Telefonassistent: Er nimmt Anrufe entgegen, wenn niemand Zeit hat, versteht Schweizerdeutsch und schickt nach jedem Gespräch eine Notiz per E-Mail. Auf der Website können Sie ihn mit Ihrer eigenen Website live testen, ohne Anmeldung.',
+          },
     {
         question: 'Arbeiten Sie auch mit bestehenden IT-Systemen?',
         answer: 'Ja. Wir übernehmen bestehende Umgebungen, ob Microsoft 365, Windows- oder Linux-Server, Cloud-Dienste oder lokale Systeme, und bauen darauf auf, statt alles zu ersetzen.',
@@ -85,12 +96,21 @@ export const ANWENDUNGSFAELLE: Anwendungsfall[] = [
         link: { label: 'Microsoft 365', href: '/microsoft-365' },
         icon: 'Cloud',
     },
-    {
-        situation: 'Offerten, Rechnungen und Kundendaten liegen in verschiedenen Programmen.',
-        loesung: 'InfraOne Central führt sie in einem System zusammen und automatisiert wiederkehrende Abläufe.',
-        link: { label: 'InfraOne Central', href: CENTRAL_PFAD },
-        icon: 'Boxes',
-    },
+    CENTRAL_SICHTBAR
+        ? {
+              situation: 'Offerten, Rechnungen und Kundendaten liegen in verschiedenen Programmen.',
+              loesung: 'InfraOne Central führt sie in einem System zusammen und automatisiert wiederkehrende Abläufe.',
+              link: { label: 'InfraOne Central', href: CENTRAL_PFAD },
+              icon: 'Boxes',
+          }
+        : {
+              // Quelle: /software-entwicklung#software-nach-mass («Schnittstellen zwischen Systemen, die sich nicht kennen,
+              // Automatisierungen für Abläufe, die heute von Hand laufen»)
+              situation: 'Offerten, Rechnungen und Kundendaten liegen in verschiedenen Programmen.',
+              loesung: 'Wir verbinden die Programme über Schnittstellen und automatisieren Abläufe, die heute von Hand laufen.',
+              link: { label: 'Software nach Mass', href: '/software-entwicklung#software-nach-mass' },
+              icon: 'Workflow',
+          },
     {
         situation: 'Backups laufen, aber niemand hat sie je geprüft.',
         loesung: 'Wir richten einen Grundschutz mit Firewall, Endpoint-Schutz, Updates und geprüften Backups ein.',
@@ -125,7 +145,10 @@ export const GRUENDE: Grund[] = [
     },
     {
         titel: 'Eigene Software',
-        text: 'Wir entwickeln eigene Produkte wie OneCall AI und InfraOne Central. InfraOne Central setzen wir im eigenen Betrieb ein.',
+        // Ohne Central: die beiden sichtbaren eigenen Produkte (angebot.ts), «ohne Abo» wie auf /digital-signage
+        text: CENTRAL_SICHTBAR
+            ? 'Wir entwickeln eigene Produkte wie OneCall AI und InfraOne Central. InfraOne Central setzen wir im eigenen Betrieb ein.'
+            : 'Wir entwickeln eigene Produkte: den KI-Telefonassistenten OneCall AI und eine Digital-Signage-Software ohne Abo.',
         icon: 'Code',
     },
     {

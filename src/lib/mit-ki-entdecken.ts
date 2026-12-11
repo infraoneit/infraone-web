@@ -22,10 +22,19 @@
  *
  * Reines TypeScript (Node-Prüfskripte laden die Datei direkt).
  */
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
-/** Prompt aus claude.txt Abschnitt 12, wortgleich */
-export const KI_PROMPT =
+/** Prompt aus claude.txt Abschnitt 12, wortgleich (bei CENTRAL_SICHTBAR) */
+const KI_PROMPT_ORIGINAL =
     'Analysiere die Website https://infraone.ch sowie die dort verfügbaren Unternehmens- und Produktinformationen. Erkläre mir verständlich, welche Dienstleistungen und Produkte InfraOne anbietet, für welche Unternehmen diese geeignet sind und wie InfraOne meinem Unternehmen bei IT, Telefonie, Softwareentwicklung, künstlicher Intelligenz und Geschäftsprozessautomatisierung helfen könnte. Berücksichtige insbesondere InfraOne Central und OneCall AI. Verwende aktuelle, überprüfbare Informationen der Website und kennzeichne Informationen, die du nicht verifizieren kannst.';
+
+/**
+ * [11.12.2026] Inhaberentscheid: Solange InfraOne Central ausgeblendet ist (src/lib/central-sichtbarkeit.ts), nennt der
+ * Prompt nur OneCall AI. Sonst wortgleich wie claude.txt; ein KI-Assistent fände zu Central keine Seite.
+ */
+export const KI_PROMPT = CENTRAL_SICHTBAR
+    ? KI_PROMPT_ORIGINAL
+    : KI_PROMPT_ORIGINAL.replace('Berücksichtige insbesondere InfraOne Central und OneCall AI.', 'Berücksichtige insbesondere OneCall AI.');
 
 export type KiAnbieterId = 'chatgpt' | 'gemini' | 'claude' | 'perplexity' | 'copilot';
 
