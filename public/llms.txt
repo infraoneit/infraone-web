@@ -52,6 +52,8 @@ AVV: Auftragsverarbeitungsvertrag (AVV) auf Anfrage.
 
 Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zertifizierter Partner), 3CX, Yeastar; Microsoft Teams Integration moeglich.
 
+Alle Telefonie- und Internetpreise inkl. MwSt.
+
 - vPBX Basic (1-10 User): CHF 15.-/Monat (1-5 Benutzer), CHF 25.-/Monat (6-10 Benutzer)
 - vPBX Plus (1-150 User, alle Funktionen inkl.): CHF 25.- bis CHF 135.-/Monat je nach Tier, ab 61 Benutzer auf Anfrage
 - Flatrate Schweiz: CHF 19.-/Monat (1000 Min Festnetz + 200 Min Mobil)
@@ -75,6 +77,8 @@ Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zert
 
 Professioneller IT-Support fuer KMU und Privatpersonen, Remote und Vor-Ort.
 
+Preise exkl. MwSt.
+
 - Telefon- & Remote-Support: ab CHF 145.-/h (Mindestverrechnung 15 Min)
 - Vor-Ort Privatkunden: ab CHF 145.-/h (Mindestverrechnung 30 Min)
 - Vor-Ort Firma / KMU: ab CHF 157.-/h (Mindestverrechnung 30 Min)
@@ -93,6 +97,8 @@ Professioneller IT-Support fuer KMU und Privatpersonen, Remote und Vor-Ort.
 ## Webdesign
 
 Moderne, SEO-optimierte Websites fuer Schweizer Unternehmen. Technologien: Wix, WordPress, Next.js mit Keystatic CMS.
+
+Preise exkl. MwSt.
 
 - Starter-Paket: CHF 990 (bis 5 Seiten, Wix oder WordPress)
 - KMU-Paket: CHF 2'490 (bis 15 Seiten, individuelles Design, Blog)
@@ -124,9 +130,17 @@ Werbebildschirme und Infoscreens ohne monatliche Abo-Kosten.
 
 - [Digital Signage](https://infraone.ch/digital-signage): Werbebildschirme und Infoscreens mit eigener Software infraone-signage, ohne Abo-Kosten.
 
+## Eigene Produkte
+
+Software, die InfraOne selbst entwickelt und betreibt. Uebersicht auf /produkte.
+
+- [Eigene Produkte im Ueberblick](https://infraone.ch/produkte): OneCall AI und Digital Signage mit Ablauf, Preis und Stand.
+- [OneCall AI (KI-Telefonassistent)](https://infraone.ch/ki-telefonassistent): Nimmt Anrufe entgegen und schickt nach jedem Gespraech eine Notiz per E-Mail.
+- [Digital Signage (infraone-signage)](https://infraone.ch/digital-signage): Infoscreens mit lokalem Mini-Server, ab CHF 1'590 einmalig, ohne Abo.
+
 ## Weitere Leistungen
 
-- [Leistungen im Ueberblick](https://infraone.ch/leistungen): Alle IT-Leistungen von InfraOne fuer KMU auf einer Seite.
+- [Leistungen im Ueberblick](https://infraone.ch/leistungen): Alle Leistungen von InfraOne, gegliedert in die vier Geschaeftsfelder.
 - [IT-Netzwerke](https://infraone.ch/it-netzwerke): Planung, Installation und Wartung von Netzwerken (Cisco, Ubiquiti, Fortinet).
 - [IT-Sicherheit](https://infraone.ch/it-sicherheit): Firewall (Fortinet), Endpoint-Schutz (Sophos), Backup (Veeam/Synology), Patch-Management, Sensibilisierung.
 - [Microsoft 365](https://infraone.ch/microsoft-365): Migration, Lizenzberatung, Teams/SharePoint/OneDrive, M365-Backup (Veeam) und Betrieb.
@@ -137,6 +151,8 @@ Werbebildschirme und Infoscreens ohne monatliche Abo-Kosten.
 ## Unternehmen
 
 InfraOne IT Solutions GmbH
+Positionierung: Technologiepartner fuer IT, Software und kuenstliche Intelligenz.
+Vier Geschaeftsfelder: IT & Infrastruktur; Telefonie & Kommunikation; Web & Software; KI & Automatisierung.
 Hauptsitz: Winterthur (Rudolf-Diesel-Strasse 25, 8404 Winterthur)
 Standorte: Winterthur, Schaffhausen, Taegerwilen (Thurgau), Kleinandelfingen
 Gegruendet: 2015
@@ -158,9 +174,12 @@ USPs:
 - [Ueber uns](https://infraone.ch/unternehmen): Team, Geschichte und Philosophie von InfraOne in Winterthur.
 - [Kontakt](https://infraone.ch/kontakt): Vier Standorte (Winterthur, Schaffhausen, Taegerwilen, Kleinandelfingen), Telefon 052 222 18 18.
 - [Partner](https://infraone.ch/partner): Elektrofachbetriebe fuer gemeinsame Projekte und die Hersteller, deren Technik wir einsetzen.
+- [Referenzen und Kundenstimmen](https://infraone.ch/referenzen): Google-Bewertungen und Websites, die InfraOne umgesetzt hat.
+- [Unternehmensinformationen fuer KI-Systeme](https://infraone.ch/ai-information): Fakten, Angebot, Preise und Kontakt auf einer Seite.
 - [Referenz: Schaltkraft AG](https://www.schaltkraft.ch): Elektroinstallationen und Gebaeudetechnik.
 - [Referenz: Elektro-Tel AG](https://www.elektro-tel.ch): Elektro und Telekommunikation.
-- [Referenz: Hoeppli Architektur GmbH](https://winterthur-architekten.netlify.app): Architektur und Planung Winterthur.
+- [Referenz: Apple Property Group AG](https://apple-group.ch): Immobilien, Taegerwilen.
+- [Referenz: LWL-Techniker Schweiz GmbH](https://lwl-techniker.ch): Glasfasertechnik, St. Gallen.
 
 ## Blog
 
@@ -184,4 +203,4 @@ USPs:
 - [Sitemap](https://infraone.ch/sitemap.xml): Alle Seiten mit Aenderungsdatum.
 - [llms-full.txt](https://infraone.ch/llms-full.txt): Ausfuehrliche Fassung dieser Datei.
 
-Aktualisiert: 2026-12-10
+Aktualisiert: 2026-12-11

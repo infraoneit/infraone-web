@@ -262,7 +262,7 @@ export function SupportKostenRechner({
         ];
         if (fixkostenPaket) {
             zeilen.push(
-                `InfraOne-Paket: ${formatCHFGanz(fixkostenPaket.summe)} pro Monat (bei 24 Monaten Laufzeit, zzgl. einmaliger Einrichtung/Portierung)`
+                `InfraOne-Paket: ${formatCHFGanz(fixkostenPaket.summe)} pro Monat inkl. MwSt. (bei 24 Monaten Laufzeit, zzgl. einmaliger Einrichtung/Portierung)`
             );
             if (ersparnis !== null && ersparnis > 0) {
                 zeilen.push(
@@ -1021,6 +1021,8 @@ export function SupportKostenRechner({
                                         <p className="text-3xl md:text-4xl font-bold text-primary mb-4">
                                             {formatCHFGanz(fixkostenPaket.summe)} pro Monat
                                         </p>
+                                        {/* [11.12.2026] Inhaber: Telefonie- und Internetpreise inkl. MwSt. */}
+                                        <p className="-mt-3 mb-4 text-xs text-text-secondary">inkl. MwSt.</p>
                                         <details className="max-w-md mx-auto mb-4 text-left">
                                             <summary className="cursor-pointer text-sm text-primary font-medium text-center list-none">
                                                 Alle Bausteine mit Preisen anzeigen

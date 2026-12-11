@@ -15,6 +15,7 @@ import fs from 'fs';
 import path from 'path';
 import { KI_BASIS, KI_PREISE_PFAD, KI_SEITEN } from '@/components/ki-telefonassistent/seiten';
 import { PREISE_FREIGEGEBEN } from '@/lib/ki-telefonassistent-preise';
+import { CENTRAL_SICHTBAR } from '@/lib/central-sichtbarkeit';
 
 export interface SeitenEintrag {
     url: string;                      // Pfad ab Domain, '' = Startseite
@@ -32,6 +33,10 @@ const SEITEN = 'src/app/(website)';
 const seite = (pfad: string) => `${SEITEN}${pfad}/page.tsx`;
 const KI_INHALTE = 'src/components/ki-telefonassistent/inhalte';
 const KI_PREISE_LIB = 'src/lib/ki-telefonassistent-preise.ts';
+/** [11.12.2026] S2027: zentrale Angebotsdaten (Geschäftsfelder, Produkte, Preisübersicht) */
+const ANGEBOT = 'src/lib/angebot.ts';
+/** Produktseite InfraOne Central (Sitzung B); hier als Text, damit seitenliste.ts frei von angebot.ts bleibt */
+const CENTRAL_PFAD = '/produkte/infraone-central';
 
 /** Slugs aller JSON-Dateien eines Content-Ordners (alphabetisch wie readdirSync) */
 function jsonSlugs(root: string, ordner: string): string[] {
@@ -77,13 +82,41 @@ function kiQuellen(pfad: string): Pick<SeitenEintrag, 'quellen' | 'hauptquelle'>
  */
 export function alleSeiten(root: string = process.cwd()): SeitenEintrag[] {
     // Hauptseiten
+    // [11.12.2026] S2027: Startseite und /leistungen lesen ihre Inhalte aus src/lib/angebot.ts (und startseite.ts)
     const hauptseiten: SeitenEintrag[] = [
-        { url: '', priority: 1.0, changeFrequency: 'weekly', quellen: [seite(''), 'src/components/sections/'], hauptquelle: seite('') },
-        statisch('/leistungen', 0.9, 'weekly'),
+        { url: '', priority: 1.0, changeFrequency: 'weekly', quellen: [seite(''), 'src/components/sections/', ANGEBOT, 'src/lib/startseite.ts'], hauptquelle: seite('') },
+        statisch('/leistungen', 0.9, 'weekly', [ANGEBOT]),
         statisch('/kontakt', 0.9, 'monthly'),
         statisch('/unternehmen', 0.8, 'monthly'),
         statisch('/partner', 0.7, 'monthly'),
         statisch('/blog', 0.8, 'weekly'),
+    ];
+
+    // [11.12.2026] S2027 (Sitzung A): neue Seiten. /produkte/infraone-central (Sitzung B) nur bei CENTRAL_SICHTBAR
+    // (Inhaberentscheid 11.12.2026, src/lib/central-sichtbarkeit.ts) und nur, wenn die Seite existiert;
+    // Erfolgsgeschichten nur mit Freigabe (wie src/lib/erfolgsgeschichten.ts).
+    const s2027: SeitenEintrag[] = [
+        statisch('/produkte', 0.9, 'weekly', [ANGEBOT, KI_PREISE_LIB]),
+        // Priorität und Frequenz wie von Sitzung B gewünscht (S2027-B-central-bericht.md)
+        ...(CENTRAL_SICHTBAR && fs.existsSync(path.join(root, seite(CENTRAL_PFAD))) ? [statisch(CENTRAL_PFAD, 0.8, 'monthly')] : []),
+        statisch('/referenzen', 0.7, 'monthly', [
+            'src/lib/referenzen.ts',
+            'src/data/testimonials.ts',
+            ...(fs.existsSync(path.join(root, 'content/erfolgsgeschichten')) ? ['content/erfolgsgeschichten/'] : []),
+        ]),
+        ...jsonSlugs(root, 'content/erfolgsgeschichten')
+            .filter((slug) => {
+                try {
+                    return JSON.parse(fs.readFileSync(path.join(root, 'content/erfolgsgeschichten', `${slug}.json`), 'utf8')).freigabe === true;
+                } catch {
+                    return false;
+                }
+            })
+            .map((slug): SeitenEintrag => {
+                const json = `content/erfolgsgeschichten/${slug}.json`;
+                return { url: `/referenzen/${slug}`, priority: 0.6, changeFrequency: 'yearly', quellen: [json, `${SEITEN}/referenzen/[slug]/page.tsx`], hauptquelle: json };
+            }),
+        statisch('/ai-information', 0.5, 'monthly', [ANGEBOT, 'src/lib/firma.ts', 'src/lib/startseite.ts', KI_PREISE_LIB, 'src/lib/telefonie-paket.ts', 'src/lib/support-kosten.ts']),
     ];
 
     // Service-Hubs (ohne /telefonie — Weiterleitung auf /cloud-telefonie)
@@ -135,5 +168,5 @@ export function alleSeiten(root: string = process.cwd()): SeitenEintrag[] {
         statisch('/agb', 0.3, 'yearly'),
     ];
 
-    return [...hauptseiten, ...hubs, ...varianten, ...kiSeiten, ...regionen('webdesign'), ...regionen('it-support'), ...regionen('cloud-telefonie'), ...blog, ...recht];
+    return [...hauptseiten, ...hubs, ...varianten, ...kiSeiten, ...regionen('webdesign'), ...regionen('it-support'), ...regionen('cloud-telefonie'), ...blog, ...recht, ...s2027];
 }

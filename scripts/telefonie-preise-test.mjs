@@ -199,7 +199,10 @@ const kiDateien = [
     'public/llms.txt',
     'public/llms-full.txt',
 ];
-for (const d of kiDateien) pruefe(`KI: kein «exkl. MwSt.» mehr in ${d}`, !/exkl\. MwSt/.test(lies(d)));
+// [11.12.2026] Inhaber: nur KI-Telefonassistent und Cloud-Telefonie sind inkl. MwSt.; IT-Support, Webdesign und Signage
+// stehen in llms*.txt jetzt ausdrücklich mit «exkl. MwSt.». In diesen zwei Dateien zählen darum nur die Zeilen zum KI-Assistenten.
+const nurKiZeilen = (d, t) => (/llms/.test(d) ? t.split('\n').filter((z) => /KI-Telefonassistent|OneCall|Gespraechsminute|Lite CHF 49/.test(z)).join('\n') : t);
+for (const d of kiDateien) pruefe(`KI: kein «exkl. MwSt.» mehr in ${d}${/llms/.test(d) ? ' (Zeilen zum KI-Assistenten)' : ''}`, !/exkl\. MwSt/.test(nurKiZeilen(d, lies(d))));
 pruefe('KI: JSON-LD valueAddedTaxIncluded true', /valueAddedTaxIncluded: true/.test(lies('src/lib/seo/schema.ts')) && !/valueAddedTaxIncluded: false/.test(lies('src/lib/seo/schema.ts')));
 {
     const preise = lies('src/components/ki-telefonassistent/Preise.tsx');

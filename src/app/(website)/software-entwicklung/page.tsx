@@ -26,16 +26,20 @@ export const metadata: Metadata = {
 
 const angebote = [
     {
+        // [10.12.2026] S2027: Anker für Navigation und Startseite (Geschäftsfelder «Web & Software», «KI & Automatisierung»)
+        id: 'ki-potenzialanalyse',
         icon: <Sparkles className="w-8 h-8" />,
         title: 'KI-Potenzialanalyse',
         text: 'Wir schauen uns Ihre Abläufe an und zeigen, wo KI wirklich Zeit spart – und wo nicht. Sie bekommen eine ehrliche Einschätzung mit konkreten nächsten Schritten statt einer Folienschlacht. Beratung zu CHF 200 pro Stunde, Umfang vorher klar abgemacht.',
     },
     {
+        id: 'ki-integration',
         icon: <Workflow className="w-8 h-8" />,
         title: 'KI in bestehende Abläufe einbauen',
         text: 'Der grösste Nutzen liegt selten in neuen Werkzeugen, sondern darin, die bestehenden schlauer zu machen: Dokumente, die sich selbst ablegen. E-Mails, die vorsortiert ankommen. Ein Assistent, der Fragen zu Ihren eigenen Unterlagen beantwortet – ohne dass Ihre Daten das Haus verlassen. Wir richten das ein, schulen Ihr Team und bleiben ansprechbar.',
     },
     {
+        id: 'software-nach-mass',
         icon: <Code className="w-8 h-8" />,
         title: 'Software nach Mass',
         text: 'Wenn Standardsoftware nicht passt, bauen wir Ihre: Weberweiterungen, Schnittstellen zwischen Systemen, die sich nicht kennen, Automatisierungen für Abläufe, die heute von Hand laufen – mit KI, wo sie hilft, und ohne, wo sie nur Etikett wäre.',
@@ -135,7 +139,7 @@ export default function SoftwareEntwicklungPage() {
                                     <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
                                         {angebot.icon}
                                     </div>
-                                    <h2 className="text-xl font-bold text-text-primary mb-4">
+                                    <h2 id={angebot.id} className="text-xl font-bold text-text-primary mb-4 scroll-mt-32">
                                         {angebot.title}
                                     </h2>
                                     <p className="text-text-secondary leading-relaxed">

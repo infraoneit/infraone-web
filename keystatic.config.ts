@@ -1,4 +1,5 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
+import { CENTRAL_SICHTBAR } from './src/lib/central-sichtbarkeit';
 
 export default config({
     storage: {
@@ -547,6 +548,87 @@ export default config({
                 rating: fields.integer({ label: 'Sterne (1-5)', defaultValue: 5 }),
                 service: fields.text({ label: 'Zugehoeriger Service' }),
                 date: fields.date({ label: 'Datum' }),
+            },
+        }),
+
+        // =====================================================
+        // ERFOLGSGESCHICHTEN (S2027, /referenzen)
+        // Erscheinen nur mit Häkchen «Freigabe». Anleitung: Anleitungen → «Erfolgsgeschichten erfassen».
+        // =====================================================
+        erfolgsgeschichten: collection({
+            label: 'Erfolgsgeschichten (Referenzen)',
+            slugField: 'titel',
+            path: 'content/erfolgsgeschichten/*',
+            format: { data: 'json' },
+            columns: ['titel', 'kunde'],
+            schema: {
+                titel: fields.slug({
+                    name: {
+                        label: 'Titel',
+                        description: 'Kurz und konkret, z. B. «Neue Telefonanlage für ein Treuhandbüro». Ergibt die Adresse /referenzen/<titel>.',
+                        validation: { isRequired: true },
+                    },
+                }),
+                freigabe: fields.checkbox({
+                    label: 'Kunde hat die Veröffentlichung freigegeben',
+                    description: 'Ohne dieses Häkchen erscheint die Geschichte nirgends auf der Website. Nur setzen, wenn die Freigabe schriftlich vorliegt.',
+                    defaultValue: false,
+                }),
+                kunde: fields.text({
+                    label: 'Kunde',
+                    description: 'Firmenname, wie der Kunde genannt werden will. Leer lassen, wenn nur die Branche erscheinen soll.',
+                }),
+                branche: fields.text({ label: 'Branche', validation: { isRequired: true } }),
+                region: fields.text({ label: 'Ort oder Region', description: 'z. B. «Winterthur» (optional)' }),
+                leistungen: fields.multiselect({
+                    label: 'Leistungen und Produkte',
+                    options: [
+                        { label: 'IT-Support', value: '/it-support' },
+                        { label: 'IT-Systeme & Netzwerke', value: '/it-netzwerke' },
+                        { label: 'IT-Sicherheit', value: '/it-sicherheit' },
+                        { label: 'Microsoft 365', value: '/microsoft-365' },
+                        { label: 'WLAN', value: '/wlan' },
+                        { label: 'Videoüberwachung', value: '/videoueberwachung' },
+                        { label: 'Cloud-Telefonie', value: '/cloud-telefonie' },
+                        { label: 'Microsoft Teams Telefonie', value: '/cloud-telefonie/ms-teams' },
+                        { label: 'OneCall AI', value: '/ki-telefonassistent' },
+                        { label: 'Webdesign', value: '/webdesign' },
+                        { label: 'Software nach Mass', value: '/software-entwicklung#software-nach-mass' },
+                        { label: 'KI für KMU', value: '/software-entwicklung' },
+                        { label: 'Digital Signage', value: '/digital-signage' },
+                        // [11.12.2026] Inhaberentscheid: nur bei CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts)
+                        ...(CENTRAL_SICHTBAR ? [{ label: 'InfraOne Central', value: '/produkte/infraone-central' }] : []),
+                    ],
+                }),
+                datum: fields.date({ label: 'Abschluss des Projekts', validation: { isRequired: true } }),
+                kurzfassung: fields.text({
+                    label: 'Kurzfassung',
+                    description: 'Ein bis zwei Sätze für die Übersicht.',
+                    multiline: true,
+                    validation: { isRequired: true },
+                }),
+                ausgangslage: fields.text({ label: 'Ausgangslage', multiline: true, validation: { isRequired: true } }),
+                problem: fields.text({ label: 'Problem / Herausforderung', multiline: true, validation: { isRequired: true } }),
+                umsetzung: fields.text({ label: 'Umsetzung', multiline: true, validation: { isRequired: true } }),
+                technologien: fields.array(fields.text({ label: 'Technologie' }), {
+                    label: 'Eingesetzte Technologien',
+                    itemLabel: (p) => p.value || 'Technologie',
+                }),
+                ergebnis: fields.text({
+                    label: 'Ergebnis',
+                    description: 'Nur Zahlen, die belegt sind (z. B. vom Kunden bestätigt).',
+                    multiline: true,
+                    validation: { isRequired: true },
+                }),
+                zitat: fields.text({ label: 'Zitat des Kunden (optional, wörtlich)', multiline: true }),
+                zitatVon: fields.text({ label: 'Zitat von (Name, Funktion)' }),
+                bild: fields.image({
+                    label: 'Bild (optional)',
+                    description: 'Echtes Foto oder Bildschirmfoto, kein generisches Bild.',
+                    directory: 'public/images/erfolgsgeschichten',
+                    publicPath: '/images/erfolgsgeschichten/',
+                }),
+                bildAlt: fields.text({ label: 'Bildbeschreibung (Alt-Text)' }),
             },
         }),
 

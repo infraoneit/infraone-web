@@ -1,114 +1,54 @@
 'use client';
 
 /**
- * Header mit schlichten Dropdowns (AUFTRAG-113, Kompromiss zwischen Live-Stand und AUFTRAG-100/110).
+ * Header mit schlichten Dropdowns.
  *
- * Desktop (ab lg): Leistungen ▾ · KI-Telefonassistent ▾ (Badge «Neu») · IT-Support · Cloud-Telefonie ▾
- * · Unternehmen ▾. Jedes Dropdown liegt direkt unter seinem Knopf (höchstens zwei schmale Spalten,
- * keine Panels über die ganze Breite, kein Schleier, keine Beschreibungen oder Karten).
- * [31.10.2026] AUFTRAG-114: Einträge in Dropdowns und im mobilen Akkordeon mit Icon (16 px, vor dem Text,
- * aria-hidden); die Leistenknöpfe selbst bleiben ohne Icon. Zuordnung Name → Komponente in NAV_ICONS.
- * «Cloud-Telefonie» bleibt wie live ein Link auf /cloud-telefonie; das Dropdown öffnet per Hover,
- * über den Pfeil-Knopf daneben oder mit Pfeil runter.
+ * [10.12.2026] S2027 (Sitzung A, claude.txt Abschnitt 7): Leiste Leistungen ▾ · Produkte ▾ · IT-Support ·
+ * Referenzen · Unternehmen ▾ · CTA. «Leistungen» zeigt die vier Geschäftsfelder als vier Gruppen in zwei
+ * schmalen Spalten (Überschrift verlinkt den Abschnitt auf /leistungen), «Produkte» die eigenen Produkte
+ * mit Gattungsbegriff und die wichtigsten Unterseiten von OneCall AI samt Knopf «KI-Anruf testen».
+ * Daten: navigation.ts (aus src/lib/angebot.ts); Icons: nav-icons.tsx.
+ * Weiter wie AUFTRAG-113/114: Dropdowns direkt unter dem Knopf, höchstens zwei Spalten, keine Panels über
+ * die ganze Breite, kein Schleier; Icons vor den Einträgen, Leistenknöpfe ohne Icon.
  * Bedienung (wie AUFTRAG-100): Hover nur mit der Maus und kurzer Absicht-Verzögerung, Klick/Enter/
  * Leertaste schaltet, Pfeil runter öffnet und springt auf den ersten Link, Escape schliesst und gibt
  * den Fokus zurück, Verlassen (Maus oder Fokus) schliesst. Keine Fokusfalle. Alle Dropdowns bleiben
  * im DOM (Links für Crawler), geschlossen sind sie unsichtbar.
  *
- * Mobil: Vollbild-Overlay mit Akkordeon in derselben Reihenfolge wie die Leiste, darunter wie bisher
- * die Hervorhebung «KI-Anruf testen» und der CTA.
+ * Mobil: Vollbild-Overlay mit Akkordeon in derselben Reihenfolge wie die Leiste, darunter die Karte
+ * «KI-Anruf testen» und der CTA. Neu: Anruf-Knopf in der mobilen Kopfzeile (claude.txt Abschnitt 9,
+ * Kontakt direkt erreichbar), 48 px Trefferfläche.
  */
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-    ArrowRight,
-    AudioLines,
-    Building2,
-    ChevronDown,
-    CircleHelp,
-    Cloud,
-    Code,
-    Handshake,
-    Headset,
-    Languages,
-    LayoutGrid,
-    ListChecks,
-    Mail,
-    Menu,
-    Newspaper,
-    Palette,
-    Phone,
-    PhoneCall,
-    PhoneForwarded,
-    Router,
-    Server,
-    ShieldCheck,
-    Tag,
-    Tv,
-    Users,
-    Video,
-    Wifi,
-    Workflow,
-    X,
-    type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, ChevronDown, Mail, Menu, Phone, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import styles from './Header.module.css';
 import {
-    aktivePanelId,
-    CLOUD_TELEFONIE,
-    CLOUD_TELEFONIE_HREF,
+    aktiverEintrag,
     ERSTGESPRAECH,
     IT_SUPPORT,
     KI_KARTE,
-    KI_MENUE,
     LEISTUNGEN,
+    LEISTUNGEN_SPALTEN,
     LEISTUNGEN_UEBERSICHT,
     NEU,
     pfadVon,
+    PRODUKTE_MENUE,
+    PRODUKTE_UEBERSICHT,
+    REFERENZEN,
     UNTERNEHMEN,
     type NavGruppe,
     type NavIconName,
     type NavLink,
     type PanelId,
 } from './navigation';
-
-/**
- * AUFTRAG-114: Icon-Name (navigation.ts) → lucide-Komponente. Bewusst ein explizites Objekt
- * (kein `import * as`), damit nur diese Icons im Bundle landen; Record<NavIconName, …> erzwingt,
- * dass jeder in navigation.ts zulässige Name hier eine Komponente hat.
- */
-const NAV_ICONS: Record<NavIconName, LucideIcon> = {
-    Headset,
-    Server,
-    ShieldCheck,
-    Cloud,
-    Wifi,
-    Video,
-    Phone,
-    AudioLines,
-    Palette,
-    Tv,
-    Code,
-    ListChecks,
-    Workflow,
-    Languages,
-    Tag,
-    LayoutGrid,
-    Building2,
-    CircleHelp,
-    PhoneForwarded,
-    Users,
-    Router,
-    Handshake,
-    Newspaper,
-    Mail,
-    PhoneCall,
-};
+import { NAV_ICONS } from './nav-icons';
+import { FIRMA } from '@/lib/firma';
 
 /** Icon vor einem Menüeintrag: 16 px, gedämpftes Grün, beim Überfahren volles Grün (AUFTRAG-114) */
 function NavIcon({ name, className = 'text-primary/70 group-hover:text-primary' }: { name?: NavIconName; className?: string }) {
@@ -268,7 +208,7 @@ export function Header() {
         setOffen(null);
     };
 
-    const aktiv = aktivePanelId(pathname);
+    const aktiv = aktiverEintrag(pathname);
     const istAktuell = (href: string) => (href.includes('#') ? false : pfadVon(href) === pathname);
 
     /* ---------- Bausteine Desktop ---------- */
@@ -281,27 +221,58 @@ export function Header() {
             className="group flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-text-primary transition-colors hover:bg-surface hover:text-primary focus-visible:bg-surface aria-[current=page]:bg-surface aria-[current=page]:text-primary-hover dark:aria-[current=page]:text-primary"
         >
             <NavIcon name={l.icon} />
-            {l.titel}
-            {l.badge && <NeuBadge />}
+            {l.gattung ? (
+                <span className="flex min-w-0 flex-col leading-tight">
+                    <span className="flex items-center gap-2">
+                        {l.titel}
+                        {l.badge && <NeuBadge />}
+                    </span>
+                    <span className="text-[0.8125rem] font-normal text-text-secondary">{l.gattung}</span>
+                </span>
+            ) : (
+                <>
+                    {l.titel}
+                    {l.badge && <NeuBadge />}
+                </>
+            )}
         </Link>
+    );
+
+    /** Überschrift einer Gruppe: mit href als dezenter Link (Abschnitt der Übersichtsseite) */
+    const gruppenTitel = (g: NavGruppe, idPrefix: string) =>
+        g.href ? (
+            <Link id={`${idPrefix}${g.id}`} href={g.href} onClick={schliessen} className="block rounded-md px-3 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-text-secondary transition-colors hover:text-primary">
+                {g.titel}
+            </Link>
+        ) : (
+            <p id={`${idPrefix}${g.id}`} className="px-3 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-text-secondary">
+                {g.titel}
+            </p>
+        );
+
+    const gruppe = (g: NavGruppe) => (
+        <div key={g.id} className="min-w-0">
+            {gruppenTitel(g, 'nav-gruppe-')}
+            <ul aria-labelledby={`nav-gruppe-${g.id}`}>
+                {g.links.map((l) => (
+                    <li key={l.href}>{dropdownLink(l)}</li>
+                ))}
+            </ul>
+        </div>
     );
 
     const huelle = (inhalt: ReactNode, breite: string) => (
         <div className={cn('rounded-2xl border border-border bg-card p-2 shadow-[0_24px_44px_-24px_rgba(10,18,10,0.45)] dark:shadow-[0_24px_44px_-20px_rgba(0,0,0,0.8)]', breite)}>{inhalt}</div>
     );
 
-    const zweiSpalten = (gruppen: NavGruppe[]) => (
+    const zweiSpalten = (gruppen: NavGruppe[]) => <div className="grid grid-cols-2 gap-x-2">{gruppen.map(gruppe)}</div>;
+
+    /** Zwei Spalten mit je mehreren Gruppen untereinander (Leistungen: vier Geschäftsfelder) */
+    const spaltenMitGruppen = (spalten: NavGruppe[][]) => (
         <div className="grid grid-cols-2 gap-x-2">
-            {gruppen.map((g) => (
-                <div key={g.id} className="min-w-0">
-                    <p id={`nav-gruppe-${g.id}`} className="px-3 pb-1 pt-1.5 text-[0.8125rem] font-semibold text-text-secondary">
-                        {g.titel}
-                    </p>
-                    <ul aria-labelledby={`nav-gruppe-${g.id}`}>
-                        {g.links.map((l) => (
-                            <li key={l.href}>{dropdownLink(l)}</li>
-                        ))}
-                    </ul>
+            {spalten.map((sp, i) => (
+                <div key={i} className="min-w-0 space-y-2">
+                    {sp.map(gruppe)}
                 </div>
             ))}
         </div>
@@ -326,18 +297,22 @@ export function Header() {
 
     const dropdownLeistungen = huelle(
         <>
-            {zweiSpalten(LEISTUNGEN)}
+            {spaltenMitGruppen(LEISTUNGEN_SPALTEN)}
             {fussLink(LEISTUNGEN_UEBERSICHT)}
         </>,
-        // AUFTRAG-114: breiter wegen der Icons (Einträge bleiben einzeilig), weiterhin ≤ 640 px
+        // Einträge bleiben einzeilig, weiterhin ≤ 640 px (AUFTRAG-113)
         'w-[36rem]',
     );
 
     // AUFTRAG-113: «KI-Anruf testen» als schmaler Knopf in der Fusszeile, keine grosse Karte
-    const dropdownKi = huelle(
+    const dropdownProdukte = huelle(
         <>
-            {zweiSpalten(KI_MENUE)}
-            <div className="mt-1 border-t border-border px-1 pb-1 pt-2">
+            {zweiSpalten(PRODUKTE_MENUE)}
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border px-1 pb-1 pt-2">
+                <Link href={PRODUKTE_UEBERSICHT.href} onClick={schliessen} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-text-primary transition-colors hover:bg-surface hover:text-primary">
+                    {PRODUKTE_UEBERSICHT.titel}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                </Link>
                 <Link
                     href={KI_KARTE.href}
                     onClick={schliessen}
@@ -350,11 +325,10 @@ export function Header() {
                 </Link>
             </div>
         </>,
-        // AUFTRAG-114: breiter wegen der Icons, weiterhin ≤ 640 px
-        'w-[34rem]',
+        // Produktnamen mit Gattungsbegriff zweizeilig, weiterhin ≤ 640 px
+        'w-[35rem]',
     );
 
-    const dropdownCloud = huelle(eineSpalte(CLOUD_TELEFONIE), 'w-72');
     const dropdownUnternehmen = huelle(eineSpalte(UNTERNEHMEN), 'w-56');
 
     const knopfKlasse = (id: PanelId) =>
@@ -435,6 +409,22 @@ export function Header() {
         </li>
     );
 
+    /** Direktlink in der Leiste (IT-Support, Referenzen) */
+    const direktLink = (l: NavLink, istAktiv: boolean) => (
+        <li data-leiste={l.titel} className="flex items-center" onPointerEnter={mausRein(null)}>
+            <Link
+                href={l.href}
+                aria-current={pathname === l.href ? 'page' : undefined}
+                className={cn(
+                    'flex h-10 items-center whitespace-nowrap rounded-lg px-2 text-[0.875rem] font-medium text-text-primary transition-colors hover:bg-surface hover:text-primary xl:px-3.5 xl:text-[0.9375rem]',
+                    istAktiv && 'text-primary-hover dark:text-primary',
+                )}
+            >
+                {l.titel}
+            </Link>
+        </li>
+    );
+
     /* ---------- Mobil ---------- */
 
     const mobilSchliessen = () => setMobilOffen(false);
@@ -472,7 +462,10 @@ export function Header() {
             className="group flex min-h-12 items-center gap-2 rounded-xl px-3 py-1.5 text-base font-medium text-text-primary transition-colors hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:text-primary-hover dark:aria-[current=page]:text-primary"
         >
             <NavIcon name={l.icon} />
-            <span className="min-w-0">{l.titel}</span>
+            <span className="min-w-0">
+                {l.titel}
+                {l.gattung && <span className="ml-1.5 text-sm font-normal text-text-secondary">{l.gattung}</span>}
+            </span>
             {l.badge && <NeuBadge />}
         </Link>
     );
@@ -498,6 +491,17 @@ export function Header() {
                 </Link>
             )}
         </div>
+    );
+
+    const mobilDirekt = (l: NavLink) => (
+        <Link
+            href={l.href}
+            onClick={mobilSchliessen}
+            aria-current={pathname === l.href ? 'page' : undefined}
+            className="flex min-h-14 items-center py-3 text-lg font-semibold text-text-primary aria-[current=page]:text-primary-hover dark:aria-[current=page]:text-primary"
+        >
+            {l.titel}
+        </Link>
     );
 
     const mobilListe = (links: NavLink[]) => (
@@ -580,25 +584,13 @@ export function Header() {
                             />
                         </Link>
 
-                        {/* Desktop: Leiste mit schlichten Dropdowns (AUFTRAG-113) */}
+                        {/* Desktop: Leiste mit schlichten Dropdowns (AUFTRAG-113, Struktur S2027) */}
                         <nav ref={navRef} aria-label="Hauptnavigation" className="hidden lg:block h-full">
                             <ul className="flex h-full items-stretch gap-0 xl:gap-1">
                                 {ausloeser('leistungen', 'Leistungen', dropdownLeistungen)}
-                                {/* AUFTRAG-113: markant mit Badge «Neu»; bei 1024 px kurz «KI-Assistent» (wie AUFTRAG-110) */}
-                                {ausloeser('ki', 'KI-Telefonassistent', dropdownKi, { badge: true, kurz: 'KI-Assistent' })}
-                                <li data-leiste={IT_SUPPORT.titel} className="flex items-center" onPointerEnter={mausRein(null)}>
-                                    <Link
-                                        href={IT_SUPPORT.href}
-                                        aria-current={pathname === IT_SUPPORT.href ? 'page' : undefined}
-                                        className={cn(
-                                            'flex h-10 items-center whitespace-nowrap rounded-lg px-2 text-[0.875rem] font-medium text-text-primary transition-colors hover:bg-surface hover:text-primary xl:px-3.5 xl:text-[0.9375rem]',
-                                            aktiv === 'direkt' && 'text-primary-hover dark:text-primary',
-                                        )}
-                                    >
-                                        {IT_SUPPORT.titel}
-                                    </Link>
-                                </li>
-                                {ausloeser('cloud', 'Cloud-Telefonie', dropdownCloud, { href: CLOUD_TELEFONIE_HREF })}
+                                {ausloeser('produkte', 'Produkte', dropdownProdukte)}
+                                {direktLink(IT_SUPPORT, aktiv === 'it-support')}
+                                {direktLink(REFERENZEN, aktiv === 'referenzen')}
                                 {ausloeser('unternehmen', 'Unternehmen', dropdownUnternehmen)}
                             </ul>
                         </nav>
@@ -616,7 +608,15 @@ export function Header() {
                         </div>
 
                         {/* Mobile Menu Button */}
-                        <div className="flex lg:hidden items-center gap-2 relative z-[110]">
+                        <div className="flex lg:hidden items-center gap-1 relative z-[110]">
+                            {/* S2027: Kontakt direkt erreichbar (claude.txt Abschnitt 9) */}
+                            <a
+                                href={FIRMA.telefonLink}
+                                aria-label={`Anrufen: ${FIRMA.telefon}`}
+                                className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg text-text-primary transition-colors hover:bg-surface hover:text-primary"
+                            >
+                                <Phone className="h-5 w-5" aria-hidden="true" />
+                            </a>
                             <ThemeToggle />
                             <button
                                 id="nav-mobil-knopf"
@@ -645,18 +645,9 @@ export function Header() {
                             <nav aria-label="Hauptnavigation">
                                 <ul className="border-b border-border [&>li:first-child]:border-t-0">
                                     <li className="border-t border-border">{mobilAkkordeon('leistungen', 'Leistungen', mobilGruppen(LEISTUNGEN, LEISTUNGEN_UEBERSICHT))}</li>
-                                    <li className="border-t border-border">{mobilAkkordeon('ki', 'KI-Telefonassistent', mobilGruppen(KI_MENUE), true)}</li>
-                                    <li className="border-t border-border">
-                                        <Link
-                                            href={IT_SUPPORT.href}
-                                            onClick={mobilSchliessen}
-                                            aria-current={pathname === IT_SUPPORT.href ? 'page' : undefined}
-                                            className="flex min-h-14 items-center py-3 text-lg font-semibold text-text-primary aria-[current=page]:text-primary-hover dark:aria-[current=page]:text-primary"
-                                        >
-                                            {IT_SUPPORT.titel}
-                                        </Link>
-                                    </li>
-                                    <li className="border-t border-border">{mobilAkkordeon('cloud', 'Cloud-Telefonie', mobilListe(CLOUD_TELEFONIE))}</li>
+                                    <li className="border-t border-border">{mobilAkkordeon('produkte', 'Produkte', mobilGruppen(PRODUKTE_MENUE, PRODUKTE_UEBERSICHT))}</li>
+                                    <li className="border-t border-border">{mobilDirekt(IT_SUPPORT)}</li>
+                                    <li className="border-t border-border">{mobilDirekt(REFERENZEN)}</li>
                                     <li className="border-t border-border">{mobilAkkordeon('unternehmen', 'Unternehmen', mobilListe(UNTERNEHMEN))}</li>
                                 </ul>
                             </nav>
@@ -671,13 +662,13 @@ export function Header() {
                             </div>
 
                             <div className="mt-8 flex flex-col gap-1 border-t border-border pt-6 text-base text-text-secondary">
-                                <a href="tel:+41522221818" className="flex min-h-11 items-center gap-3 transition-colors hover:text-primary">
+                                <a href={FIRMA.telefonLink} className="flex min-h-11 items-center gap-3 transition-colors hover:text-primary">
                                     <Phone className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-                                    <span>052 222 18 18</span>
+                                    <span>{FIRMA.telefon}</span>
                                 </a>
-                                <a href="mailto:info@infraone.ch" className="flex min-h-11 items-center gap-3 transition-colors hover:text-primary">
+                                <a href={FIRMA.emailLink} className="flex min-h-11 items-center gap-3 transition-colors hover:text-primary">
                                     <Mail className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-                                    <span>info@infraone.ch</span>
+                                    <span>{FIRMA.email}</span>
                                 </a>
                             </div>
                         </div>

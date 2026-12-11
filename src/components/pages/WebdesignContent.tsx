@@ -85,15 +85,19 @@ const references = [
         role: 'Inhaber Elektro-Tel AG',
         image: '/images/webdesign-referenzen/website-referenz-handwerk.jpg',
     },
+    // [11.12.2026] Inhaber: Höppli Architektur entfernt; Apple Property Group und LWL-Techniker ohne Zitat
+    // (keine freigegebene Kundenstimme), Bild = Bildschirmfoto der Startseite vom 11.12.2026
     {
-        name: 'Höppli Architektur GmbH',
-        // Bewusst ohne URL: die Site liegt noch auf einer Netlify-Subdomain (Inhaber-Vorgabe)
-        url: '',
-        description: 'Architektur & Planung, Winterthur',
-        quote: 'Die Website wurde extrem schnell umgesetzt und bringt unsere Projekte genau so zur Geltung, wie wir es uns vorgestellt haben. Klare Gestaltung, einfache Bedienung und ein sehr gutes Preis-Leistungs-Verhältnis. Wir sind rundum zufrieden.',
-        author: 'Peer Höppli',
-        role: 'Gründer',
-        image: '/images/webdesign-referenzen/website-referenz-architektur.jpg',
+        name: 'Apple Property Group AG',
+        url: 'https://apple-group.ch',
+        description: 'Immobilien, Tägerwilen',
+        image: '/images/webdesign-hero-refs/webdesign-ref-apple-group-2026.webp',
+    },
+    {
+        name: 'LWL-Techniker Schweiz GmbH',
+        url: 'https://lwl-techniker.ch',
+        description: 'Glasfasertechnik, St. Gallen',
+        image: '/images/webdesign-hero-refs/webdesign-ref-lwl-techniker-2026.webp',
     },
 ];
 
@@ -214,9 +218,9 @@ function BrowserFrame({ url, children }: { url?: string; children: ReactNode }) 
 const heroReferenzen = {
     schaltkraft: { href: 'https://www.schaltkraft.ch', url: 'schaltkraft.ch', img: '/images/webdesign-hero-refs/webdesign-ref-schaltkraft-2026.webp', alt: 'Referenz: Website Schaltkraft AG' },
     elektrotel: { href: 'https://www.elektro-tel.ch', url: 'elektro-tel.ch', img: '/images/webdesign-hero-refs/webdesign-ref-elektrotel-2026.webp', alt: 'Referenz: Website Elektro-Tel AG' },
-    beertracker: { href: 'https://beertracker.ch', url: 'beertracker.ch', img: '/images/webdesign-hero-refs/webdesign-ref-beertracker-2026.webp', alt: 'Referenz: Website BeerTracker' },
-    // Hoeppli Architektur: bewusst OHNE Link und OHNE URL-Anzeige (Inhaber-Vorgabe, echte URL noch auf Netlify-Subdomain)
-    hoeppli: { img: '/images/webdesign-hero-refs/webdesign-ref-hoeppli-2026.webp', alt: 'Referenz: Website Höppli Architektur' },
+    // [11.12.2026] Inhaber: BeerTracker und Höppli Architektur ersetzt durch LWL-Techniker und Apple Property Group
+    lwlTechniker: { href: 'https://lwl-techniker.ch', url: 'lwl-techniker.ch', img: '/images/webdesign-hero-refs/webdesign-ref-lwl-techniker-2026.webp', alt: 'Referenz: Website LWL-Techniker Schweiz GmbH' },
+    appleGroup: { href: 'https://apple-group.ch', url: 'apple-group.ch', img: '/images/webdesign-hero-refs/webdesign-ref-apple-group-2026.webp', alt: 'Referenz: Website Apple Property Group AG' },
 };
 
 interface WebdesignContentProps {
@@ -338,10 +342,10 @@ export function WebdesignContent({ data, showRegionalLinks = true }: WebdesignCo
                             <AnimatedSection animation="slideUp" delay={0.2} className="hidden lg:block">
                                 <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                                     {/* Positionstausch (Inhaber 11.08.): Schaltkraft ist die Vorzeige-Referenz
-                                        und steht zuvorderst (z-30), Beertracker rueckt nach hinten. */}
-                                    <a href={heroReferenzen.beertracker.href} target="_blank" rel="noopener" className="absolute left-0 top-0 z-10 block w-[62%] -rotate-3 transition-transform duration-300 hover:-translate-y-1 hover:rotate-0">
-                                        <BrowserFrame url={heroReferenzen.beertracker.url}>
-                                            <Image src={heroReferenzen.beertracker.img} alt={heroReferenzen.beertracker.alt} width={800} height={557} className="w-full h-auto" />
+                                        und steht zuvorderst (z-30), die Referenz oben links rueckt nach hinten. */}
+                                    <a href={heroReferenzen.lwlTechniker.href} target="_blank" rel="noopener" className="absolute left-0 top-0 z-10 block w-[62%] -rotate-3 transition-transform duration-300 hover:-translate-y-1 hover:rotate-0">
+                                        <BrowserFrame url={heroReferenzen.lwlTechniker.url}>
+                                            <Image src={heroReferenzen.lwlTechniker.img} alt={heroReferenzen.lwlTechniker.alt} width={800} height={557} className="w-full h-auto" />
                                         </BrowserFrame>
                                     </a>
                                     <a href={heroReferenzen.elektrotel.href} target="_blank" rel="noopener" className="absolute right-0 top-[10%] z-20 block w-[55%] rotate-2 transition-transform duration-300 hover:-translate-y-1 hover:rotate-0">
@@ -354,11 +358,11 @@ export function WebdesignContent({ data, showRegionalLinks = true }: WebdesignCo
                                             <Image src={heroReferenzen.schaltkraft.img} alt={heroReferenzen.schaltkraft.alt} width={800} height={557} className="w-full h-auto" />
                                         </BrowserFrame>
                                     </a>
-                                    <div className="absolute right-[-12%] top-[56%] z-40 w-[52%] -rotate-6">
-                                        <BrowserFrame>
-                                            <Image src={heroReferenzen.hoeppli.img} alt={heroReferenzen.hoeppli.alt} width={800} height={557} className="w-full h-auto" />
+                                    <a href={heroReferenzen.appleGroup.href} target="_blank" rel="noopener" className="absolute right-[-12%] top-[56%] z-40 block w-[52%] -rotate-6 transition-transform duration-300 hover:-translate-y-1 hover:rotate-0">
+                                        <BrowserFrame url={heroReferenzen.appleGroup.url}>
+                                            <Image src={heroReferenzen.appleGroup.img} alt={heroReferenzen.appleGroup.alt} width={800} height={557} className="w-full h-auto" />
                                         </BrowserFrame>
-                                    </div>
+                                    </a>
                                 </div>
                             </AnimatedSection>
                         ) : content.regionalImage ? (
@@ -627,7 +631,8 @@ export function WebdesignContent({ data, showRegionalLinks = true }: WebdesignCo
                         <p className="text-xl text-text-secondary">Projekte, auf die wir stolz sind</p>
                     </AnimatedSection>
 
-                    <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" staggerDelay={0.1}>
+                    {/* [11.12.2026] vier Referenzen: 2 x 2 statt drei Spalten (sonst eine einzelne Karte in der zweiten Reihe) */}
+                    <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6" staggerDelay={0.1}>
                         {references.map((ref, index) => (
                             <StaggerItem key={index}>
                                 <div className="h-full rounded-2xl bg-card border border-border hover:border-primary transition-colors overflow-hidden">
@@ -668,17 +673,19 @@ export function WebdesignContent({ data, showRegionalLinks = true }: WebdesignCo
                                                 <ExternalLink className="w-4 h-4" />
                                             </a>
                                         )}
-                                        <div className="pt-4 border-t border-border">
-                                            <div className="flex gap-1 mb-2">
-                                                {[...Array(5)].map((_, i) => (
-                                                    <Star key={i} className="w-4 h-4 fill-primary text-primary" />
-                                                ))}
+                                        {ref.quote && (
+                                            <div className="pt-4 border-t border-border">
+                                                <div className="flex gap-1 mb-2">
+                                                    {[...Array(5)].map((_, i) => (
+                                                        <Star key={i} className="w-4 h-4 fill-primary text-primary" />
+                                                    ))}
+                                                </div>
+                                                <p className="text-sm text-text-secondary italic mb-2">"{ref.quote}"</p>
+                                                <p className="text-xs text-text-secondary">
+                                                    <span className="font-medium text-text-primary">{ref.author}</span>, {ref.role}
+                                                </p>
                                             </div>
-                                            <p className="text-sm text-text-secondary italic mb-2">"{ref.quote}"</p>
-                                            <p className="text-xs text-text-secondary">
-                                                <span className="font-medium text-text-primary">{ref.author}</span>, {ref.role}
-                                            </p>
-                                        </div>
+                                        )}
                                     </div>
                                 </div>
                             </StaggerItem>

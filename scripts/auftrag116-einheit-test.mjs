@@ -135,7 +135,13 @@ const fixtureUrls = new Set(fixture.map((f) => f.url));
 const istUrls = new Set(ist.map((e) => e.url));
 const fehlen = [...fixtureUrls].filter((u) => !istUrls.has(u));
 const zuviel = [...istUrls].filter((u) => !fixtureUrls.has(u));
-pruefe(`P2a: alleSeiten() — Menge der URLs identisch mit dem Stand 0cdaeff (${istUrls.size} URLs)`, fehlen.length === 0 && zuviel.length === 0 && ist.length === fixture.length, `fehlen: ${fehlen.join(', ')} | zuviel: ${zuviel.join(', ')}`);
+// [11.12.2026] S2027 (Sitzung A): neue Seiten /produkte, /referenzen, /ai-information (und, sobald vorhanden,
+// /produkte/infraone-central aus Sitzung B sowie freigegebene /referenzen/<slug>) stehen bewusst AM ENDE der Liste;
+// die 78 Einträge des Stands 0cdaeff bleiben unverändert und in derselben Reihenfolge davor.
+const S2027_NEU = /^https:\/\/infraone\.ch\/(produkte|referenzen|ai-information|produkte\/infraone-central|referenzen\/[a-z0-9-]+)$/;
+const zuvielAlt = zuviel.filter((u) => !S2027_NEU.test(u));
+const neuAmEnde = ist.slice(fixture.length).every((e) => S2027_NEU.test(e.url));
+pruefe(`P2a: alleSeiten() — alle URLs des Stands 0cdaeff, dazu nur die S2027-Seiten am Ende (${istUrls.size} URLs, davon ${zuviel.length} neu)`, fehlen.length === 0 && zuvielAlt.length === 0 && neuAmEnde && ist.length === fixture.length + zuviel.length, `fehlen: ${fehlen.join(', ')} | zuviel: ${zuvielAlt.join(', ')}`);
 const abweichendPF = fixture.filter((f, i) => JSON.stringify(f) !== JSON.stringify(ist[i])).map((f) => f.url);
 pruefe('P2a: Prioritäten, Frequenzen und Reihenfolge wie bisher', abweichendPF.length === 0, abweichendPF.join(', '));
 const fehlendeQuellen = eintraege.flatMap((e) => [...e.quellen, e.hauptquelle].filter((q) => !existsSync(path.join(ROOT, q))).map((q) => `${e.url || '/'}: ${q}`));
@@ -144,7 +150,9 @@ const seitenlisteQuelle = lies('src/lib/seo/seitenliste.ts');
 pruefe('P2a: seitenliste.ts ohne Next-Imports (nur fs/path und reine TS-Module)', !/from ['"]next/.test(seitenlisteQuelle) && /import fs from 'fs'/.test(seitenlisteQuelle) && /import path from 'path'/.test(seitenlisteQuelle));
 const quellenVon = (url) => eintraege.find((e) => e.url === url);
 const SOLL_QUELLEN = {
-    '': [['src/app/(website)/page.tsx', 'src/components/sections/'], 'src/app/(website)/page.tsx'],
+    // [11.12.2026] S2027: Startseite liest Geschäftsfelder, Produkte und Texte aus src/lib/angebot.ts und startseite.ts
+    '': [['src/app/(website)/page.tsx', 'src/components/sections/', 'src/lib/angebot.ts', 'src/lib/startseite.ts'], 'src/app/(website)/page.tsx'],
+    '/ai-information': [['src/app/(website)/ai-information/page.tsx', 'src/lib/angebot.ts', 'src/lib/firma.ts', 'src/lib/startseite.ts', 'src/lib/ki-telefonassistent-preise.ts', 'src/lib/telefonie-paket.ts', 'src/lib/support-kosten.ts'], 'src/app/(website)/ai-information/page.tsx'],
     '/kontakt': [['src/app/(website)/kontakt/page.tsx'], 'src/app/(website)/kontakt/page.tsx'],
     '/datenschutz': [['src/app/(website)/datenschutz/page.tsx', 'src/lib/datenschutz.ts'], 'src/app/(website)/datenschutz/page.tsx'],
     '/ki-telefonassistent': [['src/app/(website)/ki-telefonassistent/page.tsx', 'src/components/ki-telefonassistent/inhalte/faq.ts', 'src/components/ki-telefonassistent/inhalte/anwendungen.ts', 'src/components/ki-telefonassistent/inhalte/branchen.ts', 'src/lib/ki-telefonassistent-preise.ts'], 'src/app/(website)/ki-telefonassistent/page.tsx'],
@@ -210,7 +218,8 @@ pruefe('P2b: package.json «prebuild»: node scripts/lastmod-erfassen.mjs', pkg.
 }
 {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/lastmod-erfassen.mjs')], { cwd: ROOT, encoding: 'utf8' });
-    pruefe('P2b: normaler Lauf → Exit 0, Daten unverändert (Datei bleibt, kein neues «erzeugt»)', r.status === 0 && /lastmod: 78 Seiten aus Git, unverändert/.test(r.stdout ?? ''), norm(r.stdout));
+    // [11.12.2026] S2027: Seitenzahl aus alleSeiten() statt fest 78 (neue Seiten /produkte, /referenzen, /ai-information)
+    pruefe('P2b: normaler Lauf → Exit 0, Daten unverändert (Datei bleibt, kein neues «erzeugt»)', r.status === 0 && new RegExp(`lastmod: ${eintraege.length} Seiten aus Git, unverändert`).test(r.stdout ?? ''), norm(r.stdout));
 }
 const sitemapQuelle = lies('src/app/sitemap.ts');
 pruefe('P2c: sitemap.ts nutzt alleSeiten() und seitenDatum() (lastmod.json), keine gemeinsame Build-Zeit mehr, Warnung bei fehlendem Eintrag', /alleSeiten\(\)/.test(sitemapQuelle) && /seitenDatum\(seite\.url\)/.test(sitemapQuelle) && /new Date\(datum\.geaendert\)/.test(sitemapQuelle) && !/lastModified: currentDate/.test(sitemapQuelle) && /console\.warn\(`sitemap: kein lastmod für /.test(sitemapQuelle));
@@ -223,7 +232,8 @@ const llms = lies('public/llms.txt');
 const kopfSoll = /Kopf wortgleich:\n\n```\n([\s\S]*?)```/.exec(AUFTRAG)?.[1] ?? '';
 pruefe('P1: Kopf (H1 und Blockquote) wortgleich aus dem Auftrag am Dateianfang', !!kopfSoll && llms.startsWith(kopfSoll), kopfSoll.split('\n')[2]);
 const h2 = [...llms.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
-const H2_SOLL = ['KI-Telefonassistent', 'Cloud-Telefonie', 'IT-Support', 'Webdesign', 'Digital Signage', 'Weitere Leistungen', 'Unternehmen', 'Blog', 'Optional'];
+// [11.12.2026] S2027: neuer Abschnitt «Eigene Produkte» (OneCall AI, InfraOne Central, Digital Signage, /produkte) nach Digital Signage
+const H2_SOLL = ['KI-Telefonassistent', 'Cloud-Telefonie', 'IT-Support', 'Webdesign', 'Digital Signage', 'Eigene Produkte', 'Weitere Leistungen', 'Unternehmen', 'Blog', 'Optional'];
 pruefe('P1: Abschnitte in der Reihenfolge des Auftrags', JSON.stringify(h2) === JSON.stringify(H2_SOLL), h2.join(' | '));
 const linkZeilen = [...llms.matchAll(/^- \[([^\]]+)\]\(([^)]+)\)(?::\s*(.*))?$/gm)].map((m) => ({ titel: m[1], url: m[2], text: m[3] ?? '' }));
 pruefe(`P1: ≥ 60 Links im Format «- [Titel](URL): Beschreibung» (${linkZeilen.length})`, linkZeilen.length >= 60);
@@ -245,7 +255,8 @@ pruefe('P1: «Mitarbeiter: 5» entfällt', !/Mitarbeiter: 5/.test(llms));
 const zeilen = llms.split('\n');
 const letzte = zeilen[zeilen.length - 1] === '' ? zeilen[zeilen.length - 2] : zeilen[zeilen.length - 1];
 // [10.12.2026] Preiskorrektur (peoplefone-Modell, iway 45/49, KI-Preise inkl. MwSt.): Datum nachgeführt
-pruefe('P1: letzte Zeile «Aktualisiert: 2026-12-10»', letzte === 'Aktualisiert: 2026-12-10', letzte);
+// [11.12.2026] S2027: Positionierung, Eigene Produkte, /produkte, /referenzen, /ai-information ergänzt
+pruefe('P1: letzte Zeile «Aktualisiert: 2026-12-11»', letzte === 'Aktualisiert: 2026-12-11', letzte);
 pruefe('P1: Anbieter-Satz (A-114, wortgleich) genau 2× in llms.txt, 1× in llms-full.txt', llms.split(anbieter.KI_ANBIETER_LLMS).length - 1 === 2 && lies('public/llms-full.txt').split(anbieter.KI_ANBIETER_LLMS).length - 1 === 1);
 // Fakten und Preise der alten Datei bleiben erhalten
 const alt = ausHead('public/llms.txt');
@@ -258,15 +269,25 @@ pruefe(`P1: alle ${altPreise.length} CHF-Angaben der alten Datei (0cdaeff) unver
 const altPfade = [...new Set(alt.match(/(?<![\w.:/])\/[a-z0-9][a-z0-9/-]*/g) ?? [])].filter((p) => !/^\/(h|Monat|Mt)$/.test(p));
 const pfadeFehlen = altPfade.filter((p) => ![...eigeneLinks].some((u) => u.endsWith(p)) && !llms.includes(` ${p}`));
 pruefe(`P1: alle ${altPfade.length} Pfade der alten Datei als Link (oder im Text) enthalten`, pfadeFehlen.length === 0, pfadeFehlen.join(', '));
-const FAKTEN = ['Rudolf-Diesel-Strasse 25, 8404 Winterthur', 'Taegerwilen (Thurgau)', 'Gegruendet: 2015', 'Bediente Regionen: Winterthur, Zuerich, Thurgau, Schaffhausen, St. Gallen, Aargau, Zug, Luzern, Basel, Bern, Solothurn, Graubuenden', '052 222 18 18', '076 587 50 55', 'info@infraone.ch', 'Rund 100 betreute KMU-Kunden', 'Peoplefone (zertifizierter Partner)', 'Microsoft Teams Integration', 'Next.js mit Keystatic CMS', 'infraone-signage', 'SBB-Verbindungen', 'Schweizweite Installation', 'Remote-Support oft innert 15 Minuten', 'Abrechnung im 15-Minuten-Takt', '2 Testanrufe je Geraet und Tag', 'Zefix', 'Ja, das ist meine Firma', 'Infomaniak, Satigny', 'Keine Tonaufnahme', 'Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald', 'SMS-Bestaetigung an Anrufende', 'Microsoft, Peoplefone, 3CX, Yeastar, Sophos, Fortinet, Lenovo, HPE, VMware, Veeam, Cisco, Ubiquiti, Synology, Milestone, Axis, Hikvision, Wago', 'https://www.schaltkraft.ch', 'https://www.elektro-tel.ch', 'https://winterthur-architekten.netlify.app', 'Hikvision, Axis, Dahua', 'Ubiquiti UniFi, TP-Link Omada', 'Cisco, Ubiquiti, Fortinet', 'Visual Callflow', 'Fax2Mail', 'Mindestverrechnung 15 Min', '17:00-23:00 mit Zuschlag', 'Notfall-Support bis 23:00 Uhr'];
+// [11.12.2026] Inhaber: Referenz Höppli Architektur (winterthur-architekten.netlify.app) entfernt, darum nicht mehr Kernfakt
+const FAKTEN = ['Rudolf-Diesel-Strasse 25, 8404 Winterthur', 'Taegerwilen (Thurgau)', 'Gegruendet: 2015', 'Bediente Regionen: Winterthur, Zuerich, Thurgau, Schaffhausen, St. Gallen, Aargau, Zug, Luzern, Basel, Bern, Solothurn, Graubuenden', '052 222 18 18', '076 587 50 55', 'info@infraone.ch', 'Rund 100 betreute KMU-Kunden', 'Peoplefone (zertifizierter Partner)', 'Microsoft Teams Integration', 'Next.js mit Keystatic CMS', 'infraone-signage', 'SBB-Verbindungen', 'Schweizweite Installation', 'Remote-Support oft innert 15 Minuten', 'Abrechnung im 15-Minuten-Takt', '2 Testanrufe je Geraet und Tag', 'Zefix', 'Ja, das ist meine Firma', 'Infomaniak, Satigny', 'Keine Tonaufnahme', 'Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald', 'SMS-Bestaetigung an Anrufende', 'Microsoft, Peoplefone, 3CX, Yeastar, Sophos, Fortinet, Lenovo, HPE, VMware, Veeam, Cisco, Ubiquiti, Synology, Milestone, Axis, Hikvision, Wago', 'https://www.schaltkraft.ch', 'https://www.elektro-tel.ch', 'Hikvision, Axis, Dahua', 'Ubiquiti UniFi, TP-Link Omada', 'Cisco, Ubiquiti, Fortinet', 'Visual Callflow', 'Fax2Mail', 'Mindestverrechnung 15 Min', '17:00-23:00 mit Zuschlag', 'Notfall-Support bis 23:00 Uhr'];
 const faktenFehlen = FAKTEN.filter((f) => !llms.includes(f));
 pruefe(`P1: ${FAKTEN.length} Kernfakten der alten Datei wörtlich erhalten`, faktenFehlen.length === 0, faktenFehlen.join(' | '));
 // llms-full.txt: nur Kopf (Reihenfolge) und Mitarbeitersatz
 const vollAlt = ausHead('public/llms-full.txt').split('\n');
+// [11.12.2026] S2027: Die Vier-Zeilen-Prüfung gilt für den Stand vor S2027 (Basis ea8a48a). S2027 fügt nur Zeilen ein
+// (Positionierung, Abschnitt 2.5 «Eigene Produkte», drei Adressen); jede Zeile der Basis bleibt in derselben Reihenfolge.
+// [11.12.2026] Inhaber: die Referenzzeile Höppli Architektur ist bewusst entfernt; alle übrigen Zeilen der Basis bleiben
+const ENTFERNT_INHABER = ['- Hoeppli Architektur GmbH, Architektur und Planung Winterthur (https://winterthur-architekten.netlify.app)'];
+const vollBasisGanz = git(['show', 'ea8a48a:public/llms-full.txt']).replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
+const vollBasis = vollBasisGanz.filter((z) => !ENTFERNT_INHABER.includes(z));
 const vollNeu = lies('public/llms-full.txt').replace(/\n$/, '').split('\n');
-const vollDiff = vollNeu.map((z, i) => (z !== vollAlt[i] ? i + 1 : null)).filter(Boolean);
+const vollDiff = vollBasisGanz.map((z, i) => (z !== vollAlt[i] ? i + 1 : null)).filter(Boolean);
 // [10.12.2026] Preiskorrektur: zusätzlich Zeile 69 (Beispielpaket 147) und Zeile 91 (KI-Preise inkl. MwSt.)
-pruefe('P1: llms-full.txt — genau vier Zeilen geändert (Kopf-Spezialgebiete, Mitarbeitersatz, Beispielpaket, KI-Preise inkl. MwSt.), Länge gleich', vollNeu.length === vollAlt.length && JSON.stringify(vollDiff) === JSON.stringify([4, 15, 69, 91]), `geänderte Zeilen: ${vollDiff.join(', ')}`);
+pruefe('P1: llms-full.txt (Basis ea8a48a) — genau vier Zeilen geändert gegenüber 0cdaeff (Kopf-Spezialgebiete, Mitarbeitersatz, Beispielpaket, KI-Preise inkl. MwSt.), Länge gleich', vollBasisGanz.length === vollAlt.length && JSON.stringify(vollDiff) === JSON.stringify([4, 15, 69, 91]), `geänderte Zeilen: ${vollDiff.join(', ')}`);
+let basisZeiger = 0;
+for (const z of vollNeu) if (basisZeiger < vollBasis.length && z === vollBasis[basisZeiger]) basisZeiger++;
+pruefe(`P1: llms-full.txt — S2027 fügt nur ein (${vollNeu.length - vollBasis.length} neue Zeilen), alle ${vollBasis.length} Zeilen der Basis in Reihenfolge erhalten`, basisZeiger === vollBasis.length && vollNeu.length > vollBasis.length, `erhalten bis Zeile ${basisZeiger}`);
 pruefe('P1: llms-full.txt — Kopf mit KI-Telefonassistent zuerst (Reihenfolge wie llms.txt)', vollNeu[3] === '> Spezialgebiete: KI-Telefonassistent fuer Schweizer KMU (versteht und spricht Schweizerdeutsch), Cloud-Telefonie, IT-Support, Webdesign, Digital Signage.', vollNeu[3]);
 pruefe('P1: llms-full.txt — «Das Unternehmen betreut rund 100 KMU-Kunden in der IT-Betreuung in der Deutschschweiz.» wortgleich, «beschaeftigt 5» weg', vollNeu[14].includes('Das Unternehmen betreut rund 100 KMU-Kunden in der IT-Betreuung in der Deutschschweiz.') && !/beschaeftigt 5/.test(vollNeu.join('\n')) && AUFTRAG.includes('«Das Unternehmen betreut rund 100 KMU-Kunden in der\nIT-Betreuung in der Deutschschweiz.»'));
 
@@ -338,7 +359,10 @@ const telefonieZiele = srcDateien.flatMap((p) =>
 pruefe(`P5: «/telefonie» nirgends als Linkziel in src/ (${srcDateien.length} Dateien; Kommentare ausgenommen)`, telefonieZiele.length === 0, telefonieZiele.join(' | '));
 pruefe('P5: Weiterleitung /telefonie → /cloud-telefonie bleibt in next.config.ts', /source: '\/telefonie',\s*destination: '\/cloud-telefonie',\s*permanent: true/.test(lies('next.config.ts')));
 const footer = lies('src/components/layout/Footer.tsx');
-pruefe('P5: Footer — Eintrag «Telefonie & Kommunikation» entfernt, Cloud-Telefonie bleibt', !codeZeilen(footer).some((z) => /Telefonie & Kommunikation/.test(z)) && /\{ label: 'Cloud-Telefonie', href: '\/cloud-telefonie' \}/.test(footer));
+// [11.12.2026] S2027: Der Footer baut seine Leistungsspalten aus src/lib/angebot.ts (GESCHAEFTSFELDER). Absicht von A-116
+// bleibt geprüft: kein Footer-Literal «Telefonie & Kommunikation» mit Ziel /telefonie, Cloud-Telefonie zeigt auf /cloud-telefonie.
+const angebotQuelle = lies('src/lib/angebot.ts');
+pruefe('P5: Footer — kein eigener Eintrag «Telefonie & Kommunikation», Cloud-Telefonie → /cloud-telefonie (S2027: aus angebot.ts)', !codeZeilen(footer).some((z) => /Telefonie & Kommunikation/.test(z)) && /from '@\/lib\/angebot'/.test(footer) && /GESCHAEFTSFELDER/.test(footer) && /\{ titel: 'Cloud-Telefonie', href: '\/cloud-telefonie'/.test(angebotQuelle));
 const navBlock = /```tsx\n(<nav aria-label="IT-Support nach Region"[\s\S]*?)```/.exec(abschnitt('### P5', '### P6'))?.[1] ?? '';
 pruefe('P5: Footer — Regionszeile wortgleich aus dem Auftrag (nav, Überschrift, Trenner, Links)', !!navBlock && norm(footer).includes(norm(navBlock)) && /import \{ Fragment \} from 'react';/.test(footer));
 pruefe('P5: Regionszeile zwischen Linkspalten und unterer Leiste', footer.indexOf('aria-label="IT-Support nach Region"') > footer.indexOf('footerLinks.partnerSites.map') && footer.indexOf('aria-label="IT-Support nach Region"') < footer.indexOf('{/* Bottom Bar */}'));
@@ -354,7 +378,9 @@ const layoutAlt = ausHead('src/app/(website)/layout.tsx').replace(/\r\n/g, '\n')
 pruefe(`P5: Startseiten-Titel wortgleich und ≤ 60 Zeichen (${titelSoll?.length})`, !!titelSoll && layout.includes(`default: "${titelSoll}",`) && titelSoll.length <= 60, titelSoll);
 const ogTw = (t) => [/openGraph: \{[\s\S]*?title: "([^"]+)"/.exec(t)?.[1], /twitter: \{[\s\S]*?title: "([^"]+)"/.exec(t)?.[1]];
 pruefe('P5: openGraph.title und twitter.title unverändert', JSON.stringify(ogTw(layout)) === JSON.stringify(ogTw(layoutAlt)), ogTw(layout).join(' | '));
-pruefe('P5: ServicesSection und /leistungen verlinken /cloud-telefonie', /title: 'Cloud Telefonie',[\s\S]{0,300}href: '\/cloud-telefonie'/.test(lies('src/components/sections/ServicesSection.tsx')) && /title: 'Telefonie & Kommunikation',[\s\S]{0,300}href: '\/cloud-telefonie'/.test(lies('src/app/(website)/leistungen/page.tsx')));
+// [11.12.2026] S2027: Startseite und /leistungen zeigen die Leistungen aus src/lib/angebot.ts (ServicesSection ist nicht
+// mehr auf der Startseite eingebunden; ihre Datei bleibt unverändert und verlinkt weiterhin /cloud-telefonie).
+pruefe('P5: ServicesSection, /leistungen und Startseite verlinken /cloud-telefonie (S2027: /leistungen und Startseite über angebot.ts)', /title: 'Cloud Telefonie',[\s\S]{0,300}href: '\/cloud-telefonie'/.test(lies('src/components/sections/ServicesSection.tsx')) && /GESCHAEFTSFELDER/.test(lies('src/app/(website)/leistungen/page.tsx')) && /GESCHAEFTSFELDER/.test(lies('src/components/sections/home/GeschaeftsfelderSection.tsx')) && /\{ titel: 'Cloud-Telefonie', href: '\/cloud-telefonie'/.test(angebotQuelle));
 
 /* ------------------------------------------------------------------ */
 /* P6 — Entität und hreflang                                            */

@@ -393,7 +393,8 @@ export default function CloudTelefoniePage() {
                             Preisübersicht
                         </h2>
                         <p className="text-text-secondary">
-                            Peoplefone Hosted – monatliche Fixpreise, keine versteckten Kosten
+                            {/* [11.12.2026] Inhaber: Telefonie- und Internetpreise inkl. MwSt. (AGB: sonst exkl.) */}
+                            Peoplefone Hosted: monatliche Fixpreise in CHF inkl. MwSt., keine versteckten Kosten
                         </p>
                     </AnimatedSection>
 
@@ -544,7 +545,7 @@ export default function CloudTelefoniePage() {
                         </p>
                         <div className="inline-flex flex-col items-center bg-white/10 rounded-2xl px-8 py-5">
                             <p className="text-4xl md:text-5xl font-bold">CHF 147.–</p>
-                            <p className="text-sm mt-1">pro Monat, Flatrate inklusive</p>
+                            <p className="text-sm mt-1">pro Monat inkl. MwSt., Flatrate inklusive</p>
                         </div>
                         <p className="mt-4 text-xs">
                             vPBX Plus CHF 55 · Flatrate CH+EU CHF 22 · Rufnummern CHF 15 · Internet CHF 45 · feste IP CHF 10

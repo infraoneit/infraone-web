@@ -1,43 +1,44 @@
+/**
+ * Startseite.
+ *
+ * [11.12.2026] S2027 (Sitzung A, claude.txt Abschnitt 6): neue Reihenfolge
+ * Positionierung (Hero) → vier Geschäftsfelder → eigene Produkte → Anwendungsfälle → Referenzen →
+ * Gründe (+ Partner-Logos) → Häufige Fragen → Kontakt.
+ * Entfallen: zehn gleichwertige Leistungskarten (ServicesSection, ersetzt durch die Geschäftsfelder),
+ * «Warum InfraOne» mit drei allgemeinen Aussagen (AdvantagesSection, ersetzt durch belegbare Gründe),
+ * Promo-Banner (doppelte Handlungsaufforderung zum Kontaktbereich) und Blog-Vorschau (Blog bleibt über
+ * Navigation und Footer erreichbar). Titel und Beschreibung (layout.tsx) bleiben unverändert.
+ * Strukturierte Daten: wie bisher 16 Blöcke; Angebotskatalog jetzt aus src/lib/angebot.ts, FAQ aus
+ * src/lib/startseite.ts (eine Quelle mit der Anzeige).
+ */
 import dynamic from 'next/dynamic';
 import { HeroSection } from '@/components/sections/HeroSection';
-import { 
-  generateWebSiteSchema, 
+import { GeschaeftsfelderSection } from '@/components/sections/home/GeschaeftsfelderSection';
+import { ProdukteSection } from '@/components/sections/home/ProdukteSection';
+import { AnwendungsfaelleSection } from '@/components/sections/home/AnwendungsfaelleSection';
+import { ReferenzenTeaser } from '@/components/sections/home/ReferenzenTeaser';
+import { GruendeSection } from '@/components/sections/home/GruendeSection';
+import { RatgeberSection } from '@/components/sections/home/RatgeberSection';
+import {
+  generateWebSiteSchema,
   generateMainBusinessSchema,
   generateOrganizationSchemaExtended,
   generateContactPageLocalBusinessSchema,
-  generateHomepageOfferCatalogSchema,
   generateHomepageAggregateRatingSchema,
   generateExternalReviewsSchema,
   generateFAQSchema,
   generateBreadcrumbListSchema,
   generateWebPageSchema,
 } from '@/lib/seo/schema';
+import { angebotsKatalogSchema } from '@/lib/seo/angebot-schema';
 import { testimonials } from '@/data/testimonials';
 import { BASE_URL } from '@/lib/constants';
+import { POSITIONIERUNG, STANDORTE } from '@/lib/firma';
+import { STARTSEITE_FAQ } from '@/lib/startseite';
 
-// Lazy Loading fuer Below-the-fold Sections (reduziert initiales Bundle)
-const AdvantagesSection = dynamic(
-  () => import('@/components/sections/AdvantagesSection').then(mod => ({ default: mod.AdvantagesSection })),
-  { ssr: true }
-);
-
+// Lazy Loading fuer Below-the-fold Sections mit Client-Code (reduziert initiales Bundle)
 const PartnerSlider = dynamic(
   () => import('@/components/sections/PartnerSlider').then(mod => ({ default: mod.PartnerSlider })),
-  { ssr: true }
-);
-
-const ServicesSection = dynamic(
-  () => import('@/components/sections/ServicesSection').then(mod => ({ default: mod.ServicesSection })),
-  { ssr: true }
-);
-
-const PromoSection = dynamic(
-  () => import('@/components/sections/PromoSection').then(mod => ({ default: mod.PromoSection })),
-  { ssr: true }
-);
-
-const TestimonialsSection = dynamic(
-  () => import('@/components/sections/TestimonialsSection').then(mod => ({ default: mod.TestimonialsSection })),
   { ssr: true }
 );
 
@@ -51,168 +52,76 @@ const HomepageFAQSection = dynamic(
   { ssr: true }
 );
 
-const BlogPreviewSection = dynamic(
-  () => import('@/components/sections/BlogPreviewSection').then(mod => ({ default: mod.BlogPreviewSection })),
-  { ssr: true }
-);
+// 4 physische Standorte (src/lib/firma.ts)
+const locations = STANDORTE.map((s) => ({ city: s.ort, street: s.strasse, zip: s.plz, isMain: s.hauptsitz, mapUrl: s.karte }));
 
-// 4 physische Standorte
-const locations = [
-  { city: 'Winterthur', street: 'Rudolf-Diesel-Strasse 25', zip: '8404', isMain: true, mapUrl: 'https://maps.app.goo.gl/KZcGeudRfoJSirLA9' },
-  { city: 'Schaffhausen', street: 'Solenbergstrasse 35', zip: '8207', isMain: false, mapUrl: 'https://maps.google.com/?q=Solenbergstrasse+35+8207+Schaffhausen' },
-  { city: 'Tägerwilen', street: 'Bahnhofstrasse 17', zip: '8274', isMain: false, mapUrl: 'https://maps.google.com/?q=Bahnhofstrasse+17+8274+Tägerwilen' },
-  { city: 'Kleinandelfingen', street: 'Einfangstrasse 8', zip: '8451', isMain: false, mapUrl: 'https://maps.google.com/?q=Einfangstrasse+8+8451+Kleinandelfingen' },
-];
-
-// Homepage FAQs (aus HomepageFAQSection)
-const homepageFaqs = [
-  {
-    question: 'Welche Leistungen bietet InfraOne an?',
-    answer: 'Wir sind Ihr Full-Service-IT-Partner: IT-Support & Managed Services, Cloud-Telefonie (3CX, peoplefone), Netzwerke & Server, Videoüberwachung, Webdesign, KI & Software-Entwicklung und Digital Signage. Alles aus einer Hand.'
-  },
-  {
-    question: 'Für wen sind die Dienstleistungen geeignet?',
-    answer: 'Unsere Lösungen richten sich an KMU, Startups, Gewerbebetriebe, Arztpraxen und Privatkunden in Winterthur, Zürich, Schaffhausen, Thurgau, St. Gallen und der gesamten Ostschweiz. Wir betreuen Unternehmen jeder Größe – vom Einzelunternehmen bis zum mittelständischen Betrieb.'
-  },
-  {
-    question: 'Wie schnell können Sie bei IT-Problemen helfen?',
-    answer: 'Bei dringenden IT-Problemen sind wir schnell vor Ort oder remote erreichbar. Unser Support-Team reagiert in der Regel innerhalb von 2–4 Stunden. Für kritische Systeme bieten wir auch 24/7-Notfall-Support an.'
-  },
-  {
-    question: 'Was kostet eine Beratung oder ein Erstgespräch?',
-    answer: 'Das erste Beratungsgespräch ist bei uns immer kostenlos und unverbindlich. Wir analysieren Ihre Anforderungen, besprechen mögliche Lösungen und erstellen Ihnen ein transparentes Angebot – ohne versteckte Kosten.'
-  },
-  {
-    question: 'Arbeiten Sie auch mit bestehenden IT-Systemen?',
-    answer: 'Ja, selbstverständlich. Wir integrieren uns nahtlos in Ihre vorhandene IT-Infrastruktur und arbeiten mit allen gängigen Systemen zusammen. Ob Microsoft, Linux, Cloud-Lösungen oder On-Premise – wir finden die beste Lösung für Ihre Situation.'
-  },
-  {
-    question: 'Wie läuft ein typisches Projekt mit InfraOne ab?',
-    answer: 'Ein Projekt startet immer mit einem kostenlosen Erstgespräch. Danach analysieren wir Ihre Anforderungen, erstellen ein detailliertes Angebot und setzen die Lösung professionell um. Nach dem Go-Live stehen wir Ihnen mit Support und Wartung zur Seite.'
-  },
-];
+function JsonLd({ daten }: { daten: unknown }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(daten) }} />;
+}
 
 export default function HomePage() {
-  // 1. WebSite Schema
+  // 1. WebSite, 2. Organization (erweitert), 3. Hauptsitz (ProfessionalService)
   const websiteSchema = generateWebSiteSchema();
-  
-  // 2. Organization Schema (erweitert mit Social Media)
   const organizationSchema = generateOrganizationSchemaExtended();
-  
-  // 3. Main Business Schema (Winterthur HQ als ProfessionalService)
   const mainBusinessSchema = generateMainBusinessSchema();
-  
-  // 4-7. LocalBusiness Schemas für alle 4 Standorte
+
+  // 4-7. LocalBusiness für alle 4 Standorte
   const localBusinessSchemas = locations.map((location) =>
     generateContactPageLocalBusinessSchema(location, location.city.toLowerCase())
   );
-  
-  // 8. OfferCatalog Schema (Hauptdienstleistungen)
-  const offerCatalogSchema = generateHomepageOfferCatalogSchema();
-  
-  // 9-12. Review Schemas (4 externe Google Reviews)
+
+  // 8. Angebotskatalog: vier Geschäftsfelder und eigene Produkte (aus src/lib/angebot.ts)
+  const offerCatalogSchema = angebotsKatalogSchema();
+
+  // 9-12. Externe Google-Bewertungen, 13. AggregateRating
   const externalReviews = generateExternalReviewsSchema(testimonials);
-  
-  // 13. AggregateRating Schema
   const aggregateRatingSchema = generateHomepageAggregateRatingSchema(testimonials);
-  
-  // 14. FAQ Schema
-  const faqSchema = generateFAQSchema(homepageFaqs);
-  
-  // 15. Breadcrumb Schema
-  const breadcrumbSchema = generateBreadcrumbListSchema([
-    { name: 'Home', url: BASE_URL },
-  ]);
-  
-  // 16. WebPage Schema
+
+  // 14. FAQ (dieselben Fragen wie angezeigt)
+  const faqSchema = generateFAQSchema(STARTSEITE_FAQ);
+
+  // 15. Breadcrumb, 16. WebPage
+  const breadcrumbSchema = generateBreadcrumbListSchema([{ name: 'Home', url: BASE_URL }]);
   const webPageSchema = generateWebPageSchema(
     BASE_URL,
-    'InfraOne IT Solutions - IT-Support, Webdesign & Cloud-Telefonie',
-    'Ihr IT-Partner in der Ostschweiz für IT-Support, Webdesign, Cloud-Telefonie, Netzwerke und mehr.'
+    'InfraOne IT Solutions: Technologiepartner für IT, Software und KI',
+    `${POSITIONIERUNG.satz} IT-Support, Cloud-Telefonie, Webdesign, Software und KI für KMU in Winterthur und der Ostschweiz.`
   );
 
   return (
     <>
-      {/* 1. WebSite Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      
-      {/* 2. Organization Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-      
-      {/* 3. Main Business Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(mainBusinessSchema) }}
-      />
-      
-      {/* 4-7. LocalBusiness Schemas (4 Standorte) */}
+      <JsonLd daten={websiteSchema} />
+      <JsonLd daten={organizationSchema} />
+      <JsonLd daten={mainBusinessSchema} />
       {localBusinessSchemas.map((schema, index) => (
-        <script
-          key={`localbusiness-${index}`}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
+        <JsonLd key={`localbusiness-${index}`} daten={schema} />
       ))}
-      
-      {/* 8. OfferCatalog Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(offerCatalogSchema) }}
-      />
-      
-      {/* 9-12. External Review Schemas (4 Google Reviews) */}
+      <JsonLd daten={offerCatalogSchema} />
       {externalReviews.map((review, index) => (
-        <script
-          key={`review-${index}`}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            ...review
-          }) }}
-        />
+        <JsonLd key={`review-${index}`} daten={{ '@context': 'https://schema.org', ...review }} />
       ))}
-      
-      {/* 13. AggregateRating Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aggregateRatingSchema) }}
-      />
-      
-      {/* 14. FAQ Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      
-      {/* 15. Breadcrumb Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      
-      {/* 16. WebPage Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
-      />
-      
-      {/* Hero Section - sofort laden (above the fold) */}
-      <HeroSection />
+      <JsonLd daten={aggregateRatingSchema} />
+      <JsonLd daten={faqSchema} />
+      <JsonLd daten={breadcrumbSchema} />
+      <JsonLd daten={webPageSchema} />
 
-      {/* Below-the-fold Sections - lazy loaded */}
-      <AdvantagesSection />
+      {/* 1. Positionierung (above the fold, sofort geladen) */}
+      <HeroSection />
+      {/* 2. Vier Geschäftsfelder */}
+      <GeschaeftsfelderSection />
+      {/* 3. Eigene Produkte */}
+      <ProdukteSection />
+      {/* 4. Anwendungsfälle */}
+      <AnwendungsfaelleSection />
+      {/* 5. Referenzen und Kundenstimmen */}
+      <ReferenzenTeaser />
+      {/* 6. Gründe für eine Zusammenarbeit, Technologiepartner */}
+      <GruendeSection />
       <PartnerSlider />
-      <ServicesSection />
-      <PromoSection />
-      <TestimonialsSection />
-      <BlogPreviewSection />
+      {/* 7. Häufige Fragen, Kontakt */}
       <HomepageFAQSection />
+      {/* Drei neueste Blogbeiträge als Textlinks (interne Verlinkung wie bisher) */}
+      <RatgeberSection />
       <ContactSection />
     </>
   );

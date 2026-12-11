@@ -37,7 +37,7 @@ export const globalFaqs = [
     },
     {
         question: 'Gibt es Mindestlaufzeiten oder versteckte Kosten?',
-        answer: 'Die pauschalen Preise pro Benutzerstufe gelten bei einer Laufzeit von 24 Monaten. Einmalig fallen Installation und Portierung an, laufend nur die ausgewiesenen Monatspreise. Alle Preise stehen offen auf dieser Seite: Was hier nicht steht, wird auch nicht verrechnet.'
+        answer: 'Die pauschalen Preise pro Benutzerstufe gelten bei einer Laufzeit von 24 Monaten. Einmalig fallen Installation und Portierung an, laufend nur die ausgewiesenen Monatspreise. Alle Preise verstehen sich inkl. MwSt. und stehen offen auf dieser Seite: Was hier nicht steht, wird auch nicht verrechnet.'
     },
     {
         question: 'Übernehmen Sie auch bestehende Anlagen anderer Anbieter?',

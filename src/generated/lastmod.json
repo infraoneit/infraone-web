@@ -1,13 +1,13 @@
 {
-  "erzeugt": "2026-12-10T23:27:30.282Z",
+  "erzeugt": "2026-12-11T15:47:40.572Z",
   "quelle": "git",
   "seiten": {
     "/": {
-      "geaendert": "2026-11-01T13:45:38+01:00",
+      "geaendert": "2026-12-11T16:47:31+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/leistungen": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-11T16:47:31+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/kontakt": {
@@ -35,11 +35,11 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/cloud-telefonie": {
-      "geaendert": "2026-12-10T17:59:58+01:00",
+      "geaendert": "2026-12-11T10:14:10+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/ki-telefonassistent": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-22T18:26:35+02:00"
     },
     "/digital-signage": {
@@ -67,7 +67,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/software-entwicklung": {
-      "geaendert": "2026-11-01T13:34:12+01:00",
+      "geaendert": "2026-12-11T01:03:09+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/cloud-telefonie/3cx": {
@@ -83,87 +83,87 @@
       "erstellt": "2026-07-06T21:45:01+02:00"
     },
     "/ki-telefonassistent/funktionen": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/so-funktioniert-es": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/schweizerdeutsch": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/preise": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/erreichbarkeit": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/auskunft": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/anliegen-erfassen": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/terminbuchung": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/notfall": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/elektriker": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/sanitaer-heizung": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/arztpraxis": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/treuhand": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/immobilien": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen/garage": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/sicherheit-datenschutz": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/faq": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-12-10T17:59:58+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/vergleich": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/glossar": {
-      "geaendert": "2026-12-11T00:27:17+01:00",
+      "geaendert": "2026-11-01T13:34:12+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/webdesign/aargau": {
@@ -313,6 +313,18 @@
     "/agb": {
       "geaendert": "2026-10-08T16:54:28+02:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
+    },
+    "/produkte": {
+      "geaendert": "2026-12-11T16:47:31+01:00",
+      "erstellt": "2026-12-11T01:03:09+01:00"
+    },
+    "/referenzen": {
+      "geaendert": "2026-12-11T10:14:10+01:00",
+      "erstellt": "2026-12-11T01:03:09+01:00"
+    },
+    "/ai-information": {
+      "geaendert": "2026-12-11T16:47:31+01:00",
+      "erstellt": "2026-12-11T01:03:09+01:00"
     }
   }
 }
