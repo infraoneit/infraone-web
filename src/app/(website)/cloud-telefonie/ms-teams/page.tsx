@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Users, CheckCircle, ArrowRight, Phone, Network, Settings, Layers, Briefcase, Home, MessageSquare, Globe } from 'lucide-react';
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
             'x-default': `${BASE_URL}/cloud-telefonie/ms-teams`, // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/cloud-telefonie/ms-teams', titel: vorlagenTitel('Microsoft Teams Telefonie Schweiz | Direct Routing, Operator Connect, Calling Plan'), beschreibung: 'Microsoft Teams als vollwertige Telefonanlage für Schweizer KMU. Direct Routing über Peoplefone, 3CX-Gateway, Operator Connect oder Calling Plan. Auto Attendant, Call Queue, AI-Captions, native Outlook-Integration. Setup aus Winterthur.' }),
 };
 
 const strengths = [

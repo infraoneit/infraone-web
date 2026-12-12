@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { ServicePageTemplate } from '@/components/templates/ServicePageTemplate';
 import { Ruler, LayoutDashboard, Expand, Headphones } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/wlan', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/wlan', titel: vorlagenTitel('WLAN für Firmen: Ausleuchtung, Installation, Betrieb'), beschreibung: 'Firmen-WLAN für Büro, Werkstatt und Lager: professionelle Ausleuchtung, Installation und Betrieb mit Ubiquiti UniFi und TP-Link Omada. Aus Winterthur.' }),
 };
 
 const features = [

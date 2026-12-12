@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { ServicePageTemplate } from '@/components/templates/ServicePageTemplate';
 import { Tag, Settings, HardDrive, MapPin } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/microsoft-365', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/microsoft-365', titel: vorlagenTitel('Microsoft 365 für KMU: Einrichtung, Migration, Betrieb'), beschreibung: 'Microsoft 365 für Schweizer KMU: Migration ohne Unterbruch, passende Lizenzen, sichere Konfiguration und laufender Betrieb. Betreut aus Winterthur.' }),
 };
 
 const features = [
@@ -157,7 +159,7 @@ const faqs = [
     },
     {
         question: 'Werden unsere Mitarbeitenden geschult?',
-        answer: 'Ja. Zur Einführung gehört eine praxisnahe Einführung in E-Mail, Teams und Dateiablage. Auf Wunsch schulen wir vertieft, abgerechnet nach dem publizierten Stundensatz für Schulungen.',
+        answer: 'Ja. Zur Einrichtung gehört eine praxisnahe Einführung in E-Mail, Teams und Dateiablage. Auf Wunsch schulen wir vertieft, abgerechnet nach dem publizierten Stundensatz für Schulungen.',
     },
     {
         question: 'Was passiert bei einem Austritt eines Mitarbeitenden?',

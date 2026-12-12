@@ -9,6 +9,7 @@
  * eigenständige Texte für OneCall AI und Digital Signage, Kopfnavigation zweispaltig.
  */
 import type { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     title: CENTRAL_SICHTBAR ? 'Eigene Produkte: OneCall AI, InfraOne Central' : 'Eigene Produkte: OneCall AI, Digital Signage',
     description: BESCHREIBUNG,
     alternates: { canonical: URL },
-    openGraph: { title: 'Eigene Produkte von InfraOne', description: BESCHREIBUNG, url: URL },
+    ...seitenOg({ pfad: URL, titel: vorlagenTitel(CENTRAL_SICHTBAR ? 'Eigene Produkte: OneCall AI, InfraOne Central' : 'Eigene Produkte: OneCall AI, Digital Signage'), beschreibung: BESCHREIBUNG }),
 };
 
 export default function ProduktePage() {

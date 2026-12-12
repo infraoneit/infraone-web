@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { ServicePageTemplate } from '@/components/templates/ServicePageTemplate';
 import { ShieldCheck, PackageCheck, Users, FileText } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/it-sicherheit', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/it-sicherheit', titel: vorlagenTitel('IT-Sicherheit für KMU: Schutz, der zum Betrieb passt'), beschreibung: 'IT-Sicherheit für Schweizer KMU: Firewall, Endpoint-Schutz, geprüfte Backups und Updates als betreuter Grundschutz. Beratung und Betrieb aus Winterthur.' }),
 };
 
 const features = [

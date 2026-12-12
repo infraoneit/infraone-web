@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { ServicePageTemplate } from '@/components/templates/ServicePageTemplate';
 import { Puzzle, Headphones, Shield } from 'lucide-react';
 import { 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/it-netzwerke', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/it-netzwerke', titel: vorlagenTitel('IT-Systeme & Netzwerke | IT-Dienstleister Winterthur'), beschreibung: 'Planung, Aufbau & Betreuung moderner IT-Netzwerke für KMU. Stabile IT-Infrastruktur, Cloud-Lösungen, Server & Virtualisierung in Winterthur.' }),
 };
 
 const features = [
@@ -52,20 +54,20 @@ const features = [
 
 const processSteps = [
     {
-        title: 'Wir analysieren dein System',
-        description: 'Wir prüfen deine Netzwerke, Server, Cloud-Umgebung und Sicherheitslösungen – und finden genau die Schwachstellen, die deinen Alltag ausbremsen.',
+        title: 'Wir analysieren Ihr System',
+        description: 'Wir prüfen Ihre Netzwerke, Server, Cloud-Umgebung und Sicherheitslösungen und finden genau die Schwachstellen, die Ihren Alltag ausbremsen.',
     },
     {
-        title: 'Du bekommst ein durchdachtes Konzept',
-        description: 'Ob LAN/WLAN, Cloud, Microsoft 365, Nextcloud, Backup oder Security – wir erstellen einen klaren Plan, der zu deinem Unternehmen und deinem Budget passt.',
+        title: 'Sie erhalten ein durchdachtes Konzept',
+        description: 'Ob LAN/WLAN, Cloud, Microsoft 365, Nextcloud, Backup oder Security: Wir erstellen einen klaren Plan, der zu Ihrem Unternehmen und Ihrem Budget passt.',
     },
     {
         title: 'Wir setzen alles um – professionell und sauber',
-        description: 'Von der Installation über Konfiguration bis zur Dokumentation – wir richten deine Systeme so ein, dass sie stabil laufen und du dich nicht mehr darum kümmern musst.',
+        description: 'Von der Installation über die Konfiguration bis zur Dokumentation: Wir richten Ihre Systeme so ein, dass sie stabil laufen und Sie sich nicht mehr darum kümmern müssen.',
     },
     {
-        title: 'Du wirst begleitet – dauerhaft',
-        description: 'Unsere Hilfe endet nicht nach dem Projekt. Mit Support, Monitoring und regelmässiger Wartung sind wir auch langfristig für dich da.',
+        title: 'Wir begleiten Sie dauerhaft',
+        description: 'Unsere Hilfe endet nicht nach dem Projekt. Mit Support, Monitoring und regelmässiger Wartung sind wir auch langfristig für Sie da.',
     },
 ];
 
@@ -73,12 +75,12 @@ const advantages = [
     {
         icon: <Puzzle className="w-8 h-8" />,
         title: 'Ganzheitliche IT',
-        description: 'Netzwerk, Cloud, Server, Sicherheit – alles unter einem Dach und abgestimmt auf dein Unternehmen.',
+        description: 'Netzwerk, Cloud, Server und Sicherheit: alles unter einem Dach und abgestimmt auf Ihr Unternehmen.',
     },
     {
         icon: <Headphones className="w-8 h-8" />,
         title: 'Persönlicher Support',
-        description: 'Wir sind erreichbar, schnell und kennen deine Systeme. Keine Call-Center, keine Warteschleifen.',
+        description: 'Wir sind erreichbar, schnell und kennen Ihre Systeme. Keine Call-Center, keine Warteschleifen.',
     },
     {
         icon: <Shield className="w-8 h-8" />,
@@ -141,13 +143,13 @@ export default function ITNetzwerkePage() {
                 heroImage="/images/hero_it_network_1768423176860.webp"
                 headline="IT-Systeme & Netzwerke"
                 subheadline="Stabile IT‑Infrastrukturen für Unternehmen"
-                description="Du willst eine IT-Infrastruktur, die einfach läuft? Wir planen, installieren und betreuen sichere Netzwerke, leistungsstarke Clouds, Server und Sicherheitssysteme – alles aus einer Hand."
+                description="Sie möchten eine IT-Infrastruktur, die einfach läuft? Wir planen, installieren und betreuen sichere Netzwerke, leistungsstarke Clouds, Server und Sicherheitssysteme, alles aus einer Hand."
                 features={features}
                 processHeadline="So läuft unsere Zusammenarbeit ab"
                 processSteps={processSteps}
                 advantages={advantages}
                 faqs={itNetzwerkeFaqs}
-                ctaHeadline="Du willst eine stabile IT-Landschaft?"
+                ctaHeadline="Sie möchten eine stabile IT-Landschaft?"
                 ctaButtonLabel="Jetzt Beratung anfordern"
                 ctaButtonHref="/kontakt"
             />

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Phone, Cloud, Globe, Users, Calculator, CheckCircle, ArrowRight, ExternalLink, Shield, Zap, Building2, Settings, Tv, Hash, Mail, Voicemail, Plug, Headphones, LayoutGrid, Clock, CalendarClock, Smartphone, Mic, MessageSquare, AudioLines } from 'lucide-react';
@@ -45,6 +46,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/cloud-telefonie', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/cloud-telefonie', titel: vorlagenTitel('Cloud-Telefonanlagen Schweiz | VoIP für KMU | Peoplefone & 3CX'), beschreibung: 'Cloud-Telefonanlagen für Schweizer KMU mit Peoplefone & 3CX. Komplettpaket für 20 Benutzer CHF 147/Monat inkl. Internet & Flatrate. Support aus Winterthur.' }),
 };
 
 // Vorteile einer Cloud-Telefonanlage

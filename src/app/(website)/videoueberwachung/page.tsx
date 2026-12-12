@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { ServicePageTemplate } from '@/components/templates/ServicePageTemplate';
 import { Eye, Lock, Zap } from 'lucide-react';
 import {
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/videoueberwachung', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/videoueberwachung', titel: vorlagenTitel('Videoüberwachung | Milestone VMS & UniFi Protect Winterthur'), beschreibung: 'Professionelle CCTV-Lösungen mit Milestone VMS, UniFi Protect und Aluha für KMU und Privatkunden. Videoüberwachung Winterthur.' }),
 };
 
 const features = [

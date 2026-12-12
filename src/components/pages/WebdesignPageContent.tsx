@@ -8,7 +8,7 @@ const packages = [
         name: 'Starter',
         price: 'CHF 990',
         description: 'Die perfekte Lösung für Startups und kleine Unternehmen',
-        platform: 'WordPress / Wix',
+        platform: 'Next.js + Keystatic CMS',
         features: [
             'Bis zu 5 Seiten',
             'Responsive Design',
@@ -23,7 +23,7 @@ const packages = [
         name: 'KMU',
         price: 'CHF 2\'990',
         description: 'Für etablierte Unternehmen mit mehr Anforderungen',
-        platform: 'WordPress / Wix',
+        platform: 'Next.js + Keystatic CMS',
         features: [
             'Bis zu 15 Seiten',
             'Individuelles Design',
@@ -190,7 +190,7 @@ export function WebdesignPageContent() {
                                 </div>
                                 <h3 className="text-lg font-bold text-text-primary mb-2">Moderne Technik</h3>
                                 <p className="text-text-secondary text-sm">
-                                    WordPress, Wix oder Next.js – wir wählen die beste Technologie für Ihre Anforderungen.
+                                    Wir bauen jede Website mit Next.js und Keystatic CMS.
                                 </p>
                             </div>
                         </StaggerItem>

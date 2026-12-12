@@ -9,6 +9,7 @@
  * #kostenrechner-betreuung als natives <a>).
  */
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
@@ -67,6 +68,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/it-support', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/it-support', titel: vorlagenTitel('IT-Support Preise: ab CHF 145/h, online berechnen'), beschreibung: 'Alle Preise offen: Remote und vor Ort Privat CHF 145/h, KMU vor Ort CHF 157/h – Kosten in 60 Sekunden online berechnen. IT-Support für KMU & Private in Winterthur, Thurgau, Zürich, Schaffhausen.' }),
 };
 
 // Icon-Mapping für CMS-Daten (erweitert)
@@ -167,7 +169,7 @@ export default async function ITSupportPage() {
         regions: [
             { name: 'IT-Support Winterthur', slug: 'winterthur', description: 'Hauptstandort. Vor Ort innert kurzer Zeit. Anfahrt kostenlos.', isFree: true },
             { name: 'IT-Support Zürich', slug: 'zuerich', description: 'Vor-Ort-Einsätze meist am selben Tag. Remote-Support jederzeit.', isFree: false },
-            { name: 'IT-Support Schaffhausen', slug: 'schaffhausen', description: 'Vor-Ort-Einsätze in der Region Schaffhausen. Anfahrt kostenlos.', isFree: false },
+            { name: 'IT-Support Schaffhausen', slug: 'schaffhausen', description: 'Eigener Standort in Schaffhausen. Vor-Ort-Einsätze in der ganzen Region.', isFree: false },
             { name: 'IT-Support Thurgau', slug: 'thurgau', description: 'Betreuung für Industrie, Gewerbe und Verwaltungen im Thurgau.', isFree: false },
             { name: 'IT-Support St. Gallen', slug: 'st-gallen', description: 'Vor-Ort-Einsätze in der Ostschweiz meist am selben Tag.', isFree: false },
             { name: 'IT-Support Andelfingen', slug: 'andelfingen', description: 'Standort Kleinandelfingen. Anfahrt kostenlos.', isFree: true },

@@ -185,7 +185,7 @@ export const GESCHAEFTSFELDER: Geschaeftsfeld[] = [
         stichworte: ['Website', 'Webanwendung', 'Schnittstellen', 'Infoscreens'],
         icon: 'Code',
         leistungen: [
-            { titel: 'Webdesign', href: '/webdesign', kurz: 'Websites für KMU mit Wix, WordPress oder Next.js, Preise online.', icon: 'Palette', technik: 'WordPress · Wix · Next.js' },
+            { titel: 'Webdesign', href: '/webdesign', kurz: 'Websites für KMU mit Next.js und Keystatic CMS, Preise online.', icon: 'Palette', technik: 'Next.js · Keystatic CMS' },
             { titel: 'Software nach Mass', href: '/software-entwicklung#software-nach-mass', kurz: 'Webanwendungen, Schnittstellen und Automatisierungen, wenn Standardsoftware nicht passt.', icon: 'Code', technik: 'Webanwendungen · Schnittstellen · Automatisierung' },
             { titel: 'Digital Signage', href: '/digital-signage', kurz: 'Werbebildschirme und Infoscreens mit eigener Software, ohne Abo.', icon: 'Tv', technik: 'Eigene Software · Lokal betrieben', produkt: true },
         ],

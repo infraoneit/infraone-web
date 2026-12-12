@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Image from 'next/image';
 import { MapPin, Phone, Mail, Clock, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://infraone.ch/kontakt',
     },
+    ...seitenOg({ pfad: '/kontakt', titel: vorlagenTitel('Kontakt | IT-Support Winterthur anfragen'), beschreibung: 'Kontaktieren Sie InfraOne IT Solutions an 4 Standorten: Winterthur, Schaffhausen, Tägerwilen und Kleinandelfingen. Telefon 052 222 18 18.' }),
 };
 
 // [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px Standorte und Kontaktangaben als schlichte Zeilen mit

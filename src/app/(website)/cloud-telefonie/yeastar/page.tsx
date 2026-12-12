@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Building2, CheckCircle, ArrowRight, Phone, Cloud, Server, Shield, Wrench, Network, Layers, Briefcase, Cpu } from 'lucide-react';
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
             'x-default': `${BASE_URL}/cloud-telefonie/yeastar`, // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/cloud-telefonie/yeastar', titel: vorlagenTitel('Yeastar Telefonanlage Schweiz | S-Serie, P-Serie, Mitel-Migration'), beschreibung: 'Yeastar als IP-Telefonanlage für Schweizer KMU. S-Serie für klassische On-Premise, P-Serie als Cloud-ready Hybrid, Linkus UC-Clients. Spezialität Mitel-Migration mit Weiterverwendung bestehender Endgeräte. Beratung aus Winterthur.' }),
 };
 
 const strengths = [
@@ -63,7 +65,7 @@ const variants = [
     {
         icon: <Cloud className="w-7 h-7" />,
         title: 'Yeastar Cloud',
-        description: 'Gehostete Variante in unserem Schweizer Rechenzentrums-Partner. Monatliche Abrechnung pro Benutzer, schneller Roll-out, automatische Updates und Backups. Funktional identisch zur On-Premise-Box, einfach in der Cloud betrieben. Linkus UC Clients voll funktionsfähig.',
+        description: 'Gehostete Variante bei unserem Schweizer Rechenzentrums-Partner. Monatliche Abrechnung pro Benutzer, schneller Roll-out, automatische Updates und Backups. Funktional identisch zur On-Premise-Box, einfach in der Cloud betrieben. Linkus UC Clients voll funktionsfähig.',
         bestFor: 'KMU 10–50 Benutzer ohne Hardware-Bedürfnis, schnelle Inbetriebnahme, monatliches Pricing bevorzugt',
     },
     {

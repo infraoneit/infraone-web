@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { notFound } from 'next/navigation';
 import { WebdesignContent } from '@/components/pages/WebdesignContent';
 import {
@@ -40,6 +41,11 @@ export async function generateMetadata({ params }: { params: Promise<{ region: s
                 'x-default': data.canonicalUrl || `${BASE_URL}/webdesign/${region}`, // [01.11.2026] AUFTRAG-116: hreflang x-default
             },
         },
+        ...seitenOg({
+            pfad: data.canonicalUrl || `${BASE_URL}/webdesign/${region}`,
+            titel: vorlagenTitel(data.metaTitle || `Webdesign ${data.name}`),
+            beschreibung: data.metaDescription,
+        }),
     };
 }
 
@@ -54,7 +60,7 @@ export default async function WebdesignRegionPage({ params }: { params: Promise<
         : generateWebdesignVirtualSpokeSchema(region, data.name, `${BASE_URL}/#business-winterthur`, data.areaServed);
 
     const productSchemas = generateWebdesignPackageProducts();
-    const offerCatalogSchema = generateOfferCatalogSchema(packages);
+    const offerCatalogSchema = generateOfferCatalogSchema(packages, 'Webdesign-Pakete');
     const spokeFaqs = generateWebdesignSpokeFaqs(data.name, data.hasPhysicalLocation);
     const faqSchema = generateFAQSchema(spokeFaqs);
     const breadcrumbSchema = generateBreadcrumbListSchema([

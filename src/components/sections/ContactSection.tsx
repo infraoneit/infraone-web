@@ -32,7 +32,7 @@ const VALID_SUBJECTS = [
 ];
 
 export function ContactSection({
-    headline = 'Hinterlasse uns eine Nachricht',
+    headline = 'Hinterlassen Sie uns eine Nachricht',
     subheadline = 'Wir melden uns innert einem Arbeitstag – bei Notfällen: 052 222 18 18.',
     id,
 }: ContactSectionProps) {

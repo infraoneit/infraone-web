@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { WebdesignContent } from '@/components/pages/WebdesignContent';
 import { 
     generateWebDesignServiceSchema, 
@@ -13,7 +14,7 @@ import { BASE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
     title: 'Webdesign Schweiz: Preise online, Websites ab CHF 990',
-    description: 'Websites für KMU ab CHF 990 – Preise offen statt Offerten-Poker. Wix, WordPress oder Next.js aus Winterthur, mit echten Referenzen zum Anklicken.',
+    description: 'Websites für KMU ab CHF 990, Preise offen statt Offerten-Poker. Gebaut mit Next.js und Keystatic CMS in Winterthur, mit echten Referenzen zum Anklicken.',
     keywords: ['Webdesign Schweiz', 'Webagentur', 'Website erstellen', 'Homepage', 'SEO Webdesign'],
     alternates: {
         canonical: 'https://infraone.ch/webdesign',
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/webdesign', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/webdesign', titel: vorlagenTitel('Webdesign Schweiz: Preise online, Websites ab CHF 990'), beschreibung: 'Websites für KMU ab CHF 990, Preise offen statt Offerten-Poker. Gebaut mit Next.js und Keystatic CMS in Winterthur, mit echten Referenzen zum Anklicken.' }),
 };
 
 // Webdesign-Pakete für OfferCatalog
@@ -39,7 +41,7 @@ export default function WebdesignPage() {
     const productSchemas = generateWebdesignPackageProducts();
 
     // 3. OfferCatalog Schema
-    const offerCatalogSchema = generateOfferCatalogSchema(packages);
+    const offerCatalogSchema = generateOfferCatalogSchema(packages, 'Webdesign-Pakete');
 
     // 4. FAQ Schema
     const faqSchema = generateFAQSchema(webdesignHubFaqs);

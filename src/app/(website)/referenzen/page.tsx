@@ -9,6 +9,7 @@
  * seitlich wischen, Reihenfolge und Texte unverändert), Abstände wie auf der Startseite. Ab 768 px unverändert.
  */
 import type { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ExternalLink, Star } from 'lucide-react';
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     title: 'Referenzen und Kundenstimmen',
     description: BESCHREIBUNG,
     alternates: { canonical: URL },
-    openGraph: { title: 'Referenzen und Kundenstimmen | InfraOne', description: BESCHREIBUNG, url: URL },
+    ...seitenOg({ pfad: URL, titel: vorlagenTitel('Referenzen und Kundenstimmen'), beschreibung: BESCHREIBUNG }),
 };
 
 export default function ReferenzenPage() {

@@ -17,7 +17,7 @@ Notiz: Erfasst Name, Firma, Anliegen und Rueckrufnummer; Gespraechsnotiz per E-M
 
 Termine und Weiterleitung: Nimmt Terminwuensche auf und meldet sie per E-Mail; Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald; Weiterleitung an eine Person; Notfaelle an eine Notfallnummer melden.
 
-Preise (vom Inhaber freigegeben, AUFTRAG-113): monatliche Pakete, alle Preise inkl. MwSt. (auch Einrichtung und Zusatzminuten), monatlich kuendbar: Lite CHF 49 (100 Gespraechsminuten), Starter CHF 149 (500 Gespraechsminuten), Business CHF 299 (1500 Gespraechsminuten), Enterprise auf Anfrage. Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details auf /ki-telefonassistent/preise.
+Preise: monatliche Pakete, alle Preise inkl. MwSt. (auch Einrichtung und Zusatzminuten), monatlich kuendbar: Lite CHF 49 (100 Gespraechsminuten), Starter CHF 149 (500 Gespraechsminuten), Business CHF 299 (1500 Gespraechsminuten), Enterprise auf Anfrage. Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details auf /ki-telefonassistent/preise.
 
 Demo-Ablauf (Live-Test): Website-Scan und Testanruf ohne Anmeldung und kostenlos; 2 Testanrufe je Geraet und Tag. Voraussetzung: aktiver Eintrag im Schweizer Handelsregister. Ablauf: Website-Scan, dann Pruefung der Firma im Handelsregister (Zefix; bevorzugt ueber die UID im Impressum, sonst ueber den Firmennamen, sonst manuelle Eingabe) mit Bestaetigung "Ja, das ist meine Firma", dann Testanruf. Ohne aktiven Eintrag kein Testanruf; dann persoenliche Vorfuehrung ueber /kontakt.
 
@@ -50,12 +50,12 @@ AVV: Auftragsverarbeitungsvertrag (AVV) auf Anfrage.
 
 ## Cloud-Telefonie
 
-Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone (zertifizierter Partner), 3CX, Yeastar; Microsoft Teams Integration moeglich.
+Wartungsfreie Cloud-Telefonanlagen fuer Schweizer KMU. Partner: Peoplefone, 3CX, Yeastar; Microsoft Teams Integration moeglich.
 
 Alle Telefonie- und Internetpreise inkl. MwSt.
 
 - vPBX Basic (1-10 User): CHF 15.-/Monat (1-5 Benutzer), CHF 25.-/Monat (6-10 Benutzer)
-- vPBX Plus (1-150 User, alle Funktionen inkl.): CHF 25.- bis CHF 135.-/Monat je nach Tier, ab 61 Benutzer auf Anfrage
+- vPBX Plus (alle Funktionen inkl.): CHF 25.- bis CHF 75.-/Monat je nach Benutzerstufe (bis 30 Benutzer), darueber individuelle Offerte
 - Flatrate Schweiz: CHF 19.-/Monat (1000 Min Festnetz + 200 Min Mobil)
 - Flatrate CH+EU: CHF 22.-/Monat (1000 Min Festnetz + 300 Min Mobil)
 - Internet (iway Glasfaser): 1 Gbit/s CHF 45.-/Monat, 10 Gbit/s CHF 49.-/Monat, fixe IP-Adresse CHF 10.-/Monat
@@ -96,15 +96,15 @@ Preise exkl. MwSt.
 
 ## Webdesign
 
-Moderne, SEO-optimierte Websites fuer Schweizer Unternehmen. Technologien: Wix, WordPress, Next.js mit Keystatic CMS.
+Moderne, SEO-optimierte Websites fuer Schweizer Unternehmen. Alle Websites entstehen mit Next.js und Keystatic CMS.
 
 Preise exkl. MwSt.
 
-- Starter-Paket: CHF 990 (bis 5 Seiten, Wix oder WordPress)
+- Starter-Paket: CHF 990 (bis 5 Seiten)
 - KMU-Paket: CHF 2'490 (bis 15 Seiten, individuelles Design, Blog)
-- Pro-Paket: ab CHF 4'990 (unbegrenzte Seiten, Next.js + Keystatic CMS, maximale Performance)
+- Pro-Paket: ab CHF 4'990 (unbegrenzte Seiten, Custom Entwicklung, maximale Performance)
 
-- [Webdesign](https://infraone.ch/webdesign): Websites fuer KMU ab CHF 990 mit offenen Preisen: Wix, WordPress oder Next.js aus Winterthur.
+- [Webdesign](https://infraone.ch/webdesign): Websites fuer KMU ab CHF 990 mit offenen Preisen, gebaut mit Next.js und Keystatic CMS in Winterthur.
 - [Webdesign Winterthur](https://infraone.ch/webdesign/winterthur): Lokaler Partner fuer moderne Websites, persoenliche Beratung, ab CHF 990.
 - [Webdesign Zuerich](https://infraone.ch/webdesign/zuerich): Professionelle Websites fuer Zuercher Kanzleien, Beratungen und KMU, ab CHF 990.
 - [Webdesign Schaffhausen](https://infraone.ch/webdesign/schaffhausen): Lokaler Partner fuer Schaffhauser Industrie, Weingueter und Gewerbe, ab CHF 990.
@@ -203,4 +203,4 @@ USPs:
 - [Sitemap](https://infraone.ch/sitemap.xml): Alle Seiten mit Aenderungsdatum.
 - [llms-full.txt](https://infraone.ch/llms-full.txt): Ausfuehrliche Fassung dieser Datei.
 
-Aktualisiert: 2026-12-11
+Aktualisiert: 2026-12-12

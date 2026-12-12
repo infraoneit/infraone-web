@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Image from 'next/image';
 import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
 import { Timeline } from '@/components/ui/Timeline';
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/unternehmen', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/unternehmen', titel: vorlagenTitel('Über uns | InfraOne IT Solutions Winterthur'), beschreibung: 'InfraOne IT Solutions – Ihr IT-Partner in Winterthur. Erfahren Sie mehr über unser Team, unsere Geschichte und unsere Philosophie.' }),
 };
 
 const values = [

@@ -7,11 +7,13 @@
  * sichtbar); Branchen der Regionen als Aufklappzeilen; Referenzen als Wischreihe; Ablauf als schlichte Zeilen;
  * Technologien als Reiter; Keystatic-Funktionen als Aufklappzeilen, Bildschirmfotos als Wischreihe.
  * Texte, Reihenfolge, Überschriften und Links unverändert.
+ * [12.12.2026] Inhaberentscheid: Websites nur noch mit Next.js und Keystatic CMS. Wix und WordPress sind aus Paketen,
+ * Technik-Abschnitt und Fragen entfernt; der Technik-Abschnitt zeigt statt dreier Plattformen drei Eigenschaften der Technik.
  */
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
-    Check, ArrowRight, Code, Rocket, Palette, Star, ExternalLink, ChevronDown, Blocks, FileCode, Zap, Target, Sparkles, Wrench,
+    Check, ArrowRight, Code, Rocket, Palette, Star, ExternalLink, ChevronDown, ShieldCheck, PenLine, Zap, Target, Sparkles, Wrench,
     Factory, Stethoscope, ShoppingBag, Landmark, Palette as PaletteIcon, Lightbulb, Cpu,
     Wine, Plane, Hammer, Users, Utensils, Apple, Ship, Shirt, CalendarDays, Music, 
     Pill, FlaskConical, Truck, Hotel, Heart, Clock, Mountain, HardHat, Bitcoin, Building2, GraduationCap
@@ -47,7 +49,7 @@ const packages = [
         name: 'Starter',
         price: 'CHF 990',
         description: 'Perfekt für Startups und Kleinunternehmen',
-        platforms: 'Wix / WordPress / Next.js',
+        platforms: 'Next.js + Keystatic CMS',
         features: [
             'Bis zu 5 Seiten',
             'Responsive Design',
@@ -62,7 +64,7 @@ const packages = [
         name: 'KMU',
         price: 'CHF 2\'490',
         description: 'Für etablierte Unternehmen',
-        platforms: 'Wix / WordPress / Next.js',
+        platforms: 'Next.js + Keystatic CMS',
         features: [
             'Bis zu 15 Seiten',
             'Individuelles Design',
@@ -130,48 +132,25 @@ const references = [
     },
 ];
 
-// Platforms
+// Technik: jede Website entsteht mit Next.js und Keystatic CMS (Inhaberentscheid 12.12.2026)
 const platforms = [
     {
-        name: 'Wix',
-        icon: <Blocks className="w-8 h-8" />,
-        description: 'Der einfache Einstieg',
-        forWhom: 'Ideal für Startups, Freelancer und kleine Unternehmen, die schnell online sein wollen.',
-        pros: [
-            'Schnelle Umsetzung',
-            'Einfache Bedienung',
-            'Günstige Wartung',
-            'Viele Vorlagen',
-        ],
-        cons: ['Begrenzte Anpassung', 'Weniger SEO-Kontrolle'],
-    },
-    {
-        name: 'WordPress',
-        icon: <FileCode className="w-8 h-8" />,
-        description: 'Der bewährte Klassiker',
-        forWhom: 'Für KMU, die Flexibilität und viele Erweiterungen benötigen.',
-        pros: [
-            'Riesiges Plugin-System',
-            'Bewährte Technologie',
-            'Viele Designer kennen es',
-            'Blog-Funktionen',
-        ],
-        cons: ['Regelmässige Updates nötig', 'Kann langsam werden'],
-    },
-    {
-        name: 'Next.js + Keystatic',
+        name: 'Schnell',
         icon: <Zap className="w-8 h-8" />,
-        description: 'Die Zukunft des Webs',
-        forWhom: 'Für Unternehmen, die maximale Performance, Sicherheit und SEO wollen.',
-        pros: [
-            'Blitzschnelle Ladezeiten',
-            'Maximale SEO-Performance',
-            'Höchste Sicherheit',
-            'Einfaches CMS',
-            'Keine Wartung nötig',
-        ],
-        cons: ['Höhere Initialkosten'],
-        highlight: true,
+        description: 'Kurze Ladezeiten auf jedem Gerät',
+        forWhom: 'Next.js liefert jede Seite fertig aufgebaut aus. Besucher warten nicht, auch nicht auf dem Handy. Das hilft zugleich bei der Auffindbarkeit in Suchmaschinen.',
+    },
+    {
+        name: 'Sicher',
+        icon: <ShieldCheck className="w-8 h-8" />,
+        description: 'Ohne Datenbank und ohne Plugins',
+        forWhom: 'Es gibt keine Datenbank und keine Erweiterungen, die laufend Sicherheitsupdates brauchen. Damit entfällt eine typische Schwachstelle klassischer Website-Systeme.',
+    },
+    {
+        name: 'Selbst pflegbar',
+        icon: <PenLine className="w-8 h-8" />,
+        description: 'Inhalte ändern Sie im Browser',
+        forWhom: 'Mit Keystatic CMS bearbeiten Sie Texte und Bilder selbst, ohne Programmierkenntnisse. Jede Änderung ist gespeichert und lässt sich zurücknehmen.',
     },
 ];
 
@@ -183,15 +162,15 @@ const faqs = [
     },
     {
         question: 'Was kostet die monatliche Wartung?',
-        answer: 'Bei Wix und WordPress fallen Hosting- und Wartungskosten von ca. CHF 20-50/Monat an. Next.js-Websites sind wartungsfrei und kosten nur das Hosting (ab CHF 10/Monat).',
+        answer: 'Unsere Websites mit Next.js brauchen keine laufende Wartung wie Plugin- oder Systemupdates. Es fällt nur das Hosting an (ab CHF 10/Monat).',
     },
     {
         question: 'Kann ich die Website selbst bearbeiten?',
-        answer: 'Ja! Bei allen Plattformen erhalten Sie Zugang zu einem CMS. Besonders einfach ist Keystatic: Hier können Sie Texte und Bilder direkt im Browser bearbeiten.',
+        answer: 'Ja. Jede Website erhält Keystatic CMS. Damit bearbeiten Sie Texte und Bilder direkt im Browser.',
     },
     {
         question: 'Ist meine Website für Suchmaschinen optimiert?',
-        answer: 'Ja, SEO ist bei allen Paketen inklusive. Bei Pro-Websites mit Next.js erreichen wir die bestmöglichen Lighthouse-Scores.',
+        answer: 'Ja, SEO ist bei allen Paketen inklusive, der Umfang wächst mit dem Paket. Die Technik mit Next.js sorgt bei jeder Website für kurze Ladezeiten.',
     },
     {
         question: 'Was passiert nach dem Go-Live?',
@@ -809,61 +788,33 @@ export function WebdesignContent({ data, showRegionalLinks = true }: WebdesignCo
                 <div className="container mx-auto px-4">
                     <AnimatedSection animation="slideUp" className="text-center mb-16 max-md:mb-6">
                         <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-6 max-md:mb-3">
-                            Welche Technologie passt zu Ihnen?
+                            Websites mit Next.js und Keystatic CMS
                         </h2>
-                        <p className="text-xl text-text-secondary max-md:text-base">Wir beraten Sie ehrlich, ohne Buzzwords</p>
+                        <p className="text-xl text-text-secondary max-md:text-base">Eine Technik für jede Website: schnell, sicher und einfach zu pflegen</p>
                     </AnimatedSection>
 
-                    {/* Handy: drei Technologien als Reiter (Name im Reiter), ab md das bisherige Raster */}
+                    {/* Handy: drei Eigenschaften der Technik als Reiter (Name im Reiter), ab md das bisherige Raster */}
                     <MobilReiter
                         name="technologie"
-                        label="Technologien"
+                        label="Eigenschaften der Technik"
                         rasterKlasse="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                         eintraege={platforms.map((platform) => ({
                             id: platform.name.split(' ')[0].toLowerCase().replace(/[^a-z]/g, ''),
-                            label: platform.name.split(' + ')[0],
+                            label: platform.name.split(' ')[0] === 'Selbst' ? 'Pflegbar' : platform.name,
                             symbol: platform.icon,
-                            badge: platform.highlight ? 'Empfohlen' : undefined,
                         }))}
                     >
                         {platforms.map((platform, index) => (
                             <div
                                 key={index}
-                                className={`p-6 rounded-2xl border hover:-translate-y-[5px] transition-transform duration-300 ${platform.highlight
-                                    ? 'bg-primary/5 border-primary'
-                                    : 'bg-card border-border'
-                                    } max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:hover:translate-y-0`}
+                                className="p-6 rounded-2xl border bg-card border-border hover:-translate-y-[5px] transition-transform duration-300 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:hover:translate-y-0"
                             >
-                                {platform.highlight && (
-                                    <span className="inline-block bg-primary text-white text-xs font-bold px-3 py-1 rounded-full mb-4 max-md:hidden">
-                                        Empfohlen
-                                    </span>
-                                )}
                                 <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4 max-md:hidden">
                                     {platform.icon}
                                 </div>
                                 <h3 className="text-xl font-bold text-text-primary mb-2 max-md:sr-only">{platform.name}</h3>
                                 <p className="text-primary font-medium text-sm mb-3 max-md:text-base max-md:mb-2">{platform.description}</p>
-                                <p className="text-sm text-text-secondary mb-4 max-md:text-[0.9375rem] max-md:mb-3">{platform.forWhom}</p>
-
-                                {isHubPage && (
-                                    <>
-                                        <div className="space-y-2 mb-4 max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-2 max-md:space-y-0 max-md:mb-3">
-                                            {platform.pros.map((pro, i) => (
-                                                <div key={i} className="flex items-center gap-2 text-sm">
-                                                    <Check className="w-4 h-4 text-primary max-md:shrink-0" />
-                                                    <span className="text-text-secondary">{pro}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        {platform.cons && (
-                                            <div className="text-xs text-text-secondary opacity-70">
-                                                Zu beachten: {platform.cons.join(', ')}
-                                            </div>
-                                        )}
-                                    </>
-                                )}
+                                <p className="text-sm text-text-secondary max-md:text-[0.9375rem]">{platform.forWhom}</p>
                             </div>
                         ))}
                     </MobilReiter>

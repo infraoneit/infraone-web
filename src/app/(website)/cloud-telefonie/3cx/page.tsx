@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Settings, CheckCircle, ArrowRight, Phone, Cloud, Server, Brain, Users, Building2, Network, Headphones } from 'lucide-react';
@@ -44,6 +45,7 @@ export const metadata: Metadata = {
             'x-default': `${BASE_URL}/cloud-telefonie/3cx`, // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/cloud-telefonie/3cx', titel: vorlagenTitel('3CX Telefonanlage Schweiz | Hosted, Cloud oder On-Premise'), beschreibung: '3CX als Unified-Communications-Plattform für Schweizer KMU: native Teams-Integration, KI-Live-Transkription, Callcenter-Routing. Drei Betriebsvarianten, SC-Lizenzmodell statt Per-User. Beratung und Setup aus Winterthur.' }),
 };
 
 const strengths = [
@@ -115,11 +117,11 @@ const faqs = [
     },
     {
         question: 'SC-Lizenz vs Per-User: ab wann lohnt sich 3CX gegenüber Peoplefone vPBX?',
-        answer: 'Faustregel: ab etwa 25 bis 30 Mitarbeitenden mit gemischten Telefoniepensen wird 3CX wirtschaftlich. Bei einer Peoplefone vPBX Plus mit 30 Usern zahlen Sie CHF 75 pro Monat plus Rufnummern und Flatrate. Mit 3CX Standard 16 SC plus Schweizer Cloud-Hosting plus SIP-Trunk liegen Sie bei etwa CHF 130 bis 160 pro Monat, dafür mit unbegrenzten Benutzern. Beim Wachstum auf 50 Benutzer wird der Unterschied deutlich: Peoplefone vPBX Plus 11-20 = CHF 55 + 21-30 = 75 oder hier 31-40 = 95 + 41-50 = 115... während 3CX gleich teuer bleibt. Wir rechnen Ihren konkreten Fall durch.',
+        answer: 'Faustregel: ab etwa 25 bis 30 Mitarbeitenden mit gemischten Telefoniepensen wird 3CX wirtschaftlich. Bei einer Peoplefone vPBX Plus mit 30 Usern zahlen Sie CHF 75 pro Monat plus Rufnummern und Flatrate. Mit 3CX Standard 16 SC plus Schweizer Cloud-Hosting plus SIP-Trunk liegen Sie bei etwa CHF 130 bis 160 pro Monat, dafür mit unbegrenzten Benutzern. Beim Wachstum auf 50 Benutzer wird der Unterschied deutlich: Bei Peoplefone steigt der Preis mit jeder Benutzerstufe, während 3CX gleich teuer bleibt. Wir rechnen Ihren konkreten Fall durch.',
     },
     {
         question: 'Welche Microsoft-365-Lizenz brauche ich für die Teams-Integration?',
-        answer: 'Für die volle Teams-Integration via Direct Routing brauchen Sie eine Microsoft-365-Lizenz mit Teams Phone, also Business Premium (Teams Phone inklusive) oder E3 plus Teams Phone Add-On (CHF 8–10 pro Benutzer und Monat). 3CX selbst lizenzieren Sie wie gewohnt nach SC. Die Konfiguration als SBC (Session Border Controller) für Teams übernehmen wir, dauert je nach Bestehender M365-Umgebung 1 bis 2 Wochen. Vorteil gegenüber dem reinen Microsoft Calling Plan: spürbar günstigere Telefonkosten dank Peoplefone-SIP-Trunk und mehr Flexibilität bei Sprachmenüs und Callcenter-Features.',
+        answer: 'Für die volle Teams-Integration via Direct Routing brauchen Sie eine Microsoft-365-Lizenz mit Teams Phone, also Business Premium (Teams Phone inklusive) oder E3 plus Teams Phone Add-On (CHF 8–10 pro Benutzer und Monat). 3CX selbst lizenzieren Sie wie gewohnt nach SC. Die Konfiguration als SBC (Session Border Controller) für Teams übernehmen wir, dauert je nach bestehender M365-Umgebung 1 bis 2 Wochen. Vorteil gegenüber dem reinen Microsoft Calling Plan: spürbar günstigere Telefonkosten dank Peoplefone-SIP-Trunk und mehr Flexibilität bei Sprachmenüs und Callcenter-Features.',
     },
     {
         question: 'Was genau leisten die 3CX-KI-Funktionen?',

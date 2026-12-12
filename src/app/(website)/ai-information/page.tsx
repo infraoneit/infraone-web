@@ -11,6 +11,7 @@
  * Schalter CENTRAL_SICHTBAR (src/lib/central-sichtbarkeit.ts) über angebot.ts und startseite.ts.
  */
 import type { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import { generateBreadcrumbListSchema } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     title: TITEL,
     description: BESCHREIBUNG,
     alternates: { canonical: URL },
-    openGraph: { title: `${TITEL} | InfraOne`, description: BESCHREIBUNG, url: URL },
+    ...seitenOg({ pfad: URL, titel: vorlagenTitel(TITEL), beschreibung: BESCHREIBUNG }),
 };
 
 /** Abschnitts-Überschrift mit Anker (für Inhaltsverzeichnis und Zitate mit #anker) */

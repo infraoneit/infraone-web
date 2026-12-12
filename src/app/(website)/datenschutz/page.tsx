@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { seitenOg } from '@/lib/seo/og';
 import type { ReactNode } from 'react';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { generateBreadcrumbListSchema, generateWebPageSchema } from '@/lib/seo/schema';
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://infraone.ch/datenschutz',
     },
+    ...seitenOg({ pfad: '/datenschutz', titel: DS_META.titel, beschreibung: DS_META.beschreibung }),
 };
 
 /** Verweise im Text: «Ziffer N» springt zum Abschnitt, info@infraone.ch öffnet das Mailprogramm */

@@ -31,11 +31,11 @@
     },
     {
       "name": "Arztpraxen und Therapie",
-      "need": "KIS-Anbindung mit Hin-Mail, Sichere Patientendaten nach DSG, schnelle Hilfe bei Outlook-Ausfall, regelmässige verschlüsselte Backups, IT-Sicherheits-Konzept gegen Ransomware"
+      "need": "KIS-Anbindung mit HIN-Mail, Sichere Patientendaten nach DSG, schnelle Hilfe bei Outlook-Ausfall, regelmässige verschlüsselte Backups, IT-Sicherheits-Konzept gegen Ransomware"
     },
     {
       "name": "Weingüter und Gastronomie",
-      "need": "Kassensystem (e.g. ALL.IN, GastroCloud) angebunden, Online-Shop mit Versand-Logik, Reservierungssystem, WLAN für Gäste sicher segmentiert, Marketing-Tools (Mailchimp, CRM)"
+      "need": "Kassensystem (z. B. ALL.IN, GastroCloud) angebunden, Online-Shop mit Versand-Logik, Reservierungssystem, WLAN für Gäste sicher segmentiert, Marketing-Tools (Mailchimp, CRM)"
     },
     {
       "name": "Handwerk und Gewerbe",

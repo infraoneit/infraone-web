@@ -6,6 +6,7 @@
  * Einträge, also keine Seiten.
  */
 import type { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         title: `${g.titel}: Referenz`,
         description: g.kurzfassung,
         alternates: { canonical: `${BASE_URL}/referenzen/${g.slug}` },
+        ...seitenOg({ pfad: `/referenzen/${g.slug}`, titel: vorlagenTitel(`${g.titel}: Referenz`), beschreibung: g.kurzfassung }),
     };
 }
 

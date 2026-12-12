@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Image from 'next/image';
 import { ExternalLink, Handshake, Cpu } from 'lucide-react';
 import { AnimatedSection, StaggerContainer, StaggerItem } from '@/components/ui/AnimatedSection';
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
         'Mit wem wir zusammenarbeiten: Elektrofachbetriebe für gemeinsame Projekte und die Hersteller, deren Technik wir bei unseren Kunden einsetzen und betreuen.',
     keywords: ['InfraOne Partner', 'IT Partner Winterthur', 'peoplefone Partner', '3CX Partner', 'Milestone'],
     alternates: { canonical: `${BASE_URL}/partner` },
+    ...seitenOg({ pfad: '/partner', titel: vorlagenTitel('Partner'), beschreibung: 'Mit wem wir zusammenarbeiten: Elektrofachbetriebe für gemeinsame Projekte und die Hersteller, deren Technik wir bei unseren Kunden einsetzen und betreuen.' }),
 };
 
 export default function PartnerPage() {

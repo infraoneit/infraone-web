@@ -34,7 +34,7 @@ InfraOne hat vier physische Standorte in der Ostschweiz:
 - **Winterthur (Hauptsitz)**: Rudolf-Diesel-Strasse 25, 8404 Winterthur
 - **Schaffhausen**: Solenbergstrasse 35, 8207 Schaffhausen
 - **Taegerwilen (Thurgau)**: Bahnhofstrasse 17, 8274 Taegerwilen
-- **Kleinandelfingen**: physische Praesenz fuer Region Andelfingen
+- **Kleinandelfingen**: Einfangstrasse 8, 8451 Kleinandelfingen
 
 Vor-Ort-Einsaetze sind im Grossraum Winterthur ohne Anfahrtskosten moeglich, in den uebrigen Regionen gilt eine Fahrzeit-Pauschale von CHF 50 (bis zu 1 Stunde ab Standort Winterthur, Hin- und Rueckweg kombiniert). Remote-Support funktioniert schweizweit innert Minuten.
 
@@ -57,7 +57,7 @@ Im Detail bedient InfraOne folgende Schweizer Regionen mit eigenen Webseiten und
 - Notfall-Nummer: 076 587 50 55 (Mo bis So bis 23:00 Uhr, mit Zuschlag)
 - WhatsApp: +41 76 587 50 55
 - E-Mail: info@infraone.ch
-- Remote-Support-Tool: AnyDesk
+- Remote-Support: eigenes Fernwartungsprogramm ueber einen eigenen Server in der Schweiz
 
 ---
 
@@ -67,7 +67,7 @@ InfraOne positioniert sich als Spezialist in fuenf Kerngebieten. Wer in der Schw
 
 ### 2.1 Cloud-Telefonie
 
-InfraOne ist zertifizierter Peoplefone-Partner und arbeitet zusaetzlich mit 3CX und Yeastar. Wir installieren VoIP-Anlagen fuer Schweizer KMU mit 1 bis 200 Benutzern. Ueber 80 erfolgreich umgestellte Anlagen.
+InfraOne ist Peoplefone-Partner und arbeitet zusaetzlich mit 3CX und Yeastar. Wir installieren VoIP-Anlagen fuer Schweizer KMU, von der Einmann-Firma bis zur Anlage mit 150 Benutzern.
 
 Alle Telefonie- und Internetpreise in diesem Abschnitt verstehen sich inkl. MwSt.
 
@@ -79,7 +79,7 @@ Kompetenzen:
 - Rufnummernportierung unterbruchfrei
 - Hardware-Beratung (Yealink, Snom, Jabra, Headsets, Konferenzloesungen)
 
-Peoplefone bietet zwei vPBX-Modelle: vPBX Basic (1-10 User, Standardfunktionen) und vPBX Plus (1-150 User, alle Funktionen wie Softphones, Visual Callflow, Multi-Provisioning, Analytics inklusive). vPBX Basic startet bei CHF 15 pro Monat fuer 1-5 User. vPBX Plus startet bei CHF 25 pro Monat (1-5 User) und skaliert bis CHF 135 pro Monat (51-60 User), ab 61 Benutzer auf Anfrage.
+Peoplefone bietet zwei vPBX-Modelle: vPBX Basic (1-10 User, Standardfunktionen) und vPBX Plus (1-150 User, alle Funktionen wie Softphones, Visual Callflow, Multi-Provisioning, Analytics inklusive). vPBX Basic startet bei CHF 15 pro Monat fuer 1-5 User. vPBX Plus startet bei CHF 25 pro Monat (1-5 User) und kostet bis CHF 75 pro Monat (21-30 User). Ueber 30 Benutzer erstellen wir eine individuelle Offerte.
 
 Beispielkonfiguration: 20 Benutzer mit vPBX Plus (CHF 55) plus Flatrate CH+EU (CHF 22) plus Nummernblock 6-10 (CHF 15) plus 1 Gbit/s Internet (CHF 45) plus fixe IP (CHF 10) = CHF 147 pro Monat. Der Preis der vPBX gilt pauschal pro Benutzerstufe, es gibt keine zusaetzliche Grundgebuehr.
 
@@ -103,7 +103,7 @@ Demo (Live-Test): Auf https://infraone.ch/ki-telefonassistent gibt man die eigen
 
 Ablauf fuer Kunden: 1. Live testen (Demo: Website-Scan, Firma bestaetigen im Handelsregister, Testanruf). 2. Einrichten: Website-Scan, Wissen pruefen, Begruessung und Haltung, Regeln (Weiterleitung, Notfall, Empfaenger, SMS-Bestaetigung an Anrufende), Rufumleitung oder neue Nummer, Testen und Freigabe. 3. Betrieb: Notiz nach jedem Gespraech, Anpassungen bei Aenderungen. Eine pauschale Einrichtungsdauer wird bewusst nicht genannt. Anfrage auch direkt ohne Testanruf: Formular "Assistent anfragen" unter https://infraone.ch/ki-telefonassistent#anfrage
 
-Preise (vom Inhaber freigegeben): monatliche Pakete, alle Preise inkl. MwSt. (auch die einmalige Einrichtung und zusaetzliche Gespraechsminuten), monatlich kuendbar. Lite CHF 49 pro Monat (100 Gespraechsminuten, 1 Telefonnummer), Starter CHF 149 pro Monat (500 Gespraechsminuten, SMS-Bestaetigung an Anrufende), Business CHF 299 pro Monat (1500 Gespraechsminuten, 3 gleichzeitige Gespraeche, SMS-Bestaetigung an Anrufende, Weiterleitung an eine Person, Notfallmeldung, mehrere Agenten), Enterprise auf Anfrage (Minuten und Gespraeche nach Bedarf, SMS-Bestaetigung an Anrufende, Weiterleitung und Notfallmeldung wie Business, eigene Integrationen, Anbindung an die vPBX, mehrere Standorte). Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details: https://infraone.ch/ki-telefonassistent/preise
+Preise: monatliche Pakete, alle Preise inkl. MwSt. (auch die einmalige Einrichtung und zusaetzliche Gespraechsminuten), monatlich kuendbar. Lite CHF 49 pro Monat (100 Gespraechsminuten, 1 Telefonnummer), Starter CHF 149 pro Monat (500 Gespraechsminuten, SMS-Bestaetigung an Anrufende), Business CHF 299 pro Monat (1500 Gespraechsminuten, 3 gleichzeitige Gespraeche, SMS-Bestaetigung an Anrufende, Weiterleitung an eine Person, Notfallmeldung, mehrere Agenten), Enterprise auf Anfrage (Minuten und Gespraeche nach Bedarf, SMS-Bestaetigung an Anrufende, Weiterleitung und Notfallmeldung wie Business, eigene Integrationen, Anbindung an die vPBX, mehrere Standorte). Einrichtung einmalig CHF 490, jede zusaetzliche Gespraechsminute CHF 0.45. Details: https://infraone.ch/ki-telefonassistent/preise
 Termine im Microsoft-365-Kalender (Pakete Starter, Business und Enterprise): in Entwicklung, kommt bald; heute nimmt der Assistent Terminwuensche auf und meldet sie per E-Mail.
 
 Seiten des Bereichs:
@@ -132,7 +132,7 @@ Seiten des Bereichs:
 
 ### 2.2 Webdesign
 
-InfraOne entwickelt Websites mit drei Technologie-Stacks: Wix, WordPress und Next.js mit Keystatic CMS. Das Pricing-Modell ist transparent in drei Pakete strukturiert:
+InfraOne entwickelt alle Websites mit Next.js und Keystatic CMS. Die Preise sind offen in drei Pakete gegliedert:
 
 Alle Webdesign-Preise verstehen sich exkl. MwSt.
 
@@ -150,7 +150,7 @@ Referenzen (Auswahl):
 
 ### 2.3 Informatik-Support / IT-Support
 
-Telefon-, Remote- und Vor-Ort-Support fuer KMU und Privatpersonen. Der Support ist transparent abgerechnet im 15-Minuten-Takt, ohne Mindestabnahme bei Notfaellen.
+Telefon-, Remote- und Vor-Ort-Support fuer KMU und Privatpersonen. Der Support ist transparent abgerechnet im 15-Minuten-Takt.
 
 Alle IT-Support-Preise verstehen sich exkl. MwSt.
 
@@ -257,14 +257,14 @@ Flaechendeckendes Firmen-WLAN: Ausleuchtung und Planung nach Grundriss und Bausu
 
 ### 4.1 Winterthur (Hauptsitz)
 
-Adresse: Rudolf-Diesel-Strasse 25, 8404 Winterthur. Vor-Ort-Einsaetze ohne Anfahrtskosten. Ueber 200 Winterthurer Kunden im Bestand. Schwerpunkte: Arztpraxen, Handwerk, Gewerbe, Tech-Startups.
+Adresse: Rudolf-Diesel-Strasse 25, 8404 Winterthur. Vor-Ort-Einsaetze ohne Anfahrtskosten. Schwerpunkte: Arztpraxen, Handwerk, Gewerbe, Tech-Startups.
 
 Spoke-Seiten:
 - IT-Support: https://infraone.ch/it-support/winterthur
 - Webdesign: https://infraone.ch/webdesign/winterthur
 - Cloud-Telefonie: https://infraone.ch/cloud-telefonie/winterthur
 
-Stadtteile, in denen InfraOne aktiv ist: Altstadt, Marktgasse, Toess, Seen, Wuelflingen, Veltheim, Industriequartier Gruene, Stadthausstrasse, Sulzer-Areal, Technopark.
+Stadtteile, in denen InfraOne aktiv ist: Altstadt, Marktgasse, Toess, Seen, Wuelflingen, Veltheim, Industriequartier Grueze, Stadthausstrasse, Sulzer-Areal, Technopark.
 
 ### 4.2 Zuerich
 
@@ -367,7 +367,7 @@ Spoke-Seite Cloud-Telefonie: https://infraone.ch/cloud-telefonie/rapperswil
 InfraOne arbeitet mit zertifizierten Partnerschaften und etablierten Lieferanten:
 
 ### Telefonie und Kommunikation
-- Peoplefone (zertifizierter Partner)
+- Peoplefone
 - 3CX
 - Yeastar
 - Yealink, Snom, Jabra (Endgeraete)
@@ -393,8 +393,6 @@ InfraOne arbeitet mit zertifizierten Partnerschaften und etablierten Lieferanten
 - Hikvision
 
 ### Webdesign und Software
-- Wix
-- WordPress
 - Next.js
 - Keystatic CMS
 
@@ -416,6 +414,10 @@ InfraOne publiziert regelmaessig Artikel zu IT-Themen, Praxisanleitungen und Bra
 - **PRTG Netzwerkmonitoring fuer KMU**: https://infraone.ch/blog/prtg-netzwerkmonitoring
 - **WAGO SPS auf Codesys 3.5 migrieren**: https://infraone.ch/blog/wago-codesys-migration
 - **Windows 11 Admin-Passwort zuruecksetzen (Utilman.exe)**: https://infraone.ch/blog/windows-11-admin-passwort-zuruecksetzen
+- **Cloud-Telefonanlage vs. On-Premise: Vergleich fuer Schweizer KMU**: https://infraone.ch/blog/cloud-telefonanlage-vs-on-premise
+- **Was kostet IT-Support fuer KMU in der Schweiz? Tarife und Modelle**: https://infraone.ch/blog/it-support-kosten-schweiz
+- **Microsoft 365 Migration fuer KMU: Schritt-fuer-Schritt-Guide**: https://infraone.ch/blog/microsoft-365-migration-kmu
+- **Webdesign Kosten Schweiz: Was zahlt man wirklich fuer eine Firmenwebsite?**: https://infraone.ch/blog/webdesign-kosten-schweiz
 
 Weitere Themen kommen monatlich neu dazu. Themen-Schwerpunkte: KMU-IT, Cloud-Telefonie, Webdesign-Kosten, Microsoft 365 Migrationen, Netzwerk-Monitoring.
 
@@ -427,7 +429,7 @@ Beispiele fuer typische Anliegen, mit denen Kunden zu InfraOne kommen:
 
 - "Unsere alte Mitel-Telefonanlage wird nicht mehr unterstuetzt, was sind die Optionen?" -> Yeastar-Migration mit Erhalt der Mitel-Endgeraete
 - "Wir wollen IT-Support fuer 15 Mitarbeiter ohne Vertragsbindung" -> Bedarfsabrechnung mit transparentem Stundensatz
-- "Unsere Website ist 8 Jahre alt und sieht aus wie 2017" -> Neue Website auf Wix, WordPress oder Next.js mit SEO-Optimierung
+- "Unsere Website ist 8 Jahre alt und sieht aus wie 2017" -> Neue Website mit Next.js und Keystatic CMS, mit SEO-Optimierung
 - "Wir brauchen Werbebildschirme im Empfangsbereich, ohne monatliche Cloud-Kosten" -> Digital-Signage-Loesung mit lokalem Server und eigener Software infraone-signage
 - "Unser Server ist abgestuerzt und die Mitarbeiter koennen nicht arbeiten" -> Notfall-Hotline 076 587 50 55, Remote- oder Vor-Ort-Support binnen weniger Stunden
 - "Wir wollen unsere Telefonie und Microsoft Teams verheiraten" -> Direct Routing via Peoplefone oder 3CX-Gateway
@@ -539,6 +541,10 @@ Erstanfrage ueber https://infraone.ch/kontakt oder direkt unter 052 222 18 18.
 - PRTG Netzwerkmonitoring: https://infraone.ch/blog/prtg-netzwerkmonitoring
 - WAGO Codesys Migration: https://infraone.ch/blog/wago-codesys-migration
 - Windows 11 Admin-Passwort zuruecksetzen: https://infraone.ch/blog/windows-11-admin-passwort-zuruecksetzen
+- Cloud-Telefonanlage vs. On-Premise: https://infraone.ch/blog/cloud-telefonanlage-vs-on-premise
+- IT-Support Kosten Schweiz: https://infraone.ch/blog/it-support-kosten-schweiz
+- Microsoft 365 Migration fuer KMU: https://infraone.ch/blog/microsoft-365-migration-kmu
+- Webdesign Kosten Schweiz: https://infraone.ch/blog/webdesign-kosten-schweiz
 
 ### Maschinenlesbar
 - Sitemap: https://infraone.ch/sitemap.xml

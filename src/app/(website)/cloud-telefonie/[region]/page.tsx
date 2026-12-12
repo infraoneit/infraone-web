@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { notFound } from 'next/navigation';
 import { CloudTelefonieContent } from '@/components/pages/CloudTelefonieContent';
 import {
@@ -31,6 +32,11 @@ export async function generateMetadata({ params }: { params: Promise<{ region: s
                 'x-default': data.canonicalUrl || `${BASE_URL}/cloud-telefonie/${region}`, // [01.11.2026] AUFTRAG-116: hreflang x-default
             },
         },
+        ...seitenOg({
+            pfad: data.canonicalUrl || `${BASE_URL}/cloud-telefonie/${region}`,
+            titel: vorlagenTitel(data.metaTitle || `Cloud-Telefonie ${data.name}`),
+            beschreibung: data.metaDescription,
+        }),
     };
 }
 

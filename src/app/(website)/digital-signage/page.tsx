@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, CheckCircle, Phone, Tv, Settings, Cloud, Building2, ShoppingBag, Factory, GraduationCap, Monitor, MapPin, Globe } from 'lucide-react';
@@ -26,6 +27,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/digital-signage', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/digital-signage', titel: vorlagenTitel('Digital Signage Schweiz | Ab CHF 1\'590 einmalig, kein Abo'), beschreibung: 'Werbebildschirme & Infoscreens mit eigener Schweizer Software: einmalig ab CHF 1\'590, keine Abo-Kosten, unbegrenzte Bildschirme. Installation, Design & Schulung inklusive.' }),
 };
 
 // [11.12.2026] S2027-D Handy-Ansicht (Phase 2, Los 4), nur unter 768 px, ab 768 px bildpunktgleich: Abschnittsleiste nach

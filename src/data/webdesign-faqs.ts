@@ -8,7 +8,7 @@
 export const webdesignHubFaqs = [
     {
         question: 'Welche Technologien nutzen Sie für Webdesign?',
-        answer: 'Wir arbeiten mit Wix, WordPress und Next.js – je nach Anforderung und Budget. Wix eignet sich für schnelle, pflegeleichte Websites. WordPress bietet maximale Flexibilität für Content-Management. Next.js nutzen wir für moderne, performante Web-Anwendungen mit höchsten Ansprüchen an SEO und Geschwindigkeit.',
+        answer: 'Wir bauen alle Websites mit Next.js und Keystatic CMS. Next.js sorgt für kurze Ladezeiten und eine saubere technische Grundlage für Suchmaschinen. Mit Keystatic CMS pflegen Sie Texte und Bilder selbst im Browser.',
     },
     {
         question: 'Kann ich die Website selbst pflegen?',

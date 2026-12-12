@@ -607,11 +607,11 @@ export function generateITSupportHubSchema() {
  * Generiert OfferCatalog Schema für IT-Support Preise
  * Für die Preisliste auf /it-support
  */
-export function generateOfferCatalogSchema(priceCards: Array<{ title: string; description: string; price: string }>) {
+export function generateOfferCatalogSchema(priceCards: Array<{ title: string; description: string; price: string }>, name = 'IT-Support Preise') {
     return {
         '@context': 'https://schema.org',
         '@type': 'OfferCatalog',
-        name: 'IT-Support Preise',
+        name,
         itemListElement: priceCards.map((card, index) => {
             const priceMatch = card.price.match(/\d+/);
             const priceValue = priceMatch ? priceMatch[0] : undefined;
@@ -1057,7 +1057,7 @@ export function generateHomepageOfferCatalogSchema() {
                 itemOffered: {
                     '@type': 'Service',
                     name: 'Webdesign & Website-Entwicklung',
-                    description: 'Moderne, SEO-optimierte Websites ab CHF 990 - Wix, WordPress oder Next.js',
+                    description: 'Moderne, SEO-optimierte Websites ab CHF 990 mit Next.js und Keystatic CMS',
                 },
             },
             {
@@ -1311,10 +1311,10 @@ export function generateWebdesignPhysicalSpokeSchema(
     const locationImage = imageMapping[regionSlug] || '/infraone-logo-schwarz.svg';
 
     // Address-Mapping für physische Standorte
-    const physicalAddresses: Record<string, { street: string; zip: string; region: string }> = {
-        'winterthur': { street: 'Rudolf-Diesel-Strasse 25', zip: '8404', region: 'Zürich' },
-        'schaffhausen': { street: 'Solenbergstrasse 35', zip: '8207', region: 'Schaffhausen' },
-        'thurgau': { street: 'Bahnhofstrasse 17', zip: '8274', region: 'Thurgau' }
+    const physicalAddresses: Record<string, { street: string; zip: string; region: string; ort: string }> = {
+        'winterthur': { street: 'Rudolf-Diesel-Strasse 25', zip: '8404', region: 'Zürich', ort: 'Winterthur' },
+        'schaffhausen': { street: 'Solenbergstrasse 35', zip: '8207', region: 'Schaffhausen', ort: 'Schaffhausen' },
+        'thurgau': { street: 'Bahnhofstrasse 17', zip: '8274', region: 'Thurgau', ort: 'Tägerwilen' }
     };
     const addressData = physicalAddresses[regionSlug];
 
@@ -1336,7 +1336,7 @@ export function generateWebdesignPhysicalSpokeSchema(
                 postalCode: addressData.zip,
                 addressRegion: addressData.region,
             }),
-            addressLocality: regionName,
+            addressLocality: addressData?.ort ?? regionName,
             addressCountry: 'CH',
         },
         ...(geo && {
@@ -1517,7 +1517,7 @@ export function generateDigitalSignageProductSchema() {
             price: '1590',
             priceCurrency: 'CHF',
             availability: 'https://schema.org/InStock',
-            priceValidUntil: '2026-12-31',
+            priceValidUntil: '2027-12-31',
             itemCondition: 'https://schema.org/NewCondition',
             seller: {
                 '@type': 'Organization',
@@ -1527,14 +1527,10 @@ export function generateDigitalSignageProductSchema() {
                 '@type': 'Country',
                 name: 'Switzerland'
             }
-        },
-        aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: '4.9',
-            reviewCount: '12',
-            bestRating: '5',
-            worstRating: '1'
         }
+        // [12.12.2026] aggregateRating (4.9 aus 12) entfernt: Auf der Seite stehen keine
+        // Bewertungen, die Angabe war nicht belegt (Ehrlichkeitsregel, Google-Richtlinie
+        // für Bewertungs-Markup).
     };
 }
 

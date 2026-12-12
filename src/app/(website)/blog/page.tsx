@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Calendar, ArrowRight, Clock, Tag } from 'lucide-react';
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://infraone.ch/blog',
     },
+    ...seitenOg({ pfad: '/blog', titel: vorlagenTitel('Blog | IT-Wissen & Neuigkeiten'), beschreibung: 'Aktuelle Artikel zu IT-Themen, Tipps für KMU und Neuigkeiten von InfraOne IT Solutions.' }),
 };
 
 export default async function BlogPage() {

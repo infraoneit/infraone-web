@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { generateBreadcrumbListSchema, generateWebPageSchema } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://infraone.ch/agb',
     },
+    ...seitenOg({ pfad: '/agb', titel: vorlagenTitel('AGB | Allgemeine Geschäftsbedingungen'), beschreibung: 'Allgemeine Geschäftsbedingungen der InfraOne IT Solutions GmbH für IT-Support, Netzwerke, Cloud, Cloud-Telefonie, Webdesign, Software, Digital Signage und Videoüberwachung.' }),
 };
 
 const STAND = '8. Oktober 2026';

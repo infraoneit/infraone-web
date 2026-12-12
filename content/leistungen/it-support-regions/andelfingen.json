@@ -1,12 +1,12 @@
 {
   "slug": "andelfingen",
   "name": "Andelfingen",
-  "isFree": false,
-  "anfahrt": "CHF 50 Pauschal (bis 1 h ab Winterthur)",
+  "isFree": true,
+  "anfahrt": "Keine Anfahrtskosten",
   "headline": "IT-Support Andelfingen und Weinland",
   "subheadline": "Ihr IT-Partner für KMU im Zürcher Weinland – von Landwirtschaft bis Gewerbe",
   "description": "Standort Kleinandelfingen. IT-Support für Weinland-Betriebe mit kurzen Wegen. Vor-Ort-Einsätze schnell, Remote-Support sofort. Erfahrung mit Landwirtschaft, Weinbau und KMU.",
-  "intro": "Das Zürcher Weinland rund um Andelfingen ist geprägt von Landwirtschaft, Weinbau und einem aktiven KMU-Gewerbe. Die IT-Bedürfnisse hier sind oft anders als in Zürich oder Winterthur: Hofläden brauchen Kassensysteme die auch ohne ständigen IT-Support laufen, Weingüter Online-Shops mit saisonaler Logik, Bauernhöfe Buchhaltungs-Software für Direktzahlungen und EU-Kontingente, Schreinereien Backup-Lösungen die bei einer Sense im Verteiler nicht den ganzen Betrieb lahmlegen. Von unserem Standort in Kleinandelfingen aus betreuen wir die Region persönlich und mit kurzen Wegen. Vom Hauptort Andelfingen sind wir in 5 Minuten bei Ihnen, von Marthalen oder Henggart in 10, von Trüllikon oder Truttikon in 15, vom Eulachtal in Sevelen oder vom Stamheim ebenfalls in 15 bis 20 Minuten. Remote-Support starten wir innert Minuten direkt vom Telefonat. Wir sprechen Klartext und kennen die Realität ländlicher Betriebe.",
+  "intro": "Das Zürcher Weinland rund um Andelfingen ist geprägt von Landwirtschaft, Weinbau und einem aktiven KMU-Gewerbe. Die IT-Bedürfnisse hier sind oft anders als in Zürich oder Winterthur: Hofläden brauchen Kassensysteme die auch ohne ständigen IT-Support laufen, Weingüter Online-Shops mit saisonaler Logik, Bauernhöfe Buchhaltungs-Software für Direktzahlungen und EU-Kontingente, Schreinereien Backup-Lösungen die bei einem Stromausfall nicht den ganzen Betrieb lahmlegen. Von unserem Standort in Kleinandelfingen aus betreuen wir die Region persönlich und mit kurzen Wegen. Vom Hauptort Andelfingen sind wir in 5 Minuten bei Ihnen, von Marthalen oder Henggart in 10, von Trüllikon oder Truttikon in 15, von Stammheim in 15 bis 20 Minuten. Remote-Support starten wir innert Minuten direkt vom Telefonat. Wir sprechen Klartext und kennen die Realität ländlicher Betriebe.",
   "regionalImage": "/images/regions/andelfingen.webp",
   "localBenefits": [
     "Standort Kleinandelfingen",
@@ -39,19 +39,19 @@
     },
     {
       "name": "Gastronomie und Tourismus",
-      "need": "Reservierungssystem für Landgasthof, Kassensystem mit Tisch-Splitting, sicheres Gäste-WLAN, Newsletter-Tools, Buchungs-Anbindung für Ferienwohnungen am Eulachtal"
+      "need": "Reservierungssystem für Landgasthof, Kassensystem mit Tisch-Splitting, sicheres Gäste-WLAN, Newsletter-Tools, Buchungs-Anbindung für Ferienwohnungen im Weinland"
     }
   ],
   "localFaqQuestion": "Wie schnell sind Sie im Weinland vor Ort?",
-  "localFaqAnswer": "Vom Kleinandelfinger Standort sind wir im Hauptort Andelfingen in 5 Minuten, in Marthalen oder Henggart in 10 Minuten, in Trüllikon, Truttikon oder Stamheim in 15 bis 20 Minuten. Für die Anfahrt gilt unsere Pauschale von CHF 50 (Hin- und Rückweg kombiniert). Bei dringenden Notfällen sind wir oft am gleichen Tag bei Ihnen, Remote-Support starten wir innert Minuten direkt vom Telefonat.",
+  "localFaqAnswer": "Vom Kleinandelfinger Standort sind wir im Hauptort Andelfingen in 5 Minuten, in Marthalen oder Henggart in 10 Minuten, in Trüllikon, Truttikon oder Stammheim in 15 bis 20 Minuten. Im Raum Andelfingen fallen keine Anfahrtskosten an. Bei dringenden Notfällen sind wir oft am gleichen Tag bei Ihnen, Remote-Support starten wir innert Minuten direkt vom Telefonat.",
   "additionalFaqs": [
     {
       "question": "Was kostet IT-Support im Weinland?",
-      "answer": "Telefon- und Remote-Support ab CHF 145 pro Stunde mit 15 Minuten Mindestverrechnung. Vor-Ort-Support für KMU ab CHF 157 pro Stunde mit 30 Minuten Mindestverrechnung. Für die Anfahrt verrechnen wir eine Pauschale von CHF 50 (Hin- und Rückweg kombiniert). IT-Dienstleistungsverträge ab CHF 200 pro Monat. Bei Privatkunden, Bauernhöfen und kleinen Familienbetrieben rechnen wir Vor-Ort mit CHF 145 pro Stunde, oft genügt aber Remote-Support für die meisten Probleme."
+      "answer": "Telefon- und Remote-Support ab CHF 145 pro Stunde mit 15 Minuten Mindestverrechnung. Vor-Ort-Support für KMU ab CHF 157 pro Stunde mit 30 Minuten Mindestverrechnung. Im Raum Andelfingen fallen keine Anfahrtskosten an. IT-Dienstleistungsverträge ab CHF 200 pro Monat. Bei Privatkunden, Bauernhöfen und kleinen Familienbetrieben rechnen wir Vor-Ort mit CHF 145 pro Stunde, oft genügt aber Remote-Support für die meisten Probleme."
     },
     {
       "question": "Können Sie auch Hofladen-Kassensysteme einrichten und betreuen?",
-      "answer": "Ja. Wir kennen die gängigen Hofladen-Kassensysteme (TeamViewer, GastroSoft, einfache iPad-Kassen mit Lightspeed) und richten sie ein. Inklusive sind: Anbindung an die Buchhaltung, automatische Mehrwertsteuer-Berechnung, Saisonal-Logik für Erntefrüchte, Backup-Lösung für Tagesumsätze. Bei kleineren Höfen mit unkomplizierten Anforderungen nutzen wir auch einfache iPad-Kassen mit Cloud-Backup."
+      "answer": "Ja. Wir kennen die gängigen Hofladen-Kassensysteme (GastroSoft, einfache iPad-Kassen mit Lightspeed) und richten sie ein. Inklusive sind: Anbindung an die Buchhaltung, automatische Mehrwertsteuer-Berechnung, Saisonal-Logik für Erntefrüchte, Backup-Lösung für Tagesumsätze. Bei kleineren Höfen mit unkomplizierten Anforderungen nutzen wir auch einfache iPad-Kassen mit Cloud-Backup."
     },
     {
       "question": "Was bei einem Internet-Ausfall im ländlichen Raum?",
@@ -83,7 +83,7 @@
     "Marthalen",
     "Henggart",
     "Trüllikon",
-    "Stamheim",
+    "Stammheim",
     "Weinland"
   ],
   "addressLocality": "Kleinandelfingen",

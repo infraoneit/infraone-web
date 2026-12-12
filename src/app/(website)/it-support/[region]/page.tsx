@@ -7,6 +7,7 @@
  * Kein Text, keine Überschrift, kein Link geändert.
  */
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -67,6 +68,11 @@ export async function generateMetadata({ params }: { params: Promise<{ region: s
         description: data.metaDescription,
         keywords: data.keywords,
         alternates: { canonical: data.canonicalUrl || `https://infraone.ch/it-support/${data.slug}` },
+        ...seitenOg({
+            pfad: data.canonicalUrl || `https://infraone.ch/it-support/${data.slug}`,
+            titel: vorlagenTitel(data.metaTitle || `IT-Support ${data.name}`),
+            beschreibung: data.metaDescription,
+        }),
     };
 }
 
@@ -93,7 +99,7 @@ export default async function ITSupportRegionPage({ params }: { params: Promise<
         // Winterthur ist der echte Firmensitz - hier gehoert die vollstaendige Adresse hin
         'winterthur': { postalCode: '8404', addressLocality: 'Winterthur', street: 'Rudolf-Diesel-Strasse 25' },
         'andelfingen': { postalCode: '8451', addressLocality: 'Kleinandelfingen' },
-        'schaffhausen': { postalCode: '8200', addressLocality: 'Schaffhausen' },
+        'schaffhausen': { postalCode: '8207', addressLocality: 'Schaffhausen' },
         'thurgau': { postalCode: '8274', addressLocality: 'Tägerwilen' },
     };
     

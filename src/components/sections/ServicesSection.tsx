@@ -70,7 +70,7 @@ const services: Array<{
     {
         icon: Palette,
         title: 'Webdesign',
-        subtitle: 'WordPress • Wix • Next.js',
+        subtitle: 'Next.js • Keystatic CMS',
         description: 'Moderne, SEO-optimierte Websites ab CHF 990 – von der Visitenkarten-Website bis zur Web-App.',
         href: '/webdesign',
     },

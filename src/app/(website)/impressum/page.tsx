@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { generateBreadcrumbListSchema, generateWebPageSchema } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
     alternates: {
         canonical: 'https://infraone.ch/impressum',
     },
+    ...seitenOg({ pfad: '/impressum', titel: vorlagenTitel('Impressum | Rechtliche Informationen'), beschreibung: 'Impressum und rechtliche Informationen der InfraOne IT Solutions GmbH.' }),
 };
 
 export default function ImpressumPage() {

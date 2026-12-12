@@ -119,7 +119,7 @@ export const ANWENDUNGSFAELLE: Anwendungsfall[] = [
     },
     {
         situation: 'Die Website ist veraltet und auf dem Handy kaum lesbar.',
-        loesung: `Eine neue Website zu festen Paketpreisen ab CHF ${chf(WEBDESIGN_PAKETE[0].preis)}, mit Wix, WordPress oder Next.js.`,
+        loesung: `Eine neue Website zu festen Paketpreisen ab CHF ${chf(WEBDESIGN_PAKETE[0].preis)}, gebaut mit Next.js und Keystatic CMS.`,
         link: { label: 'Webdesign', href: '/webdesign' },
         icon: 'Palette',
     },

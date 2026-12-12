@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -35,6 +36,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         alternates: {
             canonical: `${BASE_URL}/blog/${slug}`,
         },
+        // Artikel: Typ article, Veroeffentlichungsdatum und Titelbild (sonst Standardbild)
+        ...seitenOg({
+            pfad: `/blog/${slug}`,
+            titel: vorlagenTitel(post.title),
+            beschreibung: post.excerpt,
+            typ: 'article',
+            veroeffentlicht: post.date,
+            bild: post.featuredImage
+                ? { url: post.featuredImage, width: post.featuredImageWidth, height: post.featuredImageHeight, alt: post.title }
+                : undefined,
+        }),
     };
 }
 

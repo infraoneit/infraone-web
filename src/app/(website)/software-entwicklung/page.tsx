@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { seitenOg, vorlagenTitel } from '@/lib/seo/og';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, CheckCircle, Phone, Sparkles, Workflow, Code } from 'lucide-react';
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
             'x-default': 'https://infraone.ch/software-entwicklung', // [01.11.2026] AUFTRAG-116: hreflang x-default
         },
     },
+    ...seitenOg({ pfad: '/software-entwicklung', titel: vorlagenTitel('KI für KMU & Software-Entwicklung'), beschreibung: 'KI im Unternehmen einsetzen, ohne Buzzwords: Prozesse analysieren, Abläufe automatisieren, Software auf Mass. Aus Winterthur, für Schweizer KMU.' }),
 };
 
 // [11.12.2026] S2027-D Handy-Ansicht (Los 5): unter 768 px die drei Angebote als Reiter (MobilReiter, Kurzform des Titels

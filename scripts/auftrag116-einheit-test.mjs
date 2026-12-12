@@ -256,13 +256,15 @@ const zeilen = llms.split('\n');
 const letzte = zeilen[zeilen.length - 1] === '' ? zeilen[zeilen.length - 2] : zeilen[zeilen.length - 1];
 // [10.12.2026] Preiskorrektur (peoplefone-Modell, iway 45/49, KI-Preise inkl. MwSt.): Datum nachgeführt
 // [11.12.2026] S2027: Positionierung, Eigene Produkte, /produkte, /referenzen, /ai-information ergänzt
-pruefe('P1: letzte Zeile «Aktualisiert: 2026-12-11»', letzte === 'Aktualisiert: 2026-12-11', letzte);
+pruefe('P1: letzte Zeile «Aktualisiert: 2026-12-12»', letzte === 'Aktualisiert: 2026-12-12', letzte);
 pruefe('P1: Anbieter-Satz (A-114, wortgleich) genau 2× in llms.txt, 1× in llms-full.txt', llms.split(anbieter.KI_ANBIETER_LLMS).length - 1 === 2 && lies('public/llms-full.txt').split(anbieter.KI_ANBIETER_LLMS).length - 1 === 1);
 // Fakten und Preise der alten Datei bleiben erhalten
 const alt = ausHead('public/llms.txt');
 const altPreise = [...new Set(alt.match(/CHF [\d'.,-]+[^\s,;)]*/g) ?? [])];
 // [10.12.2026] Bewusst ersetzt: Beispielpaket 151 → 147 (iway 1 Gbit/s neu CHF 45 statt 49; 55 + 22 + 15 + 45 + 10)
-const PREISKORREKTUR_20261210 = ['CHF 151.-/Monat'];
+// [12.12.2026] Bewusst ersetzt: vPBX-Plus-Spanne «bis CHF 135.-/Monat» → «bis CHF 75.-/Monat (bis 30 Benutzer), darueber Offerte»,
+// wie Preisseite und Rechner (telefonie-paket.ts, OFFERTE_AB_BENUTZER = 30)
+const PREISKORREKTUR_20261210 = ['CHF 151.-/Monat', 'CHF 135.-/Monat'];
 const preiseFehlen = altPreise.filter((p) => !llms.includes(p) && !PREISKORREKTUR_20261210.includes(p));
 pruefe(`P1: alle ${altPreise.length} CHF-Angaben der alten Datei (0cdaeff) unverändert enthalten`, altPreise.length >= 20 && preiseFehlen.length === 0, preiseFehlen.join(', '));
 // Pfade wie «/it-support/winterthur» (nicht Teil einer https-Adresse); Kurzformen «/sanitaer-heizung» der alten Branchenzeile zählen als Linkende
@@ -270,7 +272,9 @@ const altPfade = [...new Set(alt.match(/(?<![\w.:/])\/[a-z0-9][a-z0-9/-]*/g) ?? 
 const pfadeFehlen = altPfade.filter((p) => ![...eigeneLinks].some((u) => u.endsWith(p)) && !llms.includes(` ${p}`));
 pruefe(`P1: alle ${altPfade.length} Pfade der alten Datei als Link (oder im Text) enthalten`, pfadeFehlen.length === 0, pfadeFehlen.join(', '));
 // [11.12.2026] Inhaber: Referenz Höppli Architektur (winterthur-architekten.netlify.app) entfernt, darum nicht mehr Kernfakt
-const FAKTEN = ['Rudolf-Diesel-Strasse 25, 8404 Winterthur', 'Taegerwilen (Thurgau)', 'Gegruendet: 2015', 'Bediente Regionen: Winterthur, Zuerich, Thurgau, Schaffhausen, St. Gallen, Aargau, Zug, Luzern, Basel, Bern, Solothurn, Graubuenden', '052 222 18 18', '076 587 50 55', 'info@infraone.ch', 'Rund 100 betreute KMU-Kunden', 'Peoplefone (zertifizierter Partner)', 'Microsoft Teams Integration', 'Next.js mit Keystatic CMS', 'infraone-signage', 'SBB-Verbindungen', 'Schweizweite Installation', 'Remote-Support oft innert 15 Minuten', 'Abrechnung im 15-Minuten-Takt', '2 Testanrufe je Geraet und Tag', 'Zefix', 'Ja, das ist meine Firma', 'Infomaniak, Satigny', 'Keine Tonaufnahme', 'Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald', 'SMS-Bestaetigung an Anrufende', 'Microsoft, Peoplefone, 3CX, Yeastar, Sophos, Fortinet, Lenovo, HPE, VMware, Veeam, Cisco, Ubiquiti, Synology, Milestone, Axis, Hikvision, Wago', 'https://www.schaltkraft.ch', 'https://www.elektro-tel.ch', 'Hikvision, Axis, Dahua', 'Ubiquiti UniFi, TP-Link Omada', 'Cisco, Ubiquiti, Fortinet', 'Visual Callflow', 'Fax2Mail', 'Mindestverrechnung 15 Min', '17:00-23:00 mit Zuschlag', 'Notfall-Support bis 23:00 Uhr'];
+// [12.12.2026] Inhaber: Webdesign nur noch mit Next.js und Keystatic CMS (Wix und WordPress aus dem Sortiment);
+// «zertifizierter Partner» steht nicht auf der Website und ist darum gestrichen. Beide Kernfakten nachgeführt.
+const FAKTEN = ['Rudolf-Diesel-Strasse 25, 8404 Winterthur', 'Taegerwilen (Thurgau)', 'Gegruendet: 2015', 'Bediente Regionen: Winterthur, Zuerich, Thurgau, Schaffhausen, St. Gallen, Aargau, Zug, Luzern, Basel, Bern, Solothurn, Graubuenden', '052 222 18 18', '076 587 50 55', 'info@infraone.ch', 'Rund 100 betreute KMU-Kunden', 'Partner: Peoplefone, 3CX, Yeastar', 'Microsoft Teams Integration', 'Next.js und Keystatic CMS', 'infraone-signage', 'SBB-Verbindungen', 'Schweizweite Installation', 'Remote-Support oft innert 15 Minuten', 'Abrechnung im 15-Minuten-Takt', '2 Testanrufe je Geraet und Tag', 'Zefix', 'Ja, das ist meine Firma', 'Infomaniak, Satigny', 'Keine Tonaufnahme', 'Eintrag im Microsoft-365-Kalender: in Entwicklung, kommt bald', 'SMS-Bestaetigung an Anrufende', 'Microsoft, Peoplefone, 3CX, Yeastar, Sophos, Fortinet, Lenovo, HPE, VMware, Veeam, Cisco, Ubiquiti, Synology, Milestone, Axis, Hikvision, Wago', 'https://www.schaltkraft.ch', 'https://www.elektro-tel.ch', 'Hikvision, Axis, Dahua', 'Ubiquiti UniFi, TP-Link Omada', 'Cisco, Ubiquiti, Fortinet', 'Visual Callflow', 'Fax2Mail', 'Mindestverrechnung 15 Min', '17:00-23:00 mit Zuschlag', 'Notfall-Support bis 23:00 Uhr'];
 const faktenFehlen = FAKTEN.filter((f) => !llms.includes(f));
 pruefe(`P1: ${FAKTEN.length} Kernfakten der alten Datei wörtlich erhalten`, faktenFehlen.length === 0, faktenFehlen.join(' | '));
 // llms-full.txt: nur Kopf (Reihenfolge) und Mitarbeitersatz
@@ -280,7 +284,25 @@ const vollAlt = ausHead('public/llms-full.txt').split('\n');
 // [11.12.2026] Inhaber: die Referenzzeile Höppli Architektur ist bewusst entfernt; alle übrigen Zeilen der Basis bleiben
 const ENTFERNT_INHABER = ['- Hoeppli Architektur GmbH, Architektur und Planung Winterthur (https://winterthur-architekten.netlify.app)'];
 const vollBasisGanz = git(['show', 'ea8a48a:public/llms-full.txt']).replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
-const vollBasis = vollBasisGanz.filter((z) => !ENTFERNT_INHABER.includes(z));
+// [12.12.2026] Widerspruchsprüfung und Inhaberentscheid «nur Next.js und Keystatic CMS»: Diese Zeilen der Basis sind
+// bewusst ersetzt (unbelegte Zahlen, interner Vermerk, AnyDesk, Preisstufen über 30 Benutzer, Wix/WordPress, Tippfehler).
+// Erkannt am Zeilenanfang; alle übrigen Zeilen der Basis bleiben in derselben Reihenfolge erhalten.
+const GEAENDERT_20261212 = [
+    '- **Kleinandelfingen**: physische Praesenz',
+    '- Remote-Support-Tool: AnyDesk',
+    'InfraOne ist zertifizierter Peoplefone-Partner',
+    'Peoplefone bietet zwei vPBX-Modelle:',
+    'Preise (vom Inhaber freigegeben):',
+    'InfraOne entwickelt Websites mit drei Technologie-Stacks:',
+    'Telefon-, Remote- und Vor-Ort-Support fuer KMU und Privatpersonen. Der Support ist transparent',
+    'Adresse: Rudolf-Diesel-Strasse 25, 8404 Winterthur. Vor-Ort-Einsaetze ohne Anfahrtskosten. Ueber 200',
+    'Stadtteile, in denen InfraOne aktiv ist:',
+    '- Peoplefone (zertifizierter Partner)',
+    '- Wix',
+    '- WordPress',
+    '- "Unsere Website ist 8 Jahre alt',
+];
+const vollBasis = vollBasisGanz.filter((z) => !ENTFERNT_INHABER.includes(z) && !GEAENDERT_20261212.some((a) => z.startsWith(a)));
 const vollNeu = lies('public/llms-full.txt').replace(/\n$/, '').split('\n');
 const vollDiff = vollBasisGanz.map((z, i) => (z !== vollAlt[i] ? i + 1 : null)).filter(Boolean);
 // [10.12.2026] Preiskorrektur: zusätzlich Zeile 69 (Beispielpaket 147) und Zeile 91 (KI-Preise inkl. MwSt.)
