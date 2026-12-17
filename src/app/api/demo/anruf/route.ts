@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+import { getrennterEmpfang } from '@/lib/demo/api';
 import { gespraechsProfil } from '@/lib/demo/gespraech';
 /**
  * POST /api/demo/anruf
@@ -155,13 +157,19 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
                 geraet_hash: p.geraet_hash,
                 handelsregister: null,
             }),
-        // Der direkte Anstoss übermittelt nur die Auftragskennung an den bisherigen Empfänger.
+        // Der direkte Anstoss übermittelt nur die Auftragskennung an die InfraOne-Instanz.
         // Ohne vertrauenswürdige HTTPS-Adresse bleibt der Auftrag für die Abholung liegen.
         stosseAn: async (id) => {
             const url = anstossUrl();
             if (empfaengerIpGesetzt() && (!(url instanceof URL) || url.protocol !== 'https:'
                 || url.pathname !== '/api/demo/anstoss' || url.search || url.hash || url.port)) return;
-            await stosseAn(id, { url });
+            let token: string | undefined;
+            if (getrennterEmpfang()) {
+                if (!(url instanceof URL) || url.hostname !== 'hook.calloneai.com' || url.protocol !== 'https:' ||
+                    url.pathname !== '/api/demo/anstoss' || url.search || url.hash || url.port || !process.env.DEMO_TOKEN) return;
+                token = createHmac('sha256', process.env.DEMO_TOKEN).update('onecall/ia/dispatch/v1').digest('hex');
+            }
+            await stosseAn(id, { url, token });
         },
         nebenbei: async () => {
             if (await aufraeumenGelegentlich().catch(() => false)) await auftraegeBereinigen().catch(() => undefined);

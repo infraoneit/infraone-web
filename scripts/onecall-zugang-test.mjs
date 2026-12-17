@@ -36,7 +36,7 @@ registerHooks({
     },
 });
 
-const UMGEBUNG = ['NETLIFY', 'SITE_ID', 'NETLIFY_BLOBS_CONTEXT', 'AWS_LAMBDA_FUNCTION_NAME', 'ONECALL_RECEIVER_IP', 'ONECALL_DEMO_PAUSED', 'DEMO_TOKEN'];
+const UMGEBUNG = ['ONECALL_IA_PROOF', 'NETLIFY', 'SITE_ID', 'NETLIFY_BLOBS_CONTEXT', 'AWS_LAMBDA_FUNCTION_NAME', 'ONECALL_RECEIVER_IP', 'ONECALL_DEMO_PAUSED', 'DEMO_TOKEN'];
 function zuruecksetzen() {
     for (const k of UMGEBUNG) delete process.env[k];
     delete globalThis.netlifyBlobsContext;
@@ -191,7 +191,17 @@ try {
         process.env.NETLIFY = 'true';
         pruefe('Netlify ohne Variable: gesperrt (Pflicht)', api.pruefeBearer(anfrage(A)) === false);
         process.env.ONECALL_RECEIVER_IP = A;
-        pruefe('Netlify mit Variable: Treffer + Token', api.pruefeBearer(anfrage(A)) === true);
+        pruefe('Netlify gesperrt ohne neuen Prüfwert', !api.pruefeBearer(anfrage(A)));
+        const ia = 'b'.repeat(64);
+        process.env.ONECALL_IA_PROOF = (await import('node:crypto')).createHash('sha256').update(ia).digest('hex');
+        pruefe('Netlify verlangt die getrennte Berechtigung', api.pruefeBearer(anfrage(A, {}, ia)));
+        pruefe('Alte Anlage sieht keine Daten', !api.pruefeBearer(anfrage(A)) && api.alterAbholer(anfrage(A)));
+        pruefe('Prüfwert selbst genügt nicht', !api.pruefeBearer(anfrage(A, {}, process.env.ONECALL_IA_PROOF)));
+        pruefe('Richtiger Empfänger, falsche IP', !api.pruefeBearer(anfrage('203.0.113.9', {}, ia)));
+        pruefe('Auch die bisherige Abholung braucht die richtige IP', !api.alterAbholer(anfrage('203.0.113.9')));
+        pruefe('Neuer Empfänger ist nicht der alte', !api.alterAbholer(anfrage(A, {}, ia)));
+        process.env.ONECALL_IA_PROOF = 'kaputt';
+        pruefe('Defekter Prüfwert sperrt auch das richtige Token', !api.pruefeBearer(anfrage(A, {}, ia)));
 
         // Adressprüfung kommt vor der Tokenprüfung: ohne passende Adresse kein Treffer, selbst mit zu kurzem/fehlendem Token
         delete process.env.DEMO_TOKEN;
@@ -205,7 +215,8 @@ try {
     {
         pruefe('Offline ohne Variable: bereit', api.empfaengerBereit({}) === true);
         pruefe('Netlify ohne Variable: nicht bereit', api.empfaengerBereit({ NETLIFY: 'true' }) === false);
-        pruefe('Netlify mit gültiger Variable: bereit', api.empfaengerBereit({ NETLIFY: 'true', ONECALL_RECEIVER_IP: A }) === true);
+        pruefe('Netlify ohne IA gesperrt', api.empfaengerBereit({ NETLIFY: 'true', ONECALL_RECEIVER_IP: A }) === false);
+        pruefe('Netlify mit IA bereit', api.empfaengerBereit({ NETLIFY: 'true', ONECALL_RECEIVER_IP: A, DEMO_TOKEN: TOKEN, ONECALL_IA_PROOF: 'a'.repeat(64) }) === true);
         pruefe('Netlify mit fehlerhafter Variable: nicht bereit', api.empfaengerBereit({ NETLIFY: 'true', ONECALL_RECEIVER_IP: `${A}/32` }) === false);
         pruefe('Offline mit fehlerhafter Variable: nicht bereit', api.empfaengerBereit({ ONECALL_RECEIVER_IP: 'abc' }) === false);
         pruefe('Offline mit leerer Variable: nicht bereit', api.empfaengerBereit({ ONECALL_RECEIVER_IP: '' }) === false);
@@ -233,7 +244,7 @@ try {
         for (const spaeter of ['leseScan(', 'pruefeBindung(req', 'pruefeTurnstileToken(', 'anrufReservieren(p)', 'erstelleAuftrag(', 'nimmAnrufAn({']) {
             pruefe(`Route: 503-Prüfung vor ${spaeter}`, bereit > 0 && pos(spaeter) > bereit, spaeter);
         }
-        pruefe('Route: direkter Anstoss nur mit geprüfter URL', quelle.includes("url.protocol !== 'https:'") && quelle.includes("url.pathname !== '/api/demo/anstoss'") && quelle.includes('await stosseAn(id, { url })'));
+        pruefe('Route: direkter Anstoss nur mit geprüfter URL', quelle.includes("url.protocol !== 'https:'") && quelle.includes("url.pathname !== '/api/demo/anstoss'") && quelle.includes("url.hostname !== 'hook.calloneai.com'") && quelle.includes('await stosseAn(id, { url, token })') && quelle.includes('onecall/ia/dispatch/v1'));
         pruefe('Route: stosseAn nur an dieser einen Stelle aufgerufen', (quelle.match(/stosseAn\(/g) ?? []).length === 1);
     }
 } finally {

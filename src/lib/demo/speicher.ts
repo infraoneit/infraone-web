@@ -7,7 +7,7 @@
  * `handelsregister/{scan_id}` (AUFTRAG-109: Register-Ergebnisse und Bestätigung je Scan,
  * eigener Schlüssel — der Profil-Schritt schreibt `scan/{id}` parallel neu).
  * Blobs-Stores: `auftrag/…` und `warteschlange/…` (erstes Segment) liegen ausschliesslich im eigenen
- * site-weiten Store `onecall-orders-v2` (strong); alles andere im Store `demo`. Gilt für alle Operationen
+ * site-weiten Store `onecall-orders-ia-v3` (strong); alles andere im Store `demo`. Gilt für alle Operationen
  * (lesen, schreiben, löschen, auflisten, atomar, Aufräumen). Schlüsselformat unverändert. Kein Rückfall
  * auf `demo` (auch nicht bei Fehlern) und kein Umkopieren alter Aufträge. Ein Präfix beim Auflisten, das
  * beide Stores treffen könnte (leer, `a`, `warte`), wirft. Der lokale Datei-Rückfall bleibt ein Ordner.
@@ -77,7 +77,7 @@ async function mitLog<T>(art: string, schluessel: string, f: () => Promise<T>): 
 }
 
 /** Name des eigenen Netlify-Blobs-Stores (site-weit, strong) für Aufträge und Warteschlange. */
-export const AUFTRAG_STORE_NAME = 'onecall-orders-v2';
+export const AUFTRAG_STORE_NAME = 'onecall-orders-ia-v3';
 /** Name des bisherigen Demo-Stores (Scans, Limits, Meta, Handelsregister). */
 export const DEMO_STORE_NAME = 'demo';
 
@@ -105,7 +105,7 @@ export function blobStoreFuerPraefix(praefix: string): string {
 type StoreFabrik = typeof getStore;
 
 /**
- * Blobs-Speicher mit zwei Stores, gewählt je Schlüssel: `auftrag/…` und `warteschlange/…` → `onecall-orders-v2`,
+ * Blobs-Speicher mit zwei Stores, gewählt je Schlüssel: `auftrag/…` und `warteschlange/…` → `onecall-orders-ia-v3`,
  * alles andere → `demo`. Beide strong, beide bei jedem Aufruf neu gebaut (kein Singleton). Wirft einer der beiden
  * `getStore`, gibt es keinen Blobs-Speicher (→ `speicher()` ist auf Netlify fail-closed); Aufträge fallen nie auf `demo` zurück.
  * `fabrik` nur für Tests.
@@ -319,7 +319,7 @@ let dateiInstanz: Speicher | null = null;
  * HTTP 500 ohne Text, im Wechsel mit Erfolgen (gemessen 26.10.2026,
  * auftraege/ergebnisse/A102-messung.md).
  * Nur der lokale Datei-Rückfall bleibt ein Singleton. Das gilt für beide Blobs-Stores (`demo` und
- * `onecall-orders-v2`): beide werden je Aufruf neu gebaut; scheitert einer, gibt es keinen Blobs-Speicher.
+ * `onecall-orders-ia-v3`): beide werden je Aufruf neu gebaut; scheitert einer, gibt es keinen Blobs-Speicher.
  *
  * Fail-closed: Auf Netlify (auch im Zweifel, siehe laufzeit.ts) gibt es keinen Datei-Rückfall — ein
  * Dateisystem pro Function-Instanz würde Limits und Aufträge still je Instanz zählen. Ohne Blobs

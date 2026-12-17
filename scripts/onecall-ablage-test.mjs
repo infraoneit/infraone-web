@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * onecall-ablage-test.mjs — Offline-Tests der Trennung des Auftrags-Speichers (Store `onecall-orders-v2`).
+ * onecall-ablage-test.mjs — Offline-Tests der Trennung des Auftrags-Speichers (Store `onecall-orders-ia-v3`).
  *
  * Ohne Netz, ohne Netlify, ohne Next-Server (Node >= 22.18, Type-Stripping). `@netlify/blobs` wird durch einen
  * Stub ersetzt, dessen `getStore` auf ein Mock im Speicher zeigt; alle Daten sind synthetisch.
  * Prüft:
- * - Routing: `auftrag/…` und `warteschlange/…` → onecall-orders-v2, alles andere → demo; Präfixe beim Auflisten
+ * - Routing: `auftrag/…` und `warteschlange/…` → onecall-orders-ia-v3, alles andere → demo; Präfixe beim Auflisten
  * - alle Operationen (lesen, schreiben, löschen, auflisten, atomar, Aufräumen) landen im richtigen Store
  * - beide Stores strong, je Aufruf neu gebaut (kein Singleton)
  * - Fehler im Auftrags-Store: kein Rückfall auf demo; Netlify ohne Store: fail-closed
@@ -110,7 +110,7 @@ function mockUmgebung({ nurDemo = false, orderFehlt = false } = {}) {
     const aufrufe = [];
     globalThis.__mockGetStore = (o) => {
         aufrufe.push({ name: o.name, consistency: o.consistency });
-        if (o.name === 'onecall-orders-v2' && orderFehlt) throw new Error('MissingBlobsEnvironmentError (Mock)');
+        if (o.name === 'onecall-orders-ia-v3' && orderFehlt) throw new Error('MissingBlobsEnvironmentError (Mock)');
         if (nurDemo && o.name !== 'demo') throw new Error('nicht erwartet');
         return (stores[o.name] ??= mockStore(o.name, o));
     };
@@ -124,7 +124,7 @@ function keinBlobs() {
 keinBlobs();
 
 const sp = await import('../src/lib/demo/speicher.ts');
-const AUFTRAG = 'onecall-orders-v2';
+const AUFTRAG = 'onecall-orders-ia-v3';
 
 try {
     /* ---------------- reines Routing ---------------- */

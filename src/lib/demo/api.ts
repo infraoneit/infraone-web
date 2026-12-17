@@ -183,6 +183,7 @@ export function empfaengerIpGesetzt(env: NodeJS.ProcessEnv = process.env): boole
  */
 export function empfaengerBereit(env: NodeJS.ProcessEnv = process.env): boolean {
     if (String(env.ONECALL_DEMO_PAUSED ?? '').trim() === '1') return false;
+    if (getrennterEmpfang(env) && (!/^[a-f0-9]{64}$/.test(env.ONECALL_IA_PROOF ?? '') || (env.DEMO_TOKEN?.length ?? 0) < 16)) return false;
     return empfaengerKonfig(env).art !== 'fehler';
 }
 
@@ -206,17 +207,32 @@ export function empfaengerErlaubt(req: Request, env: NodeJS.ProcessEnv = process
     return treffer;
 }
 
-/** Prüft zuerst die Empfänger-Adresse, dann `Authorization: Bearer <DEMO_TOKEN>` zeitkonstant. */
+/** Auf Netlify ausschliesslich die getrennte Auftragsannahme. */
+export function getrennterEmpfang(env: NodeJS.ProcessEnv = process.env): boolean {
+    return aufNetlifyLaufzeit(env) || env.ONECALL_IA_PROOF !== undefined;
+}
+
+function kennung(req: Request): string {
+    const m = (req.headers.get('authorization') ?? '').match(/^Bearer\s+([^\s,]{16,512})$/i);
+    return m?.[1] ?? '';
+}
+
+/** Alte Abholer dürfen nur eine leere Liste erhalten. Keine Status- oder Leserechte. */
+export function alterAbholer(req: Request): boolean {
+    if (!getrennterEmpfang() || !empfaengerErlaubt(req)) return false;
+    const alt = process.env.DEMO_TOKEN;
+    return !!alt && alt.length >= 16 && gleichZeitkonstant(kennung(req), alt);
+}
+
 export function pruefeBearer(req: Request): boolean {
     if (!empfaengerErlaubt(req)) return false;
     const token = process.env.DEMO_TOKEN;
     if (!token || token.length < 16) return false;
-    const kopf = req.headers.get('authorization') || '';
-    const m = kopf.match(/^Bearer\s+(.+)$/i);
-    if (!m) return false;
-    const a = Buffer.from(m[1].trim());
-    const b = Buffer.from(token);
-    return a.length === b.length && timingSafeEqual(a, b);
+    const wert = kennung(req);
+    if (!getrennterEmpfang()) return gleichZeitkonstant(wert, token);
+    const pruefwert = process.env.ONECALL_IA_PROOF ?? '';
+    if (!/^[a-f0-9]{64}$/.test(wert) || !/^[a-f0-9]{64}$/.test(pruefwert) || gleichZeitkonstant(wert, token)) return false;
+    return timingSafeEqual(createHash('sha256').update(wert).digest(), Buffer.from(pruefwert, 'hex'));
 }
 
 function teileZuerich(d: Date) {
