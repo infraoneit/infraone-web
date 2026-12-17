@@ -241,7 +241,7 @@ export const FUNKTIONS_GRUPPEN: FunktionsGruppe[] = [
             {
                 id: 'website',
                 titel: 'Lernt aus Ihrer Website',
-                text: 'Wir lesen Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten, genau so, wie Sie es im Testanruf in einer Minute erleben.',
+                text: 'Wir lesen Ihre Website: Leistungen, Öffnungszeiten, Kontakt, Abläufe. Daraus entsteht das Grundwissen des Assistenten, genau so, wie Sie es im Testanruf erleben.',
                 beispiel: {
                     sprache: 'gsw',
                     zeilen: [

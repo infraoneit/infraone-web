@@ -50,7 +50,7 @@ const grundsaetze = [
 
 export default function SicherheitDatenschutzSeite() {
     const krumen = kiKrumen({ name: 'Sicherheit und Datenschutz', pfad: PFAD });
-    const faq = faqNachIds(['datenschutz', 'aufzeichnung', 'training', 'avv', 'handelsregister', 'verbotene-themen']);
+    const faq = faqNachIds(['datenschutz', 'aufzeichnung', 'training', 'avv', 'verbotene-themen']);
 
     return (
         <>
@@ -133,7 +133,7 @@ export default function SicherheitDatenschutzSeite() {
             <Abschnitt id="testanruf" titel="Datenschutz beim Testanruf" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
-                        Für den Testanruf lesen wir die öffentlich erreichbaren Seiten der Website, die Sie eingeben, und gleichen die Firma mit dem Schweizer Handelsregister ab. Ihre Telefonnummer verwenden wir für diesen Anruf und für eine Rückmeldung von uns, falls Sie Fragen haben, nicht für Werbung. Pro Gerät sind zwei Testanrufe am Tag möglich.
+                        Für den Testanruf lesen wir die öffentlich erreichbaren Seiten der Website, die Sie eingeben. Ihre Telefonnummer verwenden wir für diesen Anruf und für eine Rückmeldung von uns, falls Sie Fragen haben, nicht für Werbung. Pro Gerät sind zwei Testanrufe am Tag möglich.
                     </p>
                     <p>
                         Die Einzelheiten stehen in den <Link href="/datenschutz#testanruf-ki-telefonassistent">Datenschutzhinweisen zum Testanruf</Link>.

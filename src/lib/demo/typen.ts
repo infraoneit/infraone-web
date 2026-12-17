@@ -287,6 +287,8 @@ export interface Extrakt {
      * höchstens 200 000 Zeichen; fehlt bei älteren Scans. Geht nie an die KI und nie an den Browser.
      */
     bindung_text?: string;
+    /** Faktenwissen aus der statischen Katalogdatei der Website (ladeKatalog); fehlt ohne Katalog. */
+    katalogWissen?: WissenEintrag[];
 }
 
 /**

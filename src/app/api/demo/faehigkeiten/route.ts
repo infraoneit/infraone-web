@@ -16,6 +16,7 @@ import { antwort, fehler, leseJson, MELDUNG, scanUnvollstaendig } from '@/lib/de
 import { faehigkeitenAufEnglisch, faehigkeitenEnglisch } from '@/lib/demo/profil';
 import { leseScan, scanStufe, speichereScan } from '@/lib/demo/scans';
 import { scanFreigegeben } from '@/lib/demo/sperrliste';
+import { bindungAbgewiesen, pruefeBindung } from '@/lib/demo/scanbindung';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,13 @@ export async function POST(req: Request) {
     const scan = await leseScan(typeof body?.scan_id === 'string' ? body.scan_id : '');
     if (!scan || !scanFreigegeben(scan)) return fehler(MELDUNG.scanAbgelaufen, 404);
     if (scanStufe(scan) === 'vorpruefung') return scanUnvollstaendig();
+    // KI-Kosten nur für den Browser, der den Scan gestartet hat (Cookie `onecall_scan_bind`)
+    try {
+        if (!(await pruefeBindung(req, scan.id))) return bindungAbgewiesen();
+    } catch (e) {
+        console.error('[demo/faehigkeiten] Scan-Bindung nicht lesbar:', e instanceof Error ? e.message : e);
+        return fehler(MELDUNG.allgemein, 500);
+    }
     const de = scan.profil.faehigkeiten.slice(0, 3);
     const gleich = (a: string[] | undefined) => !!a && a.length === de.length && a.every((x, i) => x === de[i]);
     if (scan.karte_en && gleich(scan.karte_en.de) && scan.karte_en.quelle !== 'rueckfall') {

@@ -4,6 +4,7 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import type { IpArt } from './typen';
+import { aufNetlifyLaufzeit } from './laufzeit';
 
 export const KEIN_CACHE = { 'Cache-Control': 'no-store, max-age=0' };
 
@@ -40,13 +41,18 @@ export async function leseJson(req: Request, maxBytes = 10_000): Promise<Record<
     }
 }
 
-/** Client-IP (Netlify setzt x-nf-client-connection-ip). */
+/**
+ * Client-IP. Auf Netlify zählt nur `x-nf-client-connection-ip` (setzt Netlify selbst); frei erfindbare
+ * Köpfe (`x-forwarded-for`, `x-real-ip`) dienen nie als Identität (sonst Limits umgehbar) und gelten
+ * nur lokal ohne Netlify als Rückfall. Ohne verwertbare Adresse → «lokal» (gemeinsamer Zähler).
+ */
 export function clientIp(req: Request): string {
-    const nf = req.headers.get('x-nf-client-connection-ip');
-    if (nf) return nf.trim();
+    const nf = req.headers.get('x-nf-client-connection-ip')?.trim();
+    if (nf && nf.length <= 64) return nf;
+    if (aufNetlifyLaufzeit()) return 'lokal';
     const xff = req.headers.get('x-forwarded-for');
-    if (xff) return xff.split(',')[0].trim();
-    return req.headers.get('x-real-ip')?.trim() || 'lokal';
+    if (xff) return xff.split(',')[0].trim().slice(0, 64) || 'lokal';
+    return req.headers.get('x-real-ip')?.trim().slice(0, 64) || 'lokal';
 }
 
 /** IPv6 in 8 Gruppen à 16 Bit (auch mit IPv4-Schwanz wie ::ffff:1.2.3.4); null, wenn keine IPv6. */
@@ -158,7 +164,11 @@ export function tagZuerich(d = new Date()): string {
     return `${t.year}${t.month}${t.day}`;
 }
 
-/** Cloudflare Turnstile — nur aktiv, wenn Site-Key UND Secret gesetzt sind. */
+/**
+ * ALT (vor der OneCall-Demo ohne Handelsregister): Turnstile nur aktiv, wenn Site-Key UND Secret gesetzt
+ * sind, sonst «erlaubt». Die Demo-Routen verwenden das NICHT mehr — sie prüfen ausschliesslich mit
+ * `pruefeTurnstileToken` aus turnstile.ts (Pflicht, Aktion, Hostname, Einmal-Einlösung, fail-closed).
+ */
 export function turnstileAktiv(): boolean {
     return !!(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET);
 }
@@ -201,6 +211,11 @@ export const MELDUNG = {
     nummerSonderdienst: 'An Mehrwert- und Sondernummern können wir nicht anrufen.',
     einwilligung: 'Bitte bestätigen Sie, dass Sie den Testanruf erhalten möchten.',
     turnstile: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte laden Sie die Seite neu.',
+    turnstileFehlt: 'Bitte bestätigen Sie zuerst die Sicherheitsprüfung.',
+    turnstileVerwendet: 'Diese Sicherheitsprüfung wurde bereits verwendet. Bitte warten Sie einen Moment und bestätigen Sie sie nochmals.',
+    turnstileNichtVerfuegbar: 'Die Sicherheitsprüfung ist im Moment nicht verfügbar. Bitte versuchen Sie es in einigen Minuten nochmals oder rufen Sie uns an: 052 222 18 18.',
+    scanBindung: 'Dieser Assistent gehört zu einem anderen Browser, oder Ihr Browser blockiert Cookies. Bitte erlauben Sie Cookies und geben Sie Ihre Website nochmals ein.',
+    handelsregisterEntfernt: 'Der Handelsregister-Abgleich wird nicht mehr verwendet.',
     allgemein: 'Das hat leider nicht geklappt. Bitte versuchen Sie es gleich nochmals.',
     limitScanIp: 'Sie haben in der letzten Stunde bereits drei Websites getestet. Bitte versuchen Sie es später wieder oder rufen Sie uns an: 052 222 18 18.',
     // AUFTRAG-103: Scan je Gerät oder Adresse und Tag (wortgleich)

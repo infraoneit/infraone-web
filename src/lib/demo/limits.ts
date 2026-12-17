@@ -18,29 +18,35 @@
  * Adresse, Gerät und Nummer werden nur als Hash (mit DEMO_TOKEN gesalzen) gespeichert und
  * geloggt (8 Zeichen): `[demo/limit] angenommen|abgewiesen art=scan|anruf regel=<name>
  * ip_art=v4|v6 ip=<hash8> geraet=<hash8> nummer=<hash8>`.
- * Ohne Transaktionen sind die Zähler bei gleichzeitigen Anfragen näherungsweise — für eine Demo
- * ausreichend.
+ *
+ * Reservieren statt «prüfen, später zählen»: `reserviere(regeln, jetzt)` trägt die Zeit `jetzt` Regel für
+ * Regel (in der Reihenfolge oben) atomar ein (speicher.ts `aendereAtomar`), aber nur, solange die aktiven
+ * Zeiten der Regel unter `max` liegen. Ist eine Regel voll, gibt der Aufruf die bereits eingetragenen
+ * Regeln wieder frei (genau ein Vorkommen von `jetzt`, ebenfalls atomar) und liefert die Abweisung; sonst
+ * eine Reservierung mit `freigeben()` (mehrfacher Aufruf wirkt nur einmal).
+ * - Scan (`scanErlaubt`): reserviert vor dem Abruf; der Platz bleibt verbraucht (auch wenn der Scan scheitert).
+ * - Anruf (`anrufReservieren`): reserviert VOR dem Anlegen des Auftrags und zählt damit gleich — danach
+ *   nicht nochmals zählen. Bei unsicherem Schreiben der Warteschlange wird NIE freigegeben (der Auftrag
+ *   könnte trotzdem abgeholt werden); ein Platz ist zu streng, nie zu locker.
+ * - Kompatibilität: `anrufPruefen` (nur lesen) und `anrufZaehlen` (atomar anhängen, ohne Prüfung) bleiben
+ *   für ältere Tests und Aufrufer; die Anruf-Route verwendet sie nicht mehr.
+ * Eine Abweisung, solange gleichzeitig eine andere Anfrage eine frühere Regel kurz belegt, ist möglich
+ * (eher zu streng, nie zu locker).
  *
  * Testschalter: `DEMO_LIMITS_AUS=1` schaltet alle Limits ab — aber nur lokal. Auf Netlify
  * bleiben sie immer an (erkannt an NETLIFY, SITE_ID, dem Blobs-Kontext oder der Lambda-Laufzeit).
  */
 import { speicher } from './speicher';
 import { hashe, ipSchluessel, MELDUNG, normalisiereIp, tagZuerich } from './api';
+import { aufNetlifyLaufzeit } from './laufzeit';
 import type { IpArt } from './typen';
 
 const STUNDE = 60 * 60 * 1000;
 const TAG = 24 * STUNDE;
 
-/** Läuft der Code auf Netlify (Build oder Function)? Im Zweifel: ja. */
+/** Läuft der Code auf Netlify (Build oder Function)? Im Zweifel: ja. (Kriterium: laufzeit.ts) */
 export function aufNetlify(): boolean {
-    const g = globalThis as { netlifyBlobsContext?: unknown };
-    return !!(
-        process.env.NETLIFY ||
-        process.env.SITE_ID ||
-        process.env.NETLIFY_BLOBS_CONTEXT ||
-        process.env.AWS_LAMBDA_FUNCTION_NAME ||
-        g.netlifyBlobsContext
-    );
+    return aufNetlifyLaufzeit();
 }
 
 /** Limits aktiv? Nur lokal mit DEMO_LIMITS_AUS=1 abschaltbar. */
@@ -123,13 +129,77 @@ async function ersteVerletzte(regeln: Regel[], jetzt: number): Promise<Regel | n
     return null;
 }
 
+/** Ergebnis einer Reservierung — Platz (mit `freigeben`, mehrfacher Aufruf wirkt nur einmal) oder die erste volle Regel. */
+export type Reservierung = { ok: true; freigeben: () => Promise<void> } | { ok: false; entscheid: Entscheid };
+
+const ablaufFuer = (r: Regel, jetzt: number) => jetzt + (r.fenster === 'stunde' ? STUNDE : TAG) + TAG;
+
+/** `jetzt` atomar eintragen, wenn die Regel nicht voll ist (alte Zeiten fallen dabei weg). true = eingetragen. */
+function trageEin(r: Regel, jetzt: number): Promise<boolean> {
+    return speicher().aendereAtomar<Zaehler, boolean>(r.schluessel, (alt) => {
+        const aktiv = aktiveZeiten(alt, r, jetzt);
+        if (aktiv.length >= r.max) return { abbruch: false };
+        return { wert: { zeiten: [...aktiv, jetzt], ablauf: ablaufFuer(r, jetzt) }, ergebnis: true };
+    });
+}
+
+/** Genau ein Vorkommen von `jetzt` atomar entfernen (Freigabe einer Reservierung). */
+function trageAus(r: Regel, jetzt: number): Promise<void> {
+    return speicher().aendereAtomar<Zaehler, void>(r.schluessel, (alt) => {
+        const zeiten = Array.isArray(alt?.zeiten) ? [...alt.zeiten] : [];
+        const i = zeiten.indexOf(jetzt);
+        if (i < 0) return { abbruch: undefined };
+        zeiten.splice(i, 1);
+        return { wert: { zeiten, ablauf: typeof alt?.ablauf === 'number' ? alt.ablauf : ablaufFuer(r, jetzt) }, ergebnis: undefined };
+    });
+}
+
+/**
+ * Regeln in der vorgegebenen Reihenfolge atomar reservieren (siehe Kopf).
+ * Volle Regel → bereits eingetragene Regeln dieses Aufrufs wieder frei, Abweisung mit dieser Regel.
+ * Speicherfehler → bereits sicher Eingetragenes freigeben (so gut es geht) und weiterwerfen; die Regel,
+ * deren Schreiben unsicher ausging, wird nie freigegeben.
+ */
+export async function reserviere(regeln: Regel[], jetzt: number): Promise<Reservierung> {
+    const eingetragen: Regel[] = [];
+    const gibFrei = async () => {
+        for (const r of [...eingetragen].reverse()) await trageAus(r, jetzt);
+        eingetragen.length = 0;
+    };
+    try {
+        for (const r of regeln) {
+            if (!(await trageEin(r, jetzt))) {
+                // Misslingt die Freigabe, bleibt ein Platz belegt (zu streng) — die Abweisung gilt trotzdem
+                await gibFrei().catch((e) => console.error('[demo/limit] Freigabe fehlgeschlagen:', e instanceof Error ? e.message : e));
+                return { ok: false, entscheid: { regel: r.name, meldung: r.meldung } };
+            }
+            eingetragen.push(r);
+        }
+    } catch (e) {
+        await gibFrei().catch(() => undefined);
+        throw e;
+    }
+    const platz = [...eingetragen];
+    let frei = false;
+    return {
+        ok: true,
+        freigeben: async () => {
+            if (frei) return;
+            frei = true;
+            for (const r of [...platz].reverse()) await trageAus(r, jetzt);
+        },
+    };
+}
+
+/** Kompatibilität (`anrufZaehlen`): `jetzt` atomar anhängen, ohne Prüfung gegen `max`. */
 async function zaehle(regeln: Regel[], jetzt: number): Promise<void> {
     await Promise.all(
-        regeln.map(async (r) => {
-            const aktiv = aktiveZeiten(await speicher().lese<Zaehler>(r.schluessel), r, jetzt);
-            aktiv.push(jetzt);
-            await speicher().schreibe(r.schluessel, { zeiten: aktiv, ablauf: jetzt + (r.fenster === 'stunde' ? STUNDE : TAG) + TAG });
-        }),
+        regeln.map((r) =>
+            speicher().aendereAtomar<Zaehler, void>(r.schluessel, (alt) => ({
+                wert: { zeiten: [...aktiveZeiten(alt, r, jetzt), jetzt], ablauf: ablaufFuer(r, jetzt) },
+                ergebnis: undefined,
+            })),
+        ),
     );
 }
 
@@ -158,24 +228,37 @@ export function anrufRegeln(p: Pseudonyme, jetzt = new Date()): Regel[] {
     return regeln;
 }
 
-/** Prüft und zählt einen Scan. Liefert die Abweisung (Regel + Klartext) oder null. */
+/** Prüft und zählt einen Scan atomar (Reservierung, der Platz bleibt verbraucht). Liefert die Abweisung (Regel + Klartext) oder null. */
 export async function scanErlaubt(p: Pseudonyme, jetzt = new Date()): Promise<Entscheid | null> {
     if (!limitsAktiv()) {
         console.info(limitZeile('angenommen', 'scan', 'aus', p));
         return null;
     }
-    const regeln = scanRegeln(p, jetzt);
-    const r = await ersteVerletzte(regeln, jetzt.getTime());
-    if (r) {
-        console.info(limitZeile('abgewiesen', 'scan', r.name, p));
-        return { regel: r.name, meldung: r.meldung };
+    const r = await reserviere(scanRegeln(p, jetzt), jetzt.getTime());
+    if (!r.ok) {
+        console.info(limitZeile('abgewiesen', 'scan', r.entscheid.regel, p));
+        return r.entscheid;
     }
-    await zaehle(regeln, jetzt.getTime());
     console.info(limitZeile('angenommen', 'scan', '-', p));
     return null;
 }
 
-/** Prüft einen Anruf (ohne zu zählen). */
+/**
+ * Reserviert einen Anruf-Platz (gesamt → Gerät → Adresse → Nummer) atomar, VOR dem Anlegen des Auftrags;
+ * zählt damit zugleich (danach nicht nochmals `anrufZaehlen`). Wirft bei Speicherfehlern.
+ * `DEMO_LIMITS_AUS=1` (nur lokal): sofort angenommen, `freigeben` tut nichts.
+ */
+export async function anrufReservieren(p: Pseudonyme, jetzt = new Date()): Promise<Reservierung> {
+    if (!limitsAktiv()) {
+        console.info(limitZeile('angenommen', 'anruf', 'aus', p));
+        return { ok: true, freigeben: async () => undefined };
+    }
+    const r = await reserviere(anrufRegeln(p, jetzt), jetzt.getTime());
+    console.info(r.ok ? limitZeile('angenommen', 'anruf', '-', p) : limitZeile('abgewiesen', 'anruf', r.entscheid.regel, p));
+    return r;
+}
+
+/** Kompatibilität: Prüft einen Anruf (ohne zu zählen). Die Route reserviert stattdessen mit `anrufReservieren`. */
 export async function anrufPruefen(p: Pseudonyme, jetzt = new Date()): Promise<Entscheid | null> {
     if (!limitsAktiv()) return null;
     const r = await ersteVerletzte(anrufRegeln(p, jetzt), jetzt.getTime());
@@ -184,7 +267,7 @@ export async function anrufPruefen(p: Pseudonyme, jetzt = new Date()): Promise<E
     return { regel: r.name, meldung: r.meldung };
 }
 
-/** Zählt einen angenommenen Anruf (vor dem Anstoss, AUFTRAG-103); wirft bei Speicherfehlern. */
+/** Kompatibilität: Zählt einen angenommenen Anruf atomar, ohne zu prüfen; wirft bei Speicherfehlern. Nicht zusätzlich zu `anrufReservieren` aufrufen (doppelt gezählt). */
 export async function anrufZaehlen(p: Pseudonyme, jetzt = new Date()): Promise<void> {
     if (!limitsAktiv()) {
         console.info(limitZeile('angenommen', 'anruf', 'aus', p));

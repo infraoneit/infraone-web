@@ -157,11 +157,13 @@ function sichererLookup(hostname: string, options: dns.LookupOptions, callback: 
 /* Abruf                                                               */
 /* ------------------------------------------------------------------ */
 
-export type Akzeptiere = 'html' | 'css' | 'bild';
+/** 'katalog': statische Katalogdatei (JSON bzw. einzelne Zuweisung, lib/demo/katalog.ts); nur Accept-Header, keine Lockerung. */
+export type Akzeptiere = 'html' | 'css' | 'bild' | 'katalog';
 
 const ACCEPT: Record<Akzeptiere, string> = {
     html: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
     css: 'text/css,*/*;q=0.1',
+    katalog: 'application/json,text/javascript;q=0.9,application/javascript;q=0.9,text/plain;q=0.5,*/*;q=0.1',
     // PNG/SVG zuerst: Bild-CDNs (Wix enc_auto u. a.) liefern sonst AVIF, das der Server nicht auswerten kann
     // Ohne webp/avif: Bild-CDNs (Wix enc_auto, Squarespace, Webflow …) liefern dann PNG/JPEG, das der Server auswerten kann
     bild: 'image/svg+xml,image/png,image/jpeg;q=0.9,image/gif;q=0.8,image/x-icon;q=0.8,*/*;q=0.1',

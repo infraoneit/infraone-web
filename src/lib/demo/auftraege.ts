@@ -88,15 +88,26 @@ export async function loescheAuftrag(a: Pick<AuftragGespeichert, 'erstellt_ms' |
 export interface AnnahmeSchritte {
     /** Auftrag samt Warteschlangen-Marker anlegen */
     erstelle: () => Promise<AuftragGespeichert>;
-    /** Limits zählen (wirft bei Speicherfehlern) */
-    zaehle: () => Promise<void>;
-    /** Auftrag zurücknehmen */
-    loesche: (a: AuftragGespeichert) => Promise<void>;
+    /**
+     * Limits zählen (wirft bei Speicherfehlern). Alter Ablauf «anlegen → zählen»; entfällt, wenn der Platz
+     * schon VOR dem Anlegen reserviert wurde (`anrufReservieren`) — dann nicht nochmals zählen.
+     */
+    zaehle?: () => Promise<void>;
+    /** Auftrag zurücknehmen (nur nötig mit `zaehle`) */
+    loesche?: (a: AuftragGespeichert) => Promise<void>;
     /** Anlage anstossen (wirft nie) */
     stosseAn: (id: string) => Promise<unknown>;
     /** läuft während des Anstosses (gelegentliches Aufräumen); Fehler zählen nicht */
     nebenbei?: () => Promise<unknown>;
+    /**
+     * Höchstwartezeit auf `nebenbei` in ms (begrenzt auf 100–200). Ohne Angabe wie bisher: ganz abwarten.
+     * Danach läuft das Aufräumen im Hintergrund weiter; Fehler bleiben folgenlos und unbehandelt nie.
+     */
+    nebenbeiWarteMs?: number;
 }
+
+/** Höchstwartezeit auf das Aufräumen im Anfragepfad (Vorgabe der Route) */
+export const NEBENBEI_WARTE_MS = 150;
 
 export type Annahme =
     | { ok: true; auftrag: AuftragGespeichert }
@@ -115,19 +126,49 @@ export async function nimmAnrufAn(s: AnnahmeSchritte): Promise<Annahme> {
     } catch (e) {
         return { ok: false, schritt: 'erstellen', fehler: e, zurueckgenommen: false };
     }
-    try {
-        await s.zaehle();
-    } catch (e) {
-        const zurueckgenommen = await s.loesche(auftrag).then(
-            () => true,
-            () => false,
-        );
-        return { ok: false, schritt: 'zaehlen', fehler: e, zurueckgenommen };
+    if (s.zaehle) {
+        try {
+            await s.zaehle();
+        } catch (e) {
+            const zurueckgenommen = s.loesche
+                ? await s.loesche(auftrag).then(
+                      () => true,
+                      () => false,
+                  )
+                : false;
+            return { ok: false, schritt: 'zaehlen', fehler: e, zurueckgenommen };
+        }
     }
     const anstoss = s.stosseAn(auftrag.id);
-    if (s.nebenbei) await s.nebenbei().catch(() => undefined);
+    if (s.nebenbei) {
+        let lauf: Promise<unknown>;
+        try {
+            lauf = Promise.resolve(s.nebenbei());
+        } catch (e) {
+            lauf = Promise.reject(e);
+        }
+        const sicher = lauf.then(
+            () => undefined,
+            () => undefined,
+        );
+        if (s.nebenbeiWarteMs === undefined) await sicher;
+        else await wartehoechstens(sicher, Math.min(200, Math.max(100, s.nebenbeiWarteMs)));
+    }
     await anstoss;
     return { ok: true, auftrag };
+}
+
+/** Wartet auf `p`, aber nie länger als `ms` (Zeitgeber wird freigegeben; `p` wirft nie). */
+async function wartehoechstens(p: Promise<void>, ms: number): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frist = new Promise<void>((r) => {
+        timer = setTimeout(r, ms);
+    });
+    try {
+        await Promise.race([p, frist]);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
 }
 
 async function speichere(a: AuftragGespeichert): Promise<void> {

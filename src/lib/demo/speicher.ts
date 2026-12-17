@@ -8,10 +8,29 @@
  * eigener Schlüssel — der Profil-Schritt schreibt `scan/{id}` parallel neu).
  * Lebensdauer über das Feld `ablauf` (Epoch-ms) im gespeicherten Wert;
  * abgelaufene Einträge gelten beim Lesen als nicht vorhanden.
+ *
+ * `aendereAtomar` = Lesen → Ändern → bedingtes Schreiben, für die Zähler der Limits (gleichzeitige
+ * Anfragen können keinen Zähler mehr überholen).
+ * - Blobs: `getWithMetadata` (strong) liefert das ETag; geschrieben wird mit `onlyIfMatch: etag`
+ *   bzw. `onlyIfNew` (Schlüssel neu). `modified: false` → neu lesen und wiederholen, höchstens
+ *   10 Versuche mit zufälliger Wartezeit 15–60 ms, danach Fehler (mit Log).
+ * - Datei-Rückfall (nur lokal/Tests): Sperrdatei `<datei>.lock` je Schlüssel (`open(…, 'wx')`); eine
+ *   Sperre älter als 5 s gilt als verwaist und wird entfernt; Freigabe immer im `finally`. Im selben
+ *   Prozess laufen die Zugriffe auf einen Schlüssel zusätzlich nacheinander (Warteschlange je Datei).
+ * - Auf Netlify gibt es KEINEN Datei-Rückfall (fail-closed): ohne Blobs-Kontext wirft `speicher()`.
  */
 import { promises as fs } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { getStore } from '@netlify/blobs';
+import { aufNetlifyLaufzeit } from './laufzeit';
+
+/**
+ * Ergebnis der Änderungsfunktion von `aendereAtomar` — neuer Wert samt Rückgabe, oder `abbruch`
+ * (dann wird nichts geschrieben). Die Funktion kann bei einem Konflikt mehrfach laufen und muss
+ * darum ohne Nebenwirkungen sein.
+ */
+export type AtomarSchritt<T, R> = { wert: T; ergebnis: R } | { abbruch: R };
 
 interface Speicher {
     art: 'blobs' | 'datei';
@@ -19,7 +38,19 @@ interface Speicher {
     schreibe(schluessel: string, wert: unknown): Promise<void>;
     loesche(schluessel: string): Promise<void>;
     liste(praefix: string): Promise<string[]>;
+    /** atomares Lesen → Ändern → Schreiben eines Schlüssels (siehe Kopf) */
+    aendereAtomar<T, R>(schluessel: string, f: (alt: T | null) => AtomarSchritt<T, R>): Promise<R>;
 }
+
+/** höchstens so viele Schreibversuche bei Konflikten (Blobs) */
+export const ATOMAR_VERSUCHE = 10;
+/** Sperrdatei älter als das gilt als verwaist */
+export const SPERRE_VERWAIST_MS = 5_000;
+/** so lange wartet der Datei-Rückfall höchstens auf eine Sperre */
+const SPERRE_WARTEN_MAX_MS = 20_000;
+
+const warte = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const istAbbruch = <T, R>(s: AtomarSchritt<T, R>): s is { abbruch: R } => 'abbruch' in s;
 
 const SCHLUESSEL_RE = /^[a-z0-9][a-z0-9._:-]*(\/[a-z0-9][a-z0-9._:-]*)*$/i;
 
@@ -61,11 +92,104 @@ function blobSpeicher(): Speicher | null {
                 const { blobs } = await mitLog('auflisten', praefix, () => store.list({ prefix: praefix }));
                 return blobs.map((b) => b.key);
             },
+            // bedingtes Schreiben über das ETag (onlyIfMatch/onlyIfNew), siehe Kopf
+            async aendereAtomar<T, R>(s: string, f: (alt: T | null) => AtomarSchritt<T, R>): Promise<R> {
+                pruefeSchluessel(s);
+                for (let versuch = 1; versuch <= ATOMAR_VERSUCHE; versuch++) {
+                    const alt = await mitLog('lesen', s, () => store.getWithMetadata(s, { type: 'json', consistency: 'strong' }));
+                    const schritt = f((alt?.data ?? null) as T | null);
+                    if (istAbbruch(schritt)) return schritt.abbruch;
+                    if (alt && !alt.etag) {
+                        // ohne ETag wäre das Schreiben unbedingt — lieber Fehler als ein überholter Zähler
+                        await mitLog('atomar', s, async () => {
+                            throw new Error('Eintrag ohne ETag');
+                        });
+                    }
+                    const res = await mitLog('schreiben', s, () =>
+                        store.setJSON(s, schritt.wert, alt ? { onlyIfMatch: alt.etag as string } : { onlyIfNew: true }),
+                    );
+                    if (res.modified) return schritt.ergebnis;
+                    if (versuch < ATOMAR_VERSUCHE) await warte(15 + Math.random() * 45);
+                }
+                return mitLog('atomar', s, async (): Promise<R> => {
+                    throw new Error(`Konflikt nach ${ATOMAR_VERSUCHE} Versuchen`);
+                });
+            },
         };
     } catch {
-        // MissingBlobsEnvironmentError: lokal ohne Netlify → Datei-Rückfall
+        // MissingBlobsEnvironmentError: lokal ohne Netlify → Datei-Rückfall (auf Netlify: siehe speicher())
         return null;
     }
+}
+
+/** Datei schreiben über eine Zwischendatei (eindeutiger Name); unter Windows bei EPERM/EBUSY/EACCES kurz wiederholen. */
+async function schreibeDatei(ziel: string, wert: unknown): Promise<void> {
+    await fs.mkdir(path.dirname(ziel), { recursive: true });
+    const tmp = `${ziel}.${process.pid}.${Date.now()}.${randomBytes(4).toString('hex')}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(wert), 'utf8');
+    for (let i = 0; ; i++) {
+        try {
+            await fs.rename(tmp, ziel);
+            return;
+        } catch (e) {
+            const code = (e as NodeJS.ErrnoException).code;
+            if (i >= 20 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+                await fs.rm(tmp, { force: true }).catch(() => undefined);
+                throw e;
+            }
+            await warte(5 + i * 5);
+        }
+    }
+}
+
+/** Sperrdatei `<ziel>.lock` (exklusiv mit 'wx'); verwaiste Sperren (> SPERRE_VERWAIST_MS) werden entfernt; Freigabe im `finally`. */
+async function mitSperrdatei<R>(ziel: string, f: () => Promise<R>): Promise<R> {
+    const sperre = `${ziel}.lock`;
+    await fs.mkdir(path.dirname(ziel), { recursive: true });
+    const start = Date.now();
+    for (;;) {
+        try {
+            const h = await fs.open(sperre, 'wx');
+            await h.close();
+            break;
+        } catch (e) {
+            if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+            try {
+                const st = await fs.stat(sperre);
+                if (Date.now() - st.mtimeMs > SPERRE_VERWAIST_MS) {
+                    await fs.rm(sperre, { force: true });
+                    continue;
+                }
+            } catch {
+                // Sperre inzwischen freigegeben → sofort erneut versuchen
+                continue;
+            }
+            if (Date.now() - start > SPERRE_WARTEN_MAX_MS) throw new Error('Sperre des Datei-Speichers nicht erhalten');
+            await warte(5 + Math.random() * 20);
+        }
+    }
+    try {
+        return await f();
+    } finally {
+        await fs.rm(sperre, { force: true }).catch(() => undefined);
+    }
+}
+
+/** Warteschlange je Datei im selben Prozess (vor der Sperrdatei). */
+const reihen = new Map<string, Promise<unknown>>();
+
+function inReihe<R>(ziel: string, f: () => Promise<R>): Promise<R> {
+    const vorher = reihen.get(ziel) ?? Promise.resolve();
+    const lauf = vorher.then(f, f);
+    const ende = lauf.then(
+        () => undefined,
+        () => undefined,
+    );
+    reihen.set(ziel, ende);
+    void ende.then(() => {
+        if (reihen.get(ziel) === ende) reihen.delete(ziel);
+    });
+    return lauf;
 }
 
 function dateiSpeicher(): Speicher {
@@ -84,11 +208,26 @@ function dateiSpeicher(): Speicher {
         },
         async schreibe(s, wert) {
             pruefeSchluessel(s);
+            await schreibeDatei(datei(s), wert);
+        },
+        // Sperrdatei je Schlüssel + Warteschlange im Prozess, siehe Kopf
+        async aendereAtomar<T, R>(s: string, f: (alt: T | null) => AtomarSchritt<T, R>): Promise<R> {
+            pruefeSchluessel(s);
             const ziel = datei(s);
-            await fs.mkdir(path.dirname(ziel), { recursive: true });
-            const tmp = `${ziel}.${process.pid}.${Date.now()}.tmp`;
-            await fs.writeFile(tmp, JSON.stringify(wert), 'utf8');
-            await fs.rename(tmp, ziel);
+            return inReihe(ziel, () =>
+                mitSperrdatei(ziel, async () => {
+                    let alt: T | null = null;
+                    try {
+                        alt = JSON.parse(await fs.readFile(ziel, 'utf8')) as T;
+                    } catch {
+                        alt = null;
+                    }
+                    const schritt = f(alt);
+                    if (istAbbruch(schritt)) return schritt.abbruch;
+                    await schreibeDatei(ziel, schritt.wert);
+                    return schritt.ergebnis;
+                }),
+            );
         },
         async loesche(s) {
             pruefeSchluessel(s);
@@ -132,10 +271,18 @@ let dateiInstanz: Speicher | null = null;
  * HTTP 500 ohne Text, im Wechsel mit Erfolgen (gemessen 26.10.2026,
  * auftraege/ergebnisse/A102-messung.md).
  * Nur der lokale Datei-Rückfall bleibt ein Singleton.
+ *
+ * Fail-closed: Auf Netlify (auch im Zweifel, siehe laufzeit.ts) gibt es keinen Datei-Rückfall — ein
+ * Dateisystem pro Function-Instanz würde Limits und Aufträge still je Instanz zählen. Ohne Blobs
+ * wirft der Aufruf; die Routen antworten dann mit 500 statt ungeschützt weiterzulaufen.
  */
 export function speicher(): Speicher {
     const blobs = blobSpeicher();
     if (blobs) return blobs;
+    if (aufNetlifyLaufzeit()) {
+        console.error('[demo/speicher] Blobs auf Netlify nicht verfügbar – kein Datei-Rückfall');
+        throw new Error('Speicher nicht verfügbar');
+    }
     if (!dateiInstanz) dateiInstanz = dateiSpeicher();
     return dateiInstanz;
 }

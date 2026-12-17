@@ -16,7 +16,7 @@ import { abPreis, chf, MWST_HINWEIS, PREISE_FREIGEGEBEN, WAEHRUNG } from '@/lib/
 import { GATTUNG, PRODUKT } from '@/lib/ki-produkt';
 
 /** Überzeile (mit dem pulsierenden Punkt) */
-export const HUB_UEBERZEILE = 'Live-Test in einer Minute';
+export const HUB_UEBERZEILE = 'Live-Test am Telefon';
 
 /** H1 des Hubs */
 export const HUB_H1 = `${PRODUKT}: der ${GATTUNG} für Schweizer KMU`;

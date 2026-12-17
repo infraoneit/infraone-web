@@ -42,8 +42,7 @@ export const ZUSAMMENFASSUNG_FOLGT = 'Die Zusammenfassung folgt in Kürze.';
 export type SchrittStatus = 'laeuft' | 'ok' | 'leer' | 'fehler';
 
 export interface SchrittAnzeige {
-    /** AUFTRAG-111: dazu «handelsregister» (Firma wird geprüft / Handelsregister: Name) */
-    id: 'website' | 'handelsregister' | 'logo' | 'farbe' | 'telefon' | 'zeiten' | 'wissen' | 'assistent';
+    id: 'website' | 'logo' | 'farbe' | 'telefon' | 'zeiten' | 'wissen' | 'assistent';
     titel: string;
     detail?: string;
     status: SchrittStatus;
@@ -194,7 +193,7 @@ export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, o
                             ))}
                             <span className="mt-4 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.06]" />
                             <span className="mt-4 h-24 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]" />
-                            <p className="mt-auto pt-4 text-center text-[0.8rem] font-medium text-[#5b6472] dark:text-[#9aa3af]">Entsteht aus Ihrer Website – in einer Minute.</p>
+                            <p className="mt-auto pt-4 text-center text-[0.8rem] font-medium text-[#5b6472] dark:text-[#9aa3af]">Entsteht aus Ihrer Website.</p>
                         </div>
                     </Ansicht>
 
@@ -233,7 +232,7 @@ export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, o
                                         <span className="flex items-center gap-2 text-[0.84rem] font-semibold leading-tight">
                                             {/* AUFTRAG-111: die Firmen-Schritte (wortgleiche, längere Texte) brechen zweizeilig um statt abgeschnitten zu werden;
                                                 AUFTRAG-112: ebenso ein Fehler im Vollscan (Text des Servers) */}
-                                            <span className={s.id === 'handelsregister' || s.id === 'assistent' || s.status === 'fehler' ? 'min-w-0 line-clamp-2' : 'truncate'} data-schritt-titel="" data-schritt-stand={s.status}>
+                                            <span className={s.id === 'assistent' || s.status === 'fehler' ? 'min-w-0 line-clamp-2' : 'truncate'} data-schritt-titel="" data-schritt-stand={s.status}>
                                                 {s.titel}
                                             </span>
                                             {s.farbe && <span className="flex-shrink-0 w-3.5 h-3.5 rounded-full ring-1 ring-black/10" style={{ background: s.farbe }} aria-hidden="true" />}

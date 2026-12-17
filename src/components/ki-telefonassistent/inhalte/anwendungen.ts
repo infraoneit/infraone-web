@@ -150,7 +150,7 @@ export const ANWENDUNGEN: Anwendung[] = [
         problem: {
             titel: 'Kurze Fragen, lange Unterbrechungen',
             absaetze: [
-                'Jede dieser Fragen ist in einer Minute beantwortet. Zusammen zerreissen sie den Tag: Wer gerade eine Offerte rechnet, einen Patienten aufnimmt oder eine Abrechnung prüft, verliert bei jedem Anruf den Faden.',
+                'Jede dieser Fragen ist schnell beantwortet. Zusammen zerreissen sie den Tag: Wer gerade eine Offerte rechnet, einen Patienten aufnimmt oder eine Abrechnung prüft, verliert bei jedem Anruf den Faden.',
                 'Dabei steht die Antwort meist längst auf der Website. Nur sucht am Telefon niemand danach. Anrufende wollen eine kurze, klare Auskunft von jemandem, der den Betrieb kennt.',
             ],
             momente: [

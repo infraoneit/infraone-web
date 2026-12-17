@@ -1,6 +1,6 @@
 /**
  * POST /api/demo/anruf
- * Body {scan_id, nummer, sprache, einwilligung: true, honigtopf: "", farben?, logo_index?, turnstile?}
+ * Body {scan_id, nummer, sprache, einwilligung: true, honigtopf: "", farben?, logo_index?, turnstile}
  * → 201 {id} oder 4xx {fehler}
  *
  * Legt einen Rückruf-Auftrag in die Warteschlange und stösst die Anlage an
@@ -15,35 +15,34 @@
  * AUFTRAG-103: Limits gesamt → Gerät → Adresse → Nummer (lib/demo/limits.ts); Gerätekennung aus
  * dem signierten Cookie `demo_geraet` (fehlt es, setzt diese Antwort es). Ablauf: Auftrag anlegen
  * → zählen → erst dann anstossen; scheitert das Zählen, wird der Auftrag gelöscht (500, kein
- * Anstoss). Der Auftrag trägt `ip_hash`, `ip_art`, `geraet_hash` (nur für die Anlage mit Bearer).
+ * Anstoss). Seit der atomaren Reservierung: Platz reservieren (zählt sofort) → Auftrag anlegen → anstossen;
+ * scheitert das Anlegen, bleibt der Platz belegt (500, kein Anstoss). Der Auftrag trägt `ip_hash`, `ip_art`, `geraet_hash` (nur für die Anlage mit Bearer).
  *
- * AUFTRAG-109: Nur Scans mit bestätigtem Handelsregister-Eintrag (signierter Nachweis, an
- * scan_id + UID gebunden, 30 min; lib/demo/handelsregister.ts). Ohne gültigen Nachweis 403
- * {fehler, code: "handelsregister_fehlt" | "handelsregister_abgelaufen"} — geprüft vor den
- * Limits (zählt nichts). Der Auftrag trägt `handelsregister` {uid, uid_formatiert, name, sitz,
- * status, quelle, geprueft_am}.
+ * OneCall-Demo ohne Handelsregister: keine Registerprüfung, kein Nachweis, keine UID — der Auftrag trägt
+ * `handelsregister: null` (Antwort an die Anlage unverändert). Stattdessen zwei Schutzschichten:
+ * 1. Scan-Bindung: der Scan muss zum Browser dieser Anfrage gehören (Cookie `onecall_scan_bind`,
+ *    lib/demo/scanbindung.ts), sonst 403 {fehler, code: "scan_bindung"}.
+ * 2. Frische Turnstile-Prüfung mit Aktion `onecall_call` (Pflicht, fail-closed, jedes Token nur einmal;
+ *    lib/demo/turnstile.ts): 403 abgelehnt/fehlt, 409 schon verwendet (Doppelklick), 503 nicht verfügbar.
+ * Reihenfolge: Eingabe → Scan + Bindung → Turnstile → Limits (so verbrennt ein Fehler in der Eingabe keine
+ * Prüfung, und Anfragen ohne Prüfung zählen nirgends).
  *
- * AUFTRAG-111: Der Nachweis trägt die Bindung Website ↔ Firma (`gebunden`, mitsigniert); ohne sie
- * 403. `profil.firma` (so meldet sich der Assistent) = gebundener Sprechname: die Marke aus dem
- * Scan nur, wenn sie zum Handelsregister-Namen passt, sonst der Registername ohne Rechtsform am Ende.
- *
- * AUFTRAG-112: Scans mit gesperrtem Host (Sperrliste) → 404 MELDUNG.scanAbgelaufen. Nach der
- * Nachweis-Prüfung zusätzlich nur Vollscans (Stufe «voll»): Vorprüfung → 409 «scan_unvollstaendig».
+ * AUFTRAG-112: Scans mit gesperrtem Host (Sperrliste) → 404 MELDUNG.scanAbgelaufen.
  */
-import { antwort, clientIp, fehler, leseJson, MELDUNG, pruefeTurnstile, scanUnvollstaendig } from '@/lib/demo/api';
+import { antwort, clientIp, fehler, leseJson, MELDUNG, scanUnvollstaendig } from '@/lib/demo/api';
 import { pruefeRueckrufNummer } from '@/lib/demo/nummer';
-import { anrufPruefen, anrufZaehlen, pseudonyme } from '@/lib/demo/limits';
+import { anrufReservieren, pseudonyme } from '@/lib/demo/limits';
 import { leseScan, scanStufe } from '@/lib/demo/scans';
 import { scanFreigegeben } from '@/lib/demo/sperrliste';
-import { auftraegeBereinigen, erstelleAuftrag, loescheAuftrag, nimmAnrufAn } from '@/lib/demo/auftraege';
+import { auftraegeBereinigen, erstelleAuftrag, NEBENBEI_WARTE_MS, nimmAnrufAn } from '@/lib/demo/auftraege';
 import { geraetAusAnfrage, mitGeraetCookie } from '@/lib/demo/geraet';
 import { aufraeumenGelegentlich } from '@/lib/demo/speicher';
 import { SPRACHEN, type Farben, type Sprache } from '@/lib/demo/typen';
 import { gueltigeLogos, logoUrlFuerAuftrag } from '@/lib/demo/logo';
 import { stimmeFuer } from '@/lib/demo/namen';
 import { stosseAn } from '@/lib/demo/anstoss';
-import { nachweisFuerAnruf, type AnrufNachweis } from '@/lib/demo/handelsregister';
-import { sprechName } from '@/lib/demo/bindung';
+import { bindungAbgewiesen, pruefeBindung } from '@/lib/demo/scanbindung';
+import { pruefeTurnstileToken, TURNSTILE_AKTION_ANRUF, turnstileAntwort } from '@/lib/demo/turnstile';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -77,41 +76,29 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
     }
 
     const ip = clientIp(req);
-    if (!(await pruefeTurnstile(body.turnstile, ip))) return fehler(MELDUNG.turnstile, 403);
 
-    const scan = await leseScan(typeof body.scan_id === 'string' ? body.scan_id : '');
+    const scan = await leseScan(typeof body.scan_id === 'string' ? body.scan_id.slice(0, 40) : '');
     if (!scan) return fehler(MELDUNG.scanAbgelaufen, 410);
     // AUFTRAG-112: Scan einer gesperrten Website (z. B. vor dem Inhaltsfilter gespeichert) → wie abgelaufen
     if (!scanFreigegeben(scan)) return fehler(MELDUNG.scanAbgelaufen, 404);
-
-    // AUFTRAG-109: bestätigter, signierter Handelsregister-Nachweis des Scans (vor den Limits)
-    let hr: AnrufNachweis;
+    // Scan-Bindung: nur der Browser, der den Scan gestartet hat (vor Turnstile: eine Cookie-Sperre verbrennt keine Prüfung)
     try {
-        hr = await nachweisFuerAnruf(scan);
+        if (!(await pruefeBindung(req, scan.id))) return bindungAbgewiesen();
     } catch (e) {
-        console.error('[demo/anruf] Handelsregister-Nachweis nicht lesbar:', e instanceof Error ? e.message : e);
+        console.error('[demo/anruf] Scan-Bindung nicht lesbar:', e instanceof Error ? e.message : e);
         return fehler(MELDUNG.allgemein, 500);
     }
-    if (!hr.ok) {
-        console.info(`[demo/anruf] abgewiesen: ${hr.code} scan=${scan.id.slice(0, 10)}`);
-        return antwort({ fehler: hr.meldung, code: hr.code }, 403);
-    }
-    // AUFTRAG-112: Anruf nur mit Vollscan (nach der Bestätigung); ältere Datensätze ohne Feld gelten als voll
+    // Scans der früheren Vorprüfung (Firma unbestätigt) gelten nie
     if (scanStufe(scan) !== 'voll') return scanUnvollstaendig();
 
+    // Frische Turnstile-Prüfung für den Rückruf (Pflicht, fail-closed, einmalig je Token)
+    const ts = await pruefeTurnstileToken({ token: body.turnstile, aktion: TURNSTILE_AKTION_ANRUF, ip });
+    if (!ts.ok) return turnstileAntwort(ts);
+
     const p = pseudonyme({ ip, geraetHash, nummer: pruefung.e164 });
-    try {
-        const limit = await anrufPruefen(p);
-        if (limit) return fehler(limit.meldung, 429);
-    } catch (e) {
-        console.error('[demo/anruf] Limit-Prüfung fehlgeschlagen:', e instanceof Error ? e.message : e);
-        return fehler(MELDUNG.allgemein, 500);
-    }
 
     // Endgültige Primärfarbe bestimmt der Browser aus dem Logo (optional)
     const profil = { ...scan.profil };
-    // AUFTRAG-111 (P5): der Assistent meldet sich mit dem gebundenen Sprechnamen, nie mit der Scan-Marke allein
-    if (hr.handelsregister) profil.firma = sprechName(scan.profil.firma, hr.handelsregister.name);
     const f = body.farben as Partial<Farben> | undefined;
     if (f && typeof f === 'object' && HEX_RE.test(String(f.primaer)) && HEX_RE.test(String(f.sekundaer))) {
         profil.farben = { primaer: String(f.primaer).toUpperCase(), sekundaer: String(f.sekundaer).toUpperCase() };
@@ -127,8 +114,20 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
     // Stimme passt immer zum Vornamen (AUFTRAG-095; auch für ältere Scans ohne Feld)
     profil.stimme = stimmeFuer(profil.assistent_name);
 
-    // AUFTRAG-103: Auftrag anlegen → zählen → erst dann anstossen (wirft nie; ohne DEMO_ANSTOSS_URL
-    // sofort fertig). Das gelegentliche Aufräumen läuft während des Anstosses.
+    // Limit-Platz atomar reservieren (gesamt → Gerät → Adresse → Nummer) VOR dem Anlegen des bezahlten
+    // Auftrags: gleichzeitige Anfragen können keine Grenze mehr überholen. Der Platz zählt sofort und wird
+    // nie zurückgegeben — auch nicht, wenn das Anlegen scheitert (ein unsicher geschriebener Auftrag könnte
+    // trotzdem abgeholt werden; zu streng ist hier richtig).
+    try {
+        const reservierung = await anrufReservieren(p);
+        if (!reservierung.ok) return fehler(reservierung.entscheid.meldung, 429);
+    } catch (e) {
+        console.error('[demo/anruf] Limit-Reservierung fehlgeschlagen:', e instanceof Error ? e.message : e);
+        return fehler(MELDUNG.allgemein, 500);
+    }
+
+    // Auftrag anlegen → erst dann anstossen (wirft nie; ohne DEMO_ANSTOSS_URL sofort fertig). Nicht nochmals
+    // zählen. Das gelegentliche Aufräumen läuft während des Anstosses, die Antwort wartet höchstens kurz darauf.
     const annahme = await nimmAnrufAn({
         erstelle: () =>
             erstelleAuftrag({
@@ -140,22 +139,17 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
                 ip_hash: p.ip_hash,
                 ip_art: p.ip_art,
                 geraet_hash: p.geraet_hash,
-                handelsregister: hr.handelsregister,
+                handelsregister: null,
             }),
-        zaehle: () => anrufZaehlen(p),
-        loesche: (a) => loescheAuftrag(a),
         stosseAn: (id) => stosseAn(id),
         nebenbei: async () => {
             if (await aufraeumenGelegentlich().catch(() => false)) await auftraegeBereinigen().catch(() => undefined);
         },
+        nebenbeiWarteMs: NEBENBEI_WARTE_MS,
     });
     if (!annahme.ok) {
         const f = annahme.fehler instanceof Error ? annahme.fehler.message : annahme.fehler;
-        if (annahme.schritt === 'zaehlen') {
-            console.error(`[demo/anruf] Zählen fehlgeschlagen, kein Anstoss, Auftrag ${annahme.zurueckgenommen ? 'gelöscht' : 'NICHT gelöscht'}:`, f);
-        } else {
-            console.error('[demo/anruf] Speichern fehlgeschlagen:', f);
-        }
+        console.error('[demo/anruf] Speichern fehlgeschlagen (Limit-Platz bleibt reserviert, kein Anstoss):', f);
         return fehler(MELDUNG.allgemein, 500);
     }
     return antwort({ id: annahme.auftrag.id }, 201);

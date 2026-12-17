@@ -17,6 +17,7 @@
  * Inhaltsfilter (lib/demo/sperrliste.ts); ein gesperrter Host wird nie geladen (ScanFehler `inhalt`).
  */
 import { holeSicher, dekodiere, NetzFehler, pruefeUrlFormal } from './netz';
+import { ladeKatalog } from './katalog';
 import { bereinigeAdresse } from './eingabe';
 import { analysiereBild, erkenneFormat } from './bildanalyse';
 import { bereinigeSvg, bewerteMitAnalyse, groessereVariante, kaskadenSchluessel, logosAusCss, ordneLogos, spriteEinbetten, symbolAusSprite, vorrang, type CssLogo } from './logo';
@@ -30,7 +31,7 @@ import { firmenWoerterVon, fuehrePersonenZusammen, istPersonenLink, MAX_TEAM_SEI
 import { findeUids } from './zefix';
 import { bindungsTextAusSeiten, istImpressumSeite } from './bindung';
 import { hostFreigegeben } from './sperrliste';
-import type { Abschnitt, Extrakt, LogoKandidat, Schritt, SeitenProtokoll } from './typen';
+import type { Abschnitt, Extrakt, LogoKandidat, Schritt, SeitenProtokoll, WissenEintrag } from './typen';
 
 export { istFrameworkFarbe } from './markenfarbe';
 export { findeOeffnungszeiten, istOeffnungszeitText, istOeffnungszeitZeile } from './oeffnungszeiten';
@@ -1385,6 +1386,9 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
     const plattform = plattformVon(startAnalyse, startseite.html);
     if (plattform) hinweise.push(`Plattform: ${plattform}`);
 
+    // Katalog (statische Datei, kein Skript-Ausführen) läuft parallel zu den Unterseiten; Fehler → []
+    const katalogPromise: Promise<WissenEintrag[]> = ladeKatalog(startseite.html, startseite.url, hostFreigabe, Math.min(1400, deadline - 250 - Date.now())).catch(() => []);
+
     // 2. Unterseiten (bis 8) + Stylesheets (+ Manifest, Sprites) parallel. Sobald die Unterseiten da sind,
     //    folgt die Team-Runde (AUFTRAG-102: bis 6 Personen-Unterseiten, Leitung zuerst) — Logo/CSS laufen weiter.
     const unterseiten = waehleUnterseiten(startAnalyse, startseite.url, startAnalyse.lang);
@@ -1584,6 +1588,7 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
     const markenfarbe = bestimmeMarkenfarbe([...signaleOhneLogo, ...(logo?.farbe ? [{ farbe: logo.farbe, gewicht: FARB_GEWICHTE.logo, quelle: 'logo' as const }] : [])]);
     const farben = markenfarbe ? { primaer: markenfarbe.primaer, sekundaer: markenfarbe.sekundaer } : null;
 
+    const katalogWissen = await katalogPromise;
     const extrakt: Extrakt = {
         start_url: url.toString(),
         end_url: startseite.url,
@@ -1623,6 +1628,7 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
         uid_kandidaten: fb.uid_kandidaten,
         firma_register: fb.firma_register,
         bindung_text: fb.bindung_text,
+        ...(katalogWissen.length ? { katalogWissen } : {}),
     };
 
     const dauer = Date.now() - start;

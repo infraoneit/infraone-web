@@ -16,6 +16,10 @@ import {
 } from '@/lib/ki-telefonassistent-preise';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
 import { KI_ANBIETER_SATZ } from '@/lib/ki-anbieter';
+import { nurMitRegistrierung, REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
+
+/** Einträge, die es nur mit Registrierung gibt: ohne Schalter fehlen sie (faqNachIds überspringt sie, statt zu werfen). */
+const NUR_MIT_REGISTRIERUNG = ['registrieren'];
 
 const B = '/ki-telefonassistent';
 
@@ -122,7 +126,7 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
                 id: 'einrichtungsdauer',
                 frage: 'Wie lange dauert die Einrichtung?',
                 antwort:
-                    'Den Testassistenten aus Ihrer Website haben Sie in einer Minute. Für den Betrieb hängt die Dauer vor allem davon ab, wie schnell Wissen, Begrüssung und Regeln mit Ihnen geprüft sind und die Rufumleitung steht. Einen konkreten Termin nennen wir Ihnen im Erstgespräch.',
+                    'Den Testassistenten aus Ihrer Website erstellen Sie selbst, ohne Anmeldung. Für den Betrieb hängt die Dauer vor allem davon ab, wie schnell Wissen, Begrüssung und Regeln mit Ihnen geprüft sind und die Rufumleitung steht. Einen konkreten Termin nennen wir Ihnen im Erstgespräch.',
                 link: { text: 'Ablauf der Einrichtung', href: `${B}/so-funktioniert-es` },
             },
             {
@@ -216,13 +220,12 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
         id: 'testanruf',
         titel: 'Testanruf',
         eintraege: [
-            // Nachtrag 02:30 (AUFTRAG-109)
             {
                 id: 'wer-testanruf',
                 frage: 'Wer kann den Testanruf nutzen?',
                 antwort:
-                    'Firmen mit aktivem Eintrag im Schweizer Handelsregister. Vor dem Anruf prüfen wir das über die UID im Impressum Ihrer Website oder über den Firmennamen im öffentlichen Register (Zefix), und Sie bestätigen «Ja, das ist meine Firma». Ohne Eintrag zeigen wir Ihnen den Assistenten gerne persönlich.',
-                link: { text: 'Kontakt aufnehmen', href: '/kontakt' },
+                    'Alle, die eine öffentlich erreichbare Website haben. Sie geben die Adresse und Ihre Schweizer oder Liechtensteiner Telefonnummer ein und bestätigen, dass Sie den Testanruf erhalten möchten. Mehr braucht es nicht.',
+                link: { text: 'Jetzt live testen', href: B },
             },
             {
                 id: 'testanruf-kosten',
@@ -231,12 +234,16 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
                     'Der Testanruf ist kostenlos und ohne Anmeldung. Sie geben Ihre Website ein, wir bauen daraus einen Assistenten und rufen Sie an. Pro Gerät sind zwei Testanrufe am Tag möglich, damit der Dienst für alle verfügbar bleibt.',
                 link: { text: 'Jetzt live testen', href: B },
             },
-            {
-                id: 'handelsregister',
-                frage: 'Warum braucht es für den Testanruf einen Handelsregister-Eintrag?',
-                antwort:
-                    'Der Testanruf ist für Firmen gedacht. Vor dem Anruf gleichen wir die Firma hinter der Website mit dem Schweizer Handelsregister (Zefix) ab, und Sie bestätigen, dass es Ihre Firma ist. So bleibt der Testanruf eingetragenen Firmen vorbehalten. Ohne aktiven Eintrag melden Sie sich am einfachsten direkt bei uns, dann zeigen wir Ihnen den Assistenten im Gespräch.',
-            },
+            // Nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1 (sonst weder Seite noch FAQPage-Schema)
+            ...nurMitRegistrierung<FaqEintrag>([
+                {
+                    id: 'registrieren',
+                    frage: 'Was passiert, wenn ich mich nach dem Testanruf registriere?',
+                    antwort:
+                        'Die Registrierung ist kostenlos. Ihr Konto im Portal startet als Entwurf und wird nicht automatisch aktiviert.',
+                    link: { text: 'Kostenlos registrieren', href: 'https://ki.infraone.ch/registrieren' },
+                },
+            ]),
         ],
     },
 ];
@@ -247,10 +254,13 @@ export const ALLE_FAQ: FaqEintrag[] = FAQ_KATEGORIEN.flatMap((k) => k.eintraege)
 export const HUB_FAQ_IDS = ['schweizerdeutsch', 'nummer-behalten', 'was-danach', 'notfall', 'fehler', 'datenschutz', 'kosten', 'testanruf-kosten', 'wer-testanruf', 'einrichtungsdauer'];
 
 export function faqNachIds(ids: string[]): FaqEintrag[] {
-    return ids.map((id) => {
+    return ids.flatMap((id) => {
         const f = ALLE_FAQ.find((x) => x.id === id);
-        if (!f) throw new Error(`FAQ fehlt: ${id}`);
-        return f;
+        if (!f) {
+            if (!REGISTRIERUNG_AKTIV && NUR_MIT_REGISTRIERUNG.includes(id)) return [];
+            throw new Error(`FAQ fehlt: ${id}`);
+        }
+        return [f];
     });
 }
 

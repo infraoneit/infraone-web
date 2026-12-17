@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import {
     ArrowRight,
-    BadgeCheck,
     Briefcase,
     Building2,
     CalendarCheck,
@@ -22,6 +21,7 @@ import {
     ShieldCheck,
     Siren,
     Stethoscope,
+    UserPlus,
     Wrench,
     Zap,
 } from 'lucide-react';
@@ -37,6 +37,7 @@ import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
 import { Abschnitt, AbschlussCta, FaqListe, IconKachel, IconZeilen, OhneMit, Prosa, Querverweise, Schrittfolge } from '@/components/ki-telefonassistent/Bausteine';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
+import { REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
 import { KiAnbieterSatz } from '@/components/ki-telefonassistent/KiAnbieter';
 import { PreisTeaser } from '@/components/ki-telefonassistent/Preise';
 import { AnfrageFormular } from '@/components/ki-telefonassistent/AnfrageFormular';
@@ -108,16 +109,22 @@ const schritte = [
         text: 'Sie geben Ihre Website ein, der Testassistent entsteht aus Ihren Inhalten. Ohne Anmeldung.',
     },
     {
-        // Nachtrag 02:30 (AUFTRAG-109): Handelsregister-Prüfung vor dem Testanruf
-        icon: BadgeCheck,
-        titel: 'Firma bestätigen (Handelsregister)',
-        text: 'Wir prüfen Ihre Firma im Handelsregister (Zefix), und Sie bestätigen «Ja, das ist meine Firma». Ohne aktiven Eintrag kein Testanruf.',
-    },
-    {
         icon: PhoneIncoming,
         titel: 'Testanruf',
         text: 'Der Assistent ruft Sie an: Sie hören, wie er Ihre Firma vorstellt, Fragen beantwortet und ein Anliegen aufnimmt.',
     },
+    // Registrierung nur mit Build-Schalter; sonst bleibt der Weg über «Angebot anfragen» (sechs Schritte für das Raster bleiben)
+    REGISTRIERUNG_AKTIV
+        ? {
+              icon: UserPlus,
+              titel: 'Kostenlos registrieren',
+              text: 'Wenn Sie weitermachen möchten, legen Sie im Portal ein kostenloses Konto an. Es startet als Entwurf.',
+          }
+        : {
+              icon: Mail,
+              titel: 'Angebot anfragen',
+              text: 'Wenn Sie weitermachen möchten, fragen Sie über das Formular auf dieser Seite ein Angebot an. Wir melden uns bei Ihnen.',
+          },
     {
         icon: ClipboardList,
         titel: 'Einrichten',
@@ -460,7 +467,13 @@ export default function KiTelefonassistentPage() {
             <Abschnitt
                 id="so-funktioniert-es"
                 titel="Vom Testanruf zum eigenen Assistenten"
-                intro={<p>Die ersten drei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Firma bestätigen, Anruf annehmen. Danach richten wir den Assistenten mit Ihnen für Ihren Betrieb ein.</p>}
+                intro={
+                    REGISTRIERUNG_AKTIV ? (
+                        <p>Die ersten zwei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Anruf annehmen. Danach registrieren Sie sich kostenlos, und wir richten den Assistenten mit Ihnen für Ihren Betrieb ein.</p>
+                    ) : (
+                        <p>Die ersten zwei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Anruf annehmen. Danach fragen Sie ein Angebot an, und wir richten den Assistenten mit Ihnen für Ihren Betrieb ein.</p>
+                    )
+                }
                 hintergrund="surface"
                 sprungziel
                 kopfRechts={

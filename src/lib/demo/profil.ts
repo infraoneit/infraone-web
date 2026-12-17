@@ -17,6 +17,8 @@ import { MAX_PERSONEN, wissenTeam } from './personen';
 
 export const KI_MODELL = 'gpt-4.1-mini';
 const KI_ZEIT_MS = 17_000;
+/** Obergrenze der optionalen KI, wenn der Katalog nicht genügt (Regelprofil ist schon vollwertig). */
+const KI_ZEIT_OHNE_KATALOG_MS = 3_200;
 
 // AUFTRAG-098: die Standard-Fähigkeiten stehen (mit englischer Fassung) in begruessung.ts,
 // damit die Karte sie im Browser ohne Server-Aufruf übersetzen kann.
@@ -83,6 +85,7 @@ function korpusVon(x: Extrakt): { text: string; belege: Set<string> } {
         ...x.abschnitte.map((a) => `${a.titel} ${a.text}`),
         // AUFTRAG-102: Personen (Name, Rolle, Zuständigkeit) gehören zu den Belegen
         ...(x.personen ?? []).map((p) => [p.name, p.rolle, p.zustaendigkeit].filter(Boolean).join(' ')),
+        ...(x.katalogWissen ?? []).map((k) => `${k.frage} ${k.antwort}`),
         x.text,
     ]
         .filter(Boolean)
@@ -113,8 +116,13 @@ const BRANCHEN: Array<[RegExp, string]> = [
     [/beratung|consulting/i, 'beratung'],
 ];
 
+/** Eindeutige Hinweise auf einen Weinhandel (nur zusammen mit einer Katalog-Kategorie «wein» gewertet). */
+const WEINHANDEL_RE = /weinhandel|weinhandlung|vinothek|\bwein(?:e|en)?\s+(?:und|&|\+)\s+delikatessen/i;
+
 export function bestimmeBranche(x: Extrakt): string {
     const t = [x.titel, x.meta_description, x.jsonld_beschreibung, ...x.ueberschriften.slice(0, 15)].filter(Boolean).join(' ');
+    const weinKatalog = (x.katalogWissen ?? []).some((k) => typeof k.thema === 'string' && k.thema.trim().toLowerCase() === 'wein');
+    if (weinKatalog && WEINHANDEL_RE.test([t, x.og_site_name, x.jsonld_name].filter(Boolean).join(' '))) return 'weinhandel';
     for (const [re, b] of BRANCHEN) if (re.test(t)) return b;
     return 'kmu';
 }
@@ -132,37 +140,134 @@ function websiteVon(x: Extrakt): string {
 }
 
 function firmaTextRegeln(x: Extrakt): string {
-    const teile = [x.jsonld_beschreibung, x.meta_description].filter((t): t is string => !!t && t.length >= 20);
+    // Meta-/JSON-LD-Beschreibungen und Abschnitte sind unvertraute Webtexte: ohne Kontaktdaten/Links/Prompt-artige Anweisungen
+    const teile = [x.jsonld_beschreibung, x.meta_description]
+        .filter((t): t is string => !!t && t.length >= 20)
+        .map((t) => saubererAuszug(t, 900))
+        .filter((t) => t.length >= 20);
     if (!teile.length) {
-        const absatz = x.abschnitte.find((a) => a.text.length >= 80)?.text;
-        if (absatz) teile.push(absatz);
+        for (const a of x.abschnitte) {
+            if (a.text.length < 80) continue;
+            const absatz = saubererAuszug(a.text, 900);
+            if (absatz.length >= 20) {
+                teile.push(absatz);
+                break;
+            }
+        }
     }
-    const t = [...new Set(teile)].join(' ');
-    if (t.length >= 20) return ss(kuerze(t, 900));
+    const t = saubererAuszug([...new Set(teile)].join(' '), 900);
+    if (t.length >= 20) return t;
     return `${x.firma ?? x.host} ist online unter ${x.host} zu finden.`;
 }
 
+/** Trennzeichen in Telefonnummern: Leerraum (inkl. geschützte/schmale Leerzeichen), Punkt, Schrägstrich, Bindestrich-Varianten. */
+const TEL_TRENNER = String.raw`[\s.\/\-‐-―−]`;
+const PRIVAT_RE = new RegExp(
+    [
+        String.raw`[^\s@]+@[^\s@]+\.[a-z]{2,}`, // E-Mail
+        String.raw`https?:\/\/|www\.`, // Links
+        String.raw`(?:\+|(?<![\d.:,])00)\s?\(?\d{2,3}\)?[\s\d.\/()\-‐-―−]{7,}`, // international: +41 …, 0041 …, +41 (0)81 …
+        String.raw`(?<!\d)\(?0\d{2}\)?${TEL_TRENNER}?\d{3}${TEL_TRENNER}?\d{2}${TEL_TRENNER}?\d{2}(?!\d)`, // national: 081 123 45 67, (081) 123 45 67, 0811234567
+        String.raw`\b(?:tel(?:efon)?|fon|mobile?|handy|whatsapp|fax|natel)\b\.?\s*:?\s*[+(]?\d`, // beschriftete Nummer
+    ].join('|'),
+    'i',
+);
+const PROMPT_RE = /ignor(?:e|iere)\b|\b(?:system|developer)[- ]?(?:prompt|message)|(?:vorherige|previous|above)\s+(?:anweisung|instruction)|\bprompt\b|<\/?[a-z]+>/i;
+
+/** Satzgrenze nach . ! ? — nicht nach Kontakt-Abkürzungen («Tel. 081 …», «Fax. …», «Nr. …»), damit Label und Nummer im selben Satz bleiben. */
+const SATZ_GRENZE_RE = /(?<=[.!?])(?<!\b(?:tel|tf|fax|mob|nat|nr|dir|ext|durchw)\.)\s+/i;
+/** Satz, der mit einem Kontakt-Label endet (Nummer fehlt/wurde abgetrennt): «Erreichbar unter Tel.» */
+const KONTAKT_LABEL_ENDE_RE = /\b(?:tel|tf|telefon|telefonnummer|rufnummer|fon|mobile?|handy|whatsapp|fax|natel|nr|nummer)\b\.?\s*[:\-–]?\s*[.!?:]*\s*$/i;
+
+/** Titel für eine Frage: leer, wenn er Kontaktdaten oder Prompt-artigen Text enthält. */
+function sauberTitel(titel: string, max: number): string {
+    const t = kuerze(titel, max);
+    return PRIVAT_RE.test(t) || PROMPT_RE.test(t) || KONTAKT_LABEL_ENDE_RE.test(t) ? '' : t;
+}
+
+/**
+ * Kurzer, sauberer Quellauszug: ganze Sätze ohne Kontaktdaten/Links; leer bei Prompt-artigem Text.
+ * Telefonnummern (auch mit Sonderleerzeichen/Trennern) und Satzgrenzen: Sätze mit Kontaktdaten fallen ganz weg,
+ * und das fertige Ergebnis wird nochmals geprüft (Kürzen/Zusammenfügen darf nichts durchlassen).
+ */
+function saubererAuszug(text: string, max: number): string {
+    const t = text.replace(/\s+/g, ' ').trim();
+    if (PROMPT_RE.test(t)) return '';
+    const saetze = t.split(SATZ_GRENZE_RE).filter((s) => !PRIVAT_RE.test(s) && !KONTAKT_LABEL_ENDE_RE.test(s));
+    if (!saetze.length) return '';
+    const auszug = ss(kuerze(saetze.join(' '), max));
+    return PRIVAT_RE.test(auszug) || PROMPT_RE.test(auszug) ? '' : auszug;
+}
+
+const schl = (t: string) => t.toLowerCase().replace(/[^a-z0-9äöüéèà]+/g, ' ').trim();
+
+/**
+ * Prüft, dedupliziert (Frage und Antwort) und begrenzt Wissen auf höchstens 30 gültige Einträge
+ * (Frage 3..300, Antwort 3..500, Thema ≤ 80). Reihenfolge = Priorität. Mit Katalog dürfen nur
+ * Katalog-Einträge Weine behandeln: andere «Wein»-Fragen werden verworfen (kein Gericht als Wein).
+ */
+export function bereinigeWissen(liste: WissenEintrag[], katalog: WissenEintrag[] = []): WissenEintrag[] {
+    const katFragen = new Set(katalog.map((k) => schl(k.frage)));
+    const fragen = new Set<string>();
+    const antworten = new Set<string>();
+    const out: WissenEintrag[] = [];
+    for (const e of liste) {
+        if (out.length >= 30) break;
+        if (!e || typeof e.frage !== 'string' || typeof e.antwort !== 'string') continue;
+        const frage = ss(e.frage.replace(/\s+/g, ' ').trim());
+        const antwort = kuerze(ss(e.antwort), 500);
+        const thema = (typeof e.thema === 'string' ? e.thema : '').replace(/\s+/g, ' ').trim().slice(0, 80) || 'allgemein';
+        if (frage.length < 3 || frage.length > 300 || antwort.length < 3) continue;
+        const kf = schl(frage);
+        const ka = schl(antwort);
+        if (fragen.has(kf) || antworten.has(ka)) continue;
+        if (katalog.length && !katFragen.has(kf) && /wein|wine/i.test(`${frage} ${thema}`)) continue;
+        fragen.add(kf);
+        antworten.add(ka);
+        out.push({ frage, antwort, thema });
+    }
+    return out;
+}
+
+const AUFFUELLER: WissenEintrag[] = [
+    { frage: 'Kann ich einen Rückruf vereinbaren?', antwort: 'Ja. Ich nehme Ihr Anliegen auf und gebe es zur Bearbeitung weiter.', thema: 'rueckruf' },
+    { frage: 'Mit wem spreche ich?', antwort: 'Sie sprechen mit dem digitalen Telefonassistenten dieser Firma.', thema: 'assistent' },
+    { frage: 'Kann ich eine Nachricht hinterlassen?', antwort: 'Ja. Ich notiere Ihre Nachricht und gebe sie weiter.', thema: 'rueckruf' },
+    { frage: 'Können Sie mir weiterhelfen?', antwort: 'Ich beantworte Fragen anhand der Angaben auf der Website und nehme sonst Ihr Anliegen auf.', thema: 'assistent' },
+];
+
 function wissenRegeln(x: Extrakt, firma: string, telefon: string | null, email: string | null, adresse: string | null, zeiten: string | null): WissenEintrag[] {
-    const w: WissenEintrag[] = [];
+    const kat = x.katalogWissen ?? [];
+    // Katalogfakten zuerst (belegte Produktdaten haben Vorrang vor allgemeinem Website-Wissen)
+    const w: WissenEintrag[] = [...kat];
     if (telefon) w.push({ frage: `Wie erreiche ich ${firma} telefonisch?`, antwort: `Sie erreichen ${firma} unter ${formatiereNummer(telefon)}.`, thema: 'kontakt' });
     if (email) w.push({ frage: 'Wie lautet Ihre E-Mail-Adresse?', antwort: `Die E-Mail-Adresse lautet ${email}.`, thema: 'kontakt' });
     if (adresse) w.push({ frage: `Wo befindet sich ${firma}?`, antwort: `Die Adresse lautet: ${adresse}.`, thema: 'adresse' });
     if (zeiten) w.push({ frage: 'Wann sind Sie erreichbar?', antwort: kuerze(`Laut Website: ${zeiten}.`, 500), thema: 'oeffnungszeiten' });
-    const beschreibung = x.jsonld_beschreibung ?? x.meta_description;
-    if (beschreibung && beschreibung.length >= 30) w.push({ frage: `Was bietet ${firma} an?`, antwort: ss(kuerze(beschreibung, 500)), thema: 'leistungen' });
+    // Beschreibungen sind unvertraute Webtexte: nur sauberer Auszug (ohne Kontaktdaten/Links/Prompt-artigen Text)
+    const beschreibung = [x.jsonld_beschreibung, x.meta_description]
+        .map((b) => (b ? saubererAuszug(b, 500) : ''))
+        .find((b) => b.length >= 30);
+    if (beschreibung) w.push({ frage: `Was bietet ${firma} an?`, antwort: beschreibung, thema: 'leistungen' });
     // AUFTRAG-102: Team («Wer leitet …?», «Wer ist für … zuständig?», «Wen kann ich wegen … sprechen?»)
     for (const t of wissenTeam(x.personen ?? [], firma)) w.push({ frage: ss(t.frage), antwort: ss(t.antwort), thema: t.thema });
+    // Themenübersicht aus den Abschnitts-/Seitenüberschriften (ohne Kontaktdaten und Prompt-artigen Text)
+    const titel = [...new Set([...x.abschnitte.map((a) => a.titel), ...x.ueberschriften].map((t) => t.replace(/\s+/g, ' ').trim()))]
+        .filter((t) => t.length >= 3 && t.length <= 60 && !PRIVAT_RE.test(t) && !PROMPT_RE.test(t))
+        .slice(0, 8);
+    if (titel.length >= 2) w.push({ frage: `Welche Themen behandelt die Website von ${firma}?`, antwort: ss(kuerze(`Auf der Website finden Sie Informationen zu: ${titel.join(', ')}.`, 480)), thema: 'website' });
     for (const a of x.abschnitte) {
         if (w.length >= 22) break;
-        if (a.text.length < 40) continue;
-        w.push({ frage: `Was können Sie mir zu «${kuerze(a.titel, 80)}» sagen?`, antwort: ss(kuerze(a.text, 480)), thema: 'website' });
+        const auszug = saubererAuszug(a.text, 400);
+        if (auszug.length < 40) continue;
+        const titelSauber = sauberTitel(a.titel, 80);
+        if (!titelSauber) continue;
+        w.push({ frage: `Was können Sie mir zu «${titelSauber}» sagen?`, antwort: auszug, thema: 'website' });
     }
     w.push({ frage: 'Wie lautet Ihre Website?', antwort: `Die Website ist ${x.host}.`, thema: 'kontakt' });
-    while (w.length < 5) {
-        w.push({ frage: 'Kann ich einen Rückruf vereinbaren?', antwort: 'Ja. Ich nehme Ihr Anliegen auf und gebe es zur Bearbeitung weiter.', thema: 'rueckruf' });
-        if (w.length < 5) w.push({ frage: `Mit wem spreche ich?`, antwort: `Mit dem digitalen Telefonassistenten von ${firma}.`, thema: 'assistent' });
-    }
-    return w.slice(0, 30);
+    const out = bereinigeWissen(w, kat);
+    for (const f of AUFFUELLER) if (out.length < 5) out.push(...bereinigeWissen([f], kat).filter((e) => !out.some((o) => schl(o.frage) === schl(e.frage))));
+    return out;
 }
 
 export interface ProfilErgebnis {
@@ -296,6 +401,7 @@ function kiEingabe(x: Extrakt) {
         navigation: x.navigation.slice(0, 30),
         // AUFTRAG-102: Ansprechpersonen laut Website (Name, Rolle, Zuständigkeit)
         personen: x.personen ?? [],
+        katalog_fakten: x.katalogWissen ?? [],
         abschnitte: x.abschnitte.slice(0, 30),
         text: x.text,
     };
@@ -381,17 +487,13 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
     // AUFTRAG-102: Team-Wissen kommt nur aus den erkannten Personen (nie aus der KI): KI-Einträge zum Team
     // werden durch die geprüften Einträge ersetzt; Platz für sie schaffen (höchstens 30 insgesamt).
     const team = regel.wissen.filter((w) => w.thema === 'team');
-    if (team.length) {
-        const ohneTeam = wissen.filter((w) => !(w.thema === 'team' || TEAM_FRAGE_RE.test(w.frage)));
-        wissen.length = 0;
-        wissen.push(...ohneTeam.slice(0, 30 - team.length), ...team);
-        for (const t of team) fragenGesehen.add(t.frage.toLowerCase());
-    }
+    const kiOhneTeam = team.length ? wissen.filter((w) => !(w.thema === 'team' || TEAM_FRAGE_RE.test(w.frage))) : wissen;
+    // Katalogfakten (typisiertes Produktwissen) stehen immer vorn und werden von der KI nie verdrängt;
+    // danach Team, dann die KI-Einträge (dedupliziert, höchstens 30).
+    const kat = x.katalogWissen ?? [];
+    let wissenFertig = bereinigeWissen([...kat, ...team, ...kiOhneTeam], kat);
     // Mindestens 5 Einträge (Schnittstelle 091): mit regelbasierten auffüllen
-    for (const r of regel.wissen) {
-        if (wissen.length >= 5) break;
-        if (!fragenGesehen.has(r.frage.toLowerCase())) wissen.push(r);
-    }
+    if (wissenFertig.length < 5) wissenFertig = bereinigeWissen([...wissenFertig, ...regel.wissen], kat);
 
     const assistentName = name && istErlaubterName(name) && erlaubt.includes(name) ? name : regel.assistent_name;
     return {
@@ -406,7 +508,7 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
             oeffnungszeiten_text: zeiten,
             firma_text: firmaText,
             faehigkeiten: faehigkeiten.slice(0, 3),
-            wissen,
+            wissen: wissenFertig,
             logo_url: regel.logo_url,
             farben: regel.farben,
             stimme: stimmeFuer(assistentName),
@@ -420,8 +522,11 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
 export async function baueProfil(x: Extrakt, zeitMs = KI_ZEIT_MS): Promise<ProfilErgebnis> {
     const t0 = Date.now();
     const regel = regelProfil(x);
+    // Reichen die Katalogfakten (≥ 3 geprüfte Einträge, Profil voll), entfällt die optionale KI (schneller, kein Wissensverlust)
+    if ((x.katalogWissen?.length ?? 0) >= 3 && regel.profil.wissen.length >= 8) return { ...regel, ms: Date.now() - t0 };
     const schluessel = process.env.OPENAI_API_KEY;
     if (!schluessel) return { ...regel, ms: Date.now() - t0, fehler: 'kein OPENAI_API_KEY' };
+    zeitMs = Math.min(zeitMs, KI_ZEIT_OHNE_KATALOG_MS);
     const korpus = korpusVon(x);
     const namen = freieNamen(korpus.text);
     // Reihenfolge je Website mischen (deterministisch), damit nicht jede Firma denselben Namen erhält

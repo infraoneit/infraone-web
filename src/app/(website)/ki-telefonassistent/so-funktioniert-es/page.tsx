@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-    BadgeCheck,
     BookOpenCheck,
     Building2,
     FileText,
@@ -13,6 +12,7 @@ import {
     RefreshCw,
     Settings2,
     ShieldCheck,
+    UserPlus,
 } from 'lucide-react';
 import { BASE_URL } from '@/lib/constants';
 import { generateHowToSchema } from '@/lib/seo/schema';
@@ -24,6 +24,7 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { inEntwicklung } from '@/lib/in-entwicklung';
 import { AnrufAblauf } from '@/components/ki-telefonassistent/AnrufAblauf';
 import { PRODUKT } from '@/lib/ki-produkt';
+import { REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
 // [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
 import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
 import mobil from '@/components/mobil/mobil.module.css';
@@ -46,22 +47,36 @@ export const metadata = kiMetadata({ pfad: PFAD, titel: TITEL, beschreibung: BES
 
 const testSchritte: Schritt[] = [
     { icon: Globe, titel: 'Website eingeben', text: 'Auf der Seite KI-Telefonassistent geben Sie Ihre Website-Adresse ein. Wir lesen die öffentlichen Seiten: Leistungen, Kontakt, Öffnungszeiten, Logo und Farben.' },
-    // Nachtrag 02:30 (AUFTRAG-109): Handelsregister-Prüfung zwischen Website-Scan und Anruf
-    {
-        icon: BadgeCheck,
-        titel: 'Firma bestätigen (Handelsregister)',
-        text: (
-            <>
-                Wir prüfen die Firma hinter der Website im Schweizer Handelsregister (Zefix), bevorzugt über die UID im Impressum, sonst über den Namen oder Ihre Eingabe. Sie bestätigen «Ja, das ist meine Firma». Ohne aktiven Eintrag ist kein Testanruf möglich. Dann zeigen wir Ihnen den Assistenten{' '}
-                <Link href="/kontakt" className="text-text-primary underline underline-offset-4 decoration-primary">
-                    persönlich
-                </Link>
-                .
-            </>
-        ),
-    },
-    { icon: PhoneCall, titel: 'Nummer und Sprache', text: 'Sie geben Ihre Telefonnummer ein und wählen die Sprache des Gesprächs.' },
+    { icon: PhoneCall, titel: 'Nummer und Sprache', text: 'Sie geben Ihre Telefonnummer ein, wählen die Sprache des Gesprächs und bestätigen, dass Sie den Testanruf erhalten möchten. Das geht schon, während die Website gelesen wird.' },
     { icon: MessageSquareText, titel: 'Der Assistent ruft an', text: 'Er stellt Ihre Firma vor, beantwortet Fragen und nimmt ein Anliegen auf. Kostenlos, ohne Anmeldung, zwei Testanrufe pro Gerät und Tag.' },
+    // Registrierung nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1; sonst bleibt der Weg über das Anfrageformular (#anfrage)
+    REGISTRIERUNG_AKTIV
+        ? {
+              icon: UserPlus,
+              titel: 'Kostenlos registrieren',
+              text: (
+                  <>
+                      Gefällt Ihnen der Assistent, legen Sie im Portal ein{' '}
+                      <a href="https://ki.infraone.ch/registrieren" className="text-text-primary underline underline-offset-4 decoration-primary">
+                          kostenloses Konto
+                      </a>{' '}
+                      an. Es startet als Entwurf.
+                  </>
+              ),
+          }
+        : {
+              icon: Mail,
+              titel: 'Angebot anfragen',
+              text: (
+                  <>
+                      Gefällt Ihnen der Assistent, fragen Sie über das{' '}
+                      <a href={`${KI_BASIS}#anfrage`} className="text-text-primary underline underline-offset-4 decoration-primary">
+                          Anfrageformular
+                      </a>{' '}
+                      ein Angebot an. Wir melden uns bei Ihnen.
+                  </>
+              ),
+          },
 ];
 
 const einrichtung: Array<Schritt & { id: string }> = [
@@ -96,12 +111,10 @@ export default function SoFunktioniertEsSeite() {
     const krumen = kiKrumen({ name: 'So funktioniert es', pfad: PFAD });
     const howTo = generateHowToSchema(`${BASE_URL}${PFAD}`, 'Einen KI-Telefonassistenten für Ihren Betrieb einrichten', BESCHREIBUNG, [
         { name: 'Website scannen', text: 'Auf der Seite KI-Telefonassistent die eigene Website eingeben; aus Leistungen, Kontakt, Öffnungszeiten, Logo und Farben entsteht der Testassistent.', anker: 'live-testen' },
-        {
-            name: 'Firma bestätigen (Handelsregister)',
-            text: 'Die Firma wird im Schweizer Handelsregister (Zefix) geprüft, bevorzugt über die UID im Impressum, sonst über den Namen oder eine manuelle Eingabe; der Besucher bestätigt «Ja, das ist meine Firma». Ohne aktiven Eintrag gibt es keinen Testanruf.',
-            anker: 'live-testen',
-        },
         { name: 'Testanruf', text: 'Telefonnummer eingeben und Sprache wählen; der Assistent ruft an, stellt die Firma vor, beantwortet Fragen und nimmt ein Anliegen auf.', anker: 'live-testen' },
+        REGISTRIERUNG_AKTIV
+            ? { name: 'Kostenlos registrieren', text: 'Im Portal ein kostenloses Konto anlegen; es startet als Entwurf.', anker: 'live-testen' }
+            : { name: 'Angebot anfragen', text: 'Über das Anfrageformular auf der Seite KI-Telefonassistent ein Angebot anfragen; InfraOne meldet sich für das Erstgespräch.', anker: 'live-testen' },
         ...einrichtung.map((s) => ({ name: `Einrichtung: ${s.titel}`, text: String(s.text), anker: s.id })),
         { name: 'Im Alltag nutzen', text: 'Nach jedem Gespräch eine Notiz per E-Mail; Wissen und Regeln werden angepasst, wenn sich etwas ändert.', anker: 'betrieb' },
     ]);
@@ -146,7 +159,7 @@ export default function SoFunktioniertEsSeite() {
                 titel="Phase 1: Live testen"
                 intro={
                     <p>
-                        Bevor Sie mit uns sprechen, hören Sie, wie Ihr eigener Assistent klingt. Die Demo baut ihn in einer Minute aus Ihrer Website und ruft Sie an, ohne Anmeldung und ohne Kosten.
+                        Bevor Sie mit uns sprechen, hören Sie, wie Ihr eigener Assistent klingt. Die Demo baut ihn aus Ihrer Website und ruft Sie an, ohne Anmeldung und ohne Kosten.
                     </p>
                 }
                 hintergrund="surface"
@@ -217,7 +230,7 @@ export default function SoFunktioniertEsSeite() {
             <Abschnitt id="dauer" titel="Wie lange dauert das?" sprungziel>
                 <Prosa>
                     <p>
-                        Den Testanruf erleben Sie in einer Minute. Für die Einrichtung nennen wir bewusst keine Pauschalzeit: Sie hängt vor allem davon ab, wie schnell das Wissen geprüft ist, die Regeln feststehen und die Rufumleitung eingerichtet ist. Im Erstgespräch erhalten Sie einen konkreten Termin.
+                        Den Testanruf starten Sie selbst auf der Seite KI-Telefonassistent. Für die Einrichtung nennen wir bewusst keine Pauschalzeit: Sie hängt vor allem davon ab, wie schnell das Wissen geprüft ist, die Regeln feststehen und die Rufumleitung eingerichtet ist. Im Erstgespräch erhalten Sie einen konkreten Termin.
                     </p>
                     <p>
                         Schneller geht es, wenn Sie die Punkte unten schon bereithalten. Nichts davon ist Voraussetzung für das erste Gespräch.

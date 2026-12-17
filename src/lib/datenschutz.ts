@@ -7,6 +7,12 @@
  * scripts/auftrag114-einheit-test.mjs die Texte direkt mit dem Auftrag vergleichen kann.
  */
 
+/**
+ * Build-Schalter «Registrierung im OneCall-Portal» (gleicher Ausdruck wie in lib/onecall-registrierung.ts; hier lokal,
+ * weil diese Datei bewusst ohne Imports bleibt). Aus = Standard: kein Satz zur Registrierung.
+ */
+const REGISTRIERUNG_AKTIV = process.env.NEXT_PUBLIC_ONECALL_REGISTRATION === '1';
+
 export const DS_META = {
     titel: 'Datenschutzerklärung | InfraOne IT Solutions',
     beschreibung:
@@ -42,8 +48,7 @@ export const DS_DIENSTLEISTER: ReadonlyArray<readonly [string, string, string, s
     ['OpenAI, L.L.C.', 'Textmodell: Website-Profil und Gesprächszusammenfassung', 'USA', 'bezahlte Schnittstelle, kein Training mit Ihren Daten'],
     ['Microsoft Ireland Operations Ltd.', 'E-Mail-Postfächer und Kalender (Microsoft 365)', 'EU', 'Postfächer info@ und assistant@infraone.ch'],
     ['Netlify, Inc.', 'Hosting der Website, Formulare', 'USA, Auslieferung weltweit', 'Standardvertragsklauseln'],
-    ['Cloudflare, Inc.', 'Reichweitenmessung ohne Cookies; Inhaltsfilter-DNS beim Testanruf', 'USA und EU', 'beim Filter nur der Hostname'],
-    ['Zefix, Bundesamt für Justiz', 'Abgleich des Firmennamens beim Testanruf', 'Schweiz', 'öffentliches Register'],
+    ['Cloudflare, Inc.', 'Reichweitenmessung ohne Cookies; Inhaltsfilter-DNS und Browserprüfung (Turnstile) beim Testanruf', 'USA und EU', 'beim Filter nur der Hostname; bei Turnstile IP-Adresse und Browsermerkmale'],
 ];
 
 export const DS_ABSCHNITTE: DsAbschnitt[] = [
@@ -90,11 +95,11 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             p('Auf der Seite «KI-Telefonassistent» können Sie Ihren eigenen Assistenten testen. Das passiert dabei, Schritt für Schritt:'),
             h3('Website-Prüfung'),
             p(
-                'Die eingegebene Adresse prüfen wir zuerst gegen eine Sperrliste und per DNS-Abfrage beim Inhaltsfilter von Cloudflare; dabei wird nur der Hostname übermittelt. Danach rufen unsere Systeme die öffentlich erreichbaren Seiten der Website ab (Startseite, Impressum) und gleichen den Firmennamen mit dem Zentralen Firmenindex des Bundes (Zefix) ab. Der Testanruf steht nur für im Handelsregister eingetragene Firmen offen und richtet sich an deren Inhaber oder Mitarbeitende.',
+                'Die eingegebene Adresse prüfen wir zuerst gegen eine Sperrliste und per DNS-Abfrage beim Inhaltsfilter von Cloudflare; dabei wird nur der Hostname übermittelt. Vor der Prüfung und vor dem Anruf prüft Cloudflare Turnstile Ihren Browser anhand von IP-Adresse und Browsermerkmalen. Danach rufen unsere Systeme die öffentlich erreichbaren Seiten der Website ab, darunter verlinkte Unterseiten und unterstützte statische Produktkataloge.',
             ),
             h3('Profil'),
             p(
-                'Aus den öffentlichen Texten der Website erstellt ein Textmodell von OpenAI ein Kurzprofil: Firmenname, Leistungen, Öffnungszeiten, Kontaktangaben, Logo und Farben. Wir nutzen die bezahlte Schnittstelle; OpenAI verwendet diese Daten nicht zum Training. Das Profil speichern wir höchstens zwei Stunden, die Handelsregister-Bestätigung höchstens dreissig Minuten, dann werden sie gelöscht.',
+                'Aus den öffentlichen Texten der Website erstellen unsere Systeme nach festen Regeln ein Kurzprofil: Firmenname, Leistungen, Öffnungszeiten, Kontaktangaben, Logo und Farben. Bei Bedarf ergänzt ein Textmodell von OpenAI das Profil. Wir nutzen die bezahlte Schnittstelle; OpenAI verwendet diese Daten nicht zum Training. Das Profil speichern wir höchstens zwei Stunden, dann wird es gelöscht.',
             ),
             h3('Anruf'),
             p(
@@ -106,6 +111,10 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             ),
             h3('Bitte beachten'),
             p('Nennen Sie im Testgespräch keine besonders schützenswerten Daten, etwa zu Gesundheit oder Finanzen. Der Assistent kennt nur die öffentlichen Angaben Ihrer Website.'),
+            // Nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1; ohne Schalter gibt es keinen Registrierungs-Link
+            ...(REGISTRIERUNG_AKTIV
+                ? [p('Der Link zur Registrierung führt auf ki.infraone.ch; Kontakt- oder Anrufdaten hängen wir dem Link nicht als URL-Parameter an.')]
+                : []),
         ],
     },
     {
@@ -135,7 +144,7 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
         titel: '8. Cookies und lokale Speicherung',
         bloecke: [
             p(
-                'Wir setzen nur technisch notwendige Cookies, darum braucht es kein Cookie-Banner. Beim Testanruf des KI-Telefonassistenten setzen wir das Cookie «demo_geraet» mit einer zufälligen, signierten Gerätekennung (Laufzeit 400 Tage). Es begrenzt die Zahl der Testanrufe und Website-Prüfungen je Gerät, enthält keine persönlichen Daten und dient nicht der Nachverfolgung über andere Websites. Ihre Wahl zwischen heller und dunkler Darstellung speichert der Browser lokal; sie wird nicht übertragen.',
+                'Wir setzen nur technisch notwendige Cookies, darum braucht es kein Cookie-Banner. Beim Testanruf des KI-Telefonassistenten setzen wir das Cookie «demo_geraet» mit einer zufälligen, signierten Gerätekennung (Laufzeit 400 Tage). Es begrenzt die Zahl der Testanrufe und Website-Prüfungen je Gerät, enthält keine persönlichen Daten und dient nicht der Nachverfolgung über andere Websites. Zusätzlich setzt OneCall das notwendige Cookie «onecall_scan_bind» (Laufzeit 2 Stunden); es verbindet die Website-Prüfung mit Ihrem Browser. Ihre Wahl zwischen heller und dunkler Darstellung speichert der Browser lokal; sie wird nicht übertragen.',
             ),
         ],
     },
