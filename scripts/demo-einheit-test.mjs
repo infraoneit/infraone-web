@@ -87,22 +87,23 @@ pruefe('stimmeFuer passt zum Namen', namen.stimmeFuer('Lena') === 'weiblich' && 
 pruefe('Name von der Website wird nicht vergeben', !namen.freieNamen('Ihr Team: Dr. Lena Muster').includes('Lena'));
 process.env.DEMO_MAENNLICHE_NAMEN = '0';
 
-/* Begrüssung wortgleich A-091 (voip-agent demo.py BEGRUESSUNGEN) */
+/* Kurze Begrüssung nach Stimme (voip-agent demo.py BEGRUESSUNGEN) */
 pruefe(
     'Begrüssung Mundart wortgleich',
     begruessung.begruessungFuer('dialekt_auto', 'Lena', 'Muster AG', 'weiblich') ===
-        'Grüezi, do isch Lena, de digitali Assistänt vo Muster AG. Sie händ uf infraone.ch en Testaaruf uusglöst – ich bi für Sie do. Was wänd Sie wüsse?',
+        'Grüezi, do isch Lena, d digitali Assistäntin vo Muster AG. Was wänd Sie wüsse?',
 );
 pruefe(
     'Begrüssung Hochdeutsch wortgleich',
     begruessung.begruessungFuer('hochdeutsch', 'Lena', 'Muster AG', 'weiblich') ===
-        'Grüezi, hier ist Lena, der digitale Assistent von Muster AG. Sie haben auf infraone.ch einen Testanruf ausgelöst – ich bin für Sie da. Was möchten Sie wissen?',
+        'Hallo, hier ist Lena, die digitale Assistentin von Muster AG. Was möchten Sie wissen?',
 );
 pruefe(
     'Begrüssung Englisch wortgleich',
     begruessung.begruessungFuer('englisch', 'Lena', 'Muster AG', 'weiblich') ===
-        "Hello, this is Lena, the digital assistant of Muster AG. You requested a test call on infraone.ch – I'm here for you. What would you like to know?",
+        "Hello, this is Lena, the digital assistant of Muster AG. What would you like to know?",
 );
+pruefe('Männliche Mundart-Begrüssung', begruessung.begruessungFuer('dialekt_auto','Jan','X','maennlich') === 'Grüezi, do isch Jan, de digitali Assistänt vo X. Was wänd Sie wüsse?');
 pruefe('Begrüssung nach Stimme (A-094-Formen, Schalter)', begruessung.begruessungFuer('dialekt_auto', 'Lena', 'X', 'weiblich', true).includes('d digitali Assistäntin vo X'));
 pruefe('Firma mit {name} wird nicht doppelt ersetzt', begruessung.begruessungFuer('englisch', 'Mia', '{name} AG', 'weiblich').includes('assistant of {name} AG'));
 pruefe('Rolle je Stimme', begruessung.rolleFuer('weiblich') === 'KI-Telefonassistentin' && begruessung.rolleFuer('maennlich') === 'KI-Telefonassistent');

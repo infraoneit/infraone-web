@@ -219,8 +219,8 @@ export default function KiTelefonassistentPage() {
     // Turnstile nur, wenn Site-Key UND Secret gesetzt sind (sonst aus)
     const turnstileSiteKey =
         process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET ? process.env.TURNSTILE_SITE_KEY : undefined;
-    // Begrüssungsvorschau: A-091 wortgleich; mit 1 die Formen nach Stimme (sobald AUFTRAG-094 live ist)
-    const begruessungNachStimme = (process.env.DEMO_BEGRUESSUNG_NACH_STIMME ?? '0').trim() === '1';
+    // Begrüssungsvorschau: kurze Fassung wie beim Rückruf, passend zur gewählten Stimme.
+    const begruessungNachStimme = (process.env.DEMO_BEGRUESSUNG_NACH_STIMME ?? '1').trim() === '1';
 
     return (
         <>
