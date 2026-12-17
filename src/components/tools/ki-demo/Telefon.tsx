@@ -36,7 +36,7 @@ export function fehlerGrundText(grund: string | null | undefined): string {
 }
 
 /** AUFTRAG-121 (K3.4): Platzhalter der Zusammenfassung (Telefon und mobile Aktionskarte) */
-export const ZUSAMMENFASSUNG_FOLGT = 'Die Zusammenfassung folgt in Kürze.';
+export const ZUSAMMENFASSUNG_FOLGT = 'Für diesen Anruf liegt keine Zusammenfassung vor.';
 
 /** AUFTRAG-112: `fehler` = Vollscan nach der Bestätigung gescheitert (Titel = Text des Servers) */
 export type SchrittStatus = 'laeuft' | 'ok' | 'leer' | 'fehler';
@@ -172,28 +172,30 @@ export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, o
                 <div className={styles.bildschirm} style={kundenStil}>
                     <span className={styles.insel} aria-hidden="true" />
 
-                    {/* Leerlauf: die leere Karte zeigt, was gleich entsteht */}
+                    {/* Beispiel im Leerlauf. Die folgenden Zustände verwenden ausschliesslich Scandaten. */}
                     <Ansicht aktiv={zustand === 'eingabe'}>
-                        <div className="px-5 pt-12 pb-5 bg-gradient-to-br from-[#2b3440] to-[#141920] dark:from-[#3b4654] dark:to-[#1d232b] text-white">
-                            <span className="flex items-center justify-center h-14 w-36 rounded-2xl border border-dashed border-white/45 text-[0.74rem] font-medium text-white/80">
-                                Ihr Logo
-                            </span>
-                            <p className="mt-3 text-[1.7rem] font-bold leading-none tracking-tight">Ihr Assistent</p>
-                            <p className="mt-1.5 text-[0.82rem] leading-snug text-white/80">KI-Telefonassistent von Ihrer Firma</p>
-                            <div className="mt-3 w-28 text-[#6BD66F]">
-                                <Welle farbe={welleFarbe} modus="ruhe" anzahl={16} hell className="[--welle-hoehe:22px]" />
+                        <div className="flex flex-col items-center bg-gradient-to-b from-[#0e3528] to-[#185f40] px-5 pb-6 pt-14 text-center text-white">
+                            <span className="text-[.7rem] font-semibold uppercase tracking-[.15em] text-[#c3efd0]">OneCall AI</span>
+                            <div className="my-3 flex size-24 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25">
+                                <Welle farbe="#bff9c8" modus="ruhe" anzahl={14} hell className="w-[68px] [--welle-hoehe:48px]" />
                             </div>
+                            <p className="text-[1.56rem] font-bold leading-tight tracking-tight">Ihr Assistent</p>
+                            <p className="mt-1 text-[.84rem] text-white/85">Mit dem Wissen Ihrer Firma</p>
                         </div>
-                        <div className="flex-1 flex flex-col px-5 pt-4 pb-5" aria-hidden="true">
-                            {[0.8, 0.66, 0.74].map((b, i) => (
-                                <span key={i} className="flex items-center gap-2 h-6">
-                                    <span className="w-4 h-4 rounded-full bg-black/[0.08] dark:bg-white/[0.09]" />
-                                    <span className="h-2.5 rounded-full bg-black/[0.07] dark:bg-white/[0.08]" style={{ width: `${b * 100}%` }} />
-                                </span>
-                            ))}
-                            <span className="mt-4 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.06]" />
-                            <span className="mt-4 h-24 rounded-xl bg-black/[0.04] dark:bg-white/[0.05]" />
-                            <p className="mt-auto pt-4 text-center text-[0.8rem] font-medium text-[#5b6472] dark:text-[#9aa3af]">Entsteht aus Ihrer Website.</p>
+                        <div className="flex min-h-0 flex-1 flex-col px-5 py-5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[#45614f] dark:text-[#a1c8ab]">So testen Sie</span>
+                            <ol className="mt-2 divide-y divide-black/10 dark:divide-white/10">
+                                {['Website scannen', 'Wissen prüfen', 'Testanruf annehmen'].map((text,i)=>(
+                                    <li key={text} className="flex items-center gap-3 py-3 text-[.9rem] font-semibold">
+                                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#e2f3e5] text-[.78rem] font-bold text-[#146733] dark:bg-[#143c28] dark:text-[#9af4ac]">{i+1}</span>
+                                        {text}
+                                    </li>
+                                ))}
+                            </ol>
+                            <div className="mt-auto rounded-2xl bg-black/[.045] p-3 text-[.84rem] leading-relaxed dark:bg-white/[.07]">
+                                <p className="mb-0.5 text-xs font-medium text-[#4d6654] dark:text-[#a1c8ab]">Beispielfrage</p>
+                                <p>«Können Sie mir erklären, was Ihre Firma anbietet?»</p>
+                            </div>
                         </div>
                     </Ansicht>
 

@@ -939,3 +939,50 @@
         transform: scaleY(1);
     }
 }
+
+/* Im ersten Bildschirm bleibt die echte Telefonvorschau im Mittelpunkt. */
+@media (max-width: 639px) {
+    .buehne:not([data-kompakt]) { row-gap: 1.1rem; }
+    .buehne:not([data-kompakt]) .intro p[id='antwort'] { line-height: 1.43; font-size: .95rem; }
+}
+@media (min-width: 1024px) {
+    .buehne { row-gap: 1.5rem; }
+    .buehne:not([data-demo-phase='eingabe']) .intro > p { display: none; }
+    .buehne:not([data-demo-phase='eingabe']) .intro h1 { margin-top: 0; font-size: clamp(1.65rem,2.1vw,2.1rem); line-height: 1.15; }
+    .buehne:not([data-demo-phase='eingabe']) .intro h1 br { display: none; }
+    .buehne:not([data-demo-phase='eingabe']) .intro h1 br + span::before {content:' ';}
+    .buehne:not([data-demo-phase='eingabe']) .konsole > p { display: none; }
+    .buehne:not([data-demo-phase='eingabe']) { row-gap: 1rem; }
+}
+
+.fundMobil { margin: .1rem 0 .65rem; }
+@media (max-width:1023px) {
+    .buehne[data-kompakt='true'] { padding-top: .75rem; }
+    .buehne[data-kompakt='true'] [data-ki-demo-formular] > h2 { font-size: clamp(1rem,5vw,1.35rem); }
+}
+@media (max-height:740px) and (max-width:1023px) {
+    .fundMobil {display:none}
+    .buehne[data-kompakt='true'] .aktionKarte {padding: .9rem;}
+}
+@media (max-width:370px) {
+    .buehne[data-kompakt='true'] .aktionKarte {padding-inline:.8rem}
+}
+
+/* Auf flachen Laptops erhält der Rückruf Vorrang vor dem Einleitungstext. */
+@media (min-width:1024px) and (max-height:860px) {
+    .buehne { margin-top:-1.8rem; row-gap: 1rem; }
+    .buehne:not([data-demo-phase='eingabe']) {
+        grid-template-areas: 'konsole telefon' 'aktion telefon';
+        grid-template-rows: auto 1fr;
+        row-gap: .7rem;
+    }
+    .buehne:not([data-demo-phase='eingabe']) > .intro {
+        position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+    }
+    .buehne .aktionKarte {padding: 1.1rem 1.35rem;}
+    .buehne .fundzeile {margin-top: .65rem;}
+    .buehne .aktionKarte form {margin-top: .6rem;}
+    .buehne .aktionKarte form > :not(:last-child) {margin-block-end:.7rem;}
+    .buehne .aktionKarte fieldset > :not(:last-child) {margin-block-end:.8rem;}
+    .buehne .intro p[id='antwort'] {font-size:1rem;line-height:1.52;}
+}

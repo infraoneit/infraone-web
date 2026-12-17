@@ -86,14 +86,16 @@ import {
     zustandAusStatus,
     type Zustand,
 } from '@/lib/demo/zustand';
-import { SPRACHE_VORGABE, type AuftragStatus, type Profil, type Sprache, type Stimme } from '@/lib/demo/typen';
+import { themen } from '@/lib/demo/gespraech';
+import { Wissensblick } from './ki-demo/Wissensblick';
+import { type AuftragStatus, type Profil, type Sprache, type Stimme } from '@/lib/demo/typen';
 
 /* ------------------------------------------------------------------ */
 /* Texte                                                               */
 /* ------------------------------------------------------------------ */
 
 const NACH_GESPRAECH =
-    'Das war ein Assistent aus Ihrer Website. Mit Ihren Vorgaben, Ihrer Begrüssung und Ihrem Wissen richten wir ihn für Ihren Betrieb ein.';
+    'Der kurze Scan ist ein erster Einblick. Fehlende Antworten ergänzen Sie im Kundenportal. Auf Wunsch passen wir Wissen und Gesprächsführung für Sie an.';
 
 /** Clientseitige Kurzmeldungen (Server liefert eigene Klartexte). */
 const HINWEIS = {
@@ -464,8 +466,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const [welleFarbe, setWelleFarbe] = useState(GRUEN_LEERLAUF);
     const [karte, setKarte] = useState<Karte | null>(null);
 
-    // AUFTRAG-098: Hochdeutsch ist die Vorgabe (Englisch gleichwertig, Schweizerdeutsch in Erprobung)
-    const [sprache, setSprache] = useState<Sprache>(SPRACHE_VORGABE);
+    // Sprache der aktuellen telefonischen OneCall-Demo beibehalten.
+    const [sprache, setSprache] = useState<Sprache>('dialekt_auto');
+    const [thema, setThema] = useState('');
     const [vorwahl, setVorwahl] = useState<'+41' | '+423'>('+41');
     const [nummer, setNummer] = useState('');
     const [einwilligung, setEinwilligung] = useState(false);
@@ -505,7 +508,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const kompakt = istMobil && zustand !== 'eingabe';
     const sicherheitSchluessel = istMobil ? 'kompakt' : '';
     const scanSicherheit = useTurnstile(turnstileSiteKey, TURNSTILE_AKTION.scan, !!turnstileSiteKey && zustand === 'eingabe', sicherheitSchluessel);
-    const anrufFormularDa = (zustand === 'scan' || zustand === 'bereit') && !anrufSperre;
+    const anrufFormularDa = ((!kompakt && zustand === 'scan') || zustand === 'bereit') && !anrufSperre;
     const anrufSicherheit = useTurnstile(turnstileSiteKey, TURNSTILE_AKTION.anruf, !!turnstileSiteKey && anrufFormularDa, sicherheitSchluessel);
 
     const name = karte?.profil.assistent_name ?? '';
@@ -538,6 +541,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             setScanFehler(null);
             setChips([]);
             setKarte(null);
+            setThema('');
             setAuftrag(null);
             setFormFehler(null);
             setWunsch(null);
@@ -828,7 +832,10 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         setAktionMin(0);
         setMehrOffen(false);
         setZustand('eingabe');
+        setNummer('');
+        setEinwilligung(false);
         setKarte(null);
+        setThema('');
         setAuftrag(null);
         setChips([]);
         setSchritte([]);
@@ -913,6 +920,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     body: JSON.stringify(
                         anrufNutzlast({
                             scanId: k.scanId,
+                            thema: thema || themen(k.profil)[0]?.id,
                             e164,
                             sprache,
                             honigtopf,
@@ -937,7 +945,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 zurueck(HINWEIS.netz);
             }
         },
-        [anrufSicherheit, sprache, honigtopf],
+        [anrufSicherheit, sprache, honigtopf, thema],
     );
 
     // Start nur mit Nummer + Einwilligung (Wunsch), fertigen Daten (Karte, «bereit») und frischem Token
@@ -975,7 +983,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         const planen = () => {
             clearTimeout(timer);
             timer = undefined;
-            if (aktiv && !fertig && !verdeckt()) timer = setTimeout(abfragen, STATUS_TAKT_MS);
+            // Beim Wählen rasch aktualisieren. Danach wieder im normalen Takt abfragen.
+            const takt = Date.now() - start < 25_000 ? 1_500 : STATUS_TAKT_MS;
+            if (aktiv && !fertig && !verdeckt()) timer = setTimeout(abfragen, takt);
         };
         const abfragen = async () => {
             if (!aktiv || fertig || laeuft) return;
@@ -1125,7 +1135,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
      * passiven Phase nicht gerendert: während des Anrufs zeigt allein das Telefon den Stand. Während des Scans liegt das
      * Formular schon da (Nummer früh eingebbar). Am Desktop immer gerendert (ab dem Scan).
      */
-    const karteDa = zustand !== 'eingabe' && !(kompakt && imAnruf);
+    const karteDa = zustand !== 'eingabe' && !(kompakt && (imAnruf || zustand === 'scan'));
     useEffect(() => {
         if (!kompakt || !karteDa || !fokusNachAnruf.current) return;
         fokusNachAnruf.current = false;
@@ -1410,6 +1420,15 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const anrufKnopfZustand: Zustand = vorAnruf ? 'bereit' : zustand;
 
     /** Formular des Testanrufs (Desktop): schon während des Scans bedienbar. */
+    const themenListe = useMemo(() => karte ? themen(karte.profil) : [], [karte]);
+    const vorschlag = themenListe.find(t => t.id === thema) ?? themenListe[0];
+    const erkannteAngaben = karte ? [
+        karte.profil.telefon && 'Telefon', karte.profil.oeffnungszeiten_text && 'Öffnungszeiten',
+        karte.profil.email && 'E-Mail', karte.profil.adresse && 'Adresse',
+    ].filter(Boolean) : [];
+    const wissensblick = karte && zustand === 'bereit' && !wunsch ? (
+        <Wissensblick profil={karte.profil} thema={vorschlag?.id ?? ''} onThema={setThema} />
+    ) : null;
     const anrufFormular = () => {
         const gesperrtFeld = !vorAnruf || !!anrufSperre || !!wunsch;
         const inhalt = (
@@ -1417,7 +1436,8 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                     <h2 id="ki-demo-anruf-titel" className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
                                         {zustand === 'fehler' ? fehlerTitel(auftrag?.grund) : `${kartenAnzeige?.name ?? 'Ihr Assistent'} ruft Sie an`}
                                     </h2>
-                                    <form onSubmit={starteAnruf} noValidate className="mt-5 space-y-5">
+                                    <form onSubmit={starteAnruf} noValidate className="mt-4 space-y-4">
+                    {wissensblick}
                                         <fieldset disabled={gesperrtFeld} className="min-w-0 space-y-5 disabled:opacity-80">
                                             <div role="radiogroup" aria-labelledby="ki-demo-sprache-titel">
                                                 <p id="ki-demo-sprache-titel" className="text-sm font-medium text-text-primary mb-2">
@@ -1463,7 +1483,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                                     <select
                                                         id="ki-demo-vorwahl"
                                                         value={vorwahl}
-                                                        onChange={(e) => setVorwahl(e.target.value as '+41' | '+423')}
+                                                        onChange={(e) => { setVorwahl(e.target.value as '+41' | '+423'); setEinwilligung(false); }}
                                                         className="h-12 pl-3 pr-1 bg-surface text-text-primary border-r border-border text-base focus:outline-none"
                                                     >
                                                         <option value="+41">+41</option>
@@ -1475,7 +1495,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                                         inputMode="tel"
                                                         autoComplete="tel-national"
                                                         value={nummer}
-                                                        onChange={(e) => setNummer(e.target.value)}
+                                                        onChange={(e) => { setNummer(e.target.value); setEinwilligung(false); }}
                                                         placeholder="79 123 45 67"
                                                         aria-describedby="ki-demo-nummer-hinweis"
                                                         className="flex-1 min-w-0 h-12 px-3 bg-transparent text-text-primary text-base placeholder:text-text-secondary/70 focus:outline-none"
@@ -1502,11 +1522,10 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                                     className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[var(--primary)]"
                                                 />
                                                 <span id="ki-demo-einwilligung-text">
-                                                    Ich bin unter dieser Nummer erreichbar und möchte den Testanruf erhalten. Es gelten die{' '}
+                                                    Das ist meine Nummer. Ich stimme dem Testanruf mit Transkript und Zusammenfassung zu.{' '}
                                                     <Link href="/datenschutz#testanruf-ki-telefonassistent" className="underline underline-offset-2 text-text-primary hover:no-underline" target="_blank">
                                                         Datenschutzhinweise
-                                                    </Link>
-                                                    .
+                                                    </Link>.
                                                 </span>
                                             </label>
                                         </fieldset>
@@ -1577,7 +1596,15 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             <h2 id="ki-demo-anruf-titel" tabIndex={-1} className={`flex-shrink-0 ${BLATT_TITEL}`}>
                 {BEREIT_TEXT.formTitel(kartenAnzeige?.name ?? '')}
             </h2>
-            <div data-blatt-scroll="" className="-mx-1 mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+            <div data-blatt-scroll="" className="-mx-1 mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+                {wissensblick && <div className="mb-3">
+                    <div className={styles.fundMobil}>
+                        <p className="truncate font-semibold text-text-primary">{firma}</p>
+                        <p className="mt-0.5 text-sm leading-snug text-text-secondary">{erkannteAngaben.length ? 'Erkannt: ' + erkannteAngaben.join(' · ') : 'Die Angaben zum Betrieb können Sie ergänzen.'}</p>
+                        {vorschlag && <p className="mt-2 border-l-2 border-primary pl-2 text-sm font-medium leading-snug text-text-primary">«{vorschlag.frage}»</p>}
+                    </div>
+                    {wissensblick}
+                </div>}
                 <fieldset disabled={!vorAnruf || !!anrufSperre || !!wunsch} className="min-w-0 disabled:opacity-80">
                     <div>
                         <label htmlFor="ki-demo-nummer" className="sr-only">
@@ -1590,7 +1617,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                             <select
                                 id="ki-demo-vorwahl"
                                 value={vorwahl}
-                                onChange={(e) => setVorwahl(e.target.value as '+41' | '+423')}
+                                onChange={(e) => { setVorwahl(e.target.value as '+41' | '+423'); setEinwilligung(false); }}
                                 className="h-[48px] pl-3 pr-1 bg-surface text-text-primary border-r border-border text-base focus:outline-none"
                             >
                                 <option value="+41">+41</option>
@@ -1602,7 +1629,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                 inputMode="tel"
                                 autoComplete="tel-national"
                                 value={nummer}
-                                onChange={(e) => setNummer(e.target.value)}
+                                onChange={(e) => { setNummer(e.target.value); setEinwilligung(false); }}
                                 placeholder="79 123 45 67"
                                 aria-describedby="ki-demo-nummer-hinweis"
                                 className="flex-1 min-w-0 h-[48px] px-3 bg-transparent text-text-primary text-base placeholder:text-text-secondary/70 focus:outline-none"
@@ -1660,7 +1687,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                         <label htmlFor="ki-demo-web">Website-Kontakt</label>
                         <input id="ki-demo-web" type="text" tabIndex={-1} autoComplete="off" value={honigtopf} onChange={(e) => setHonigtopf(e.target.value)} />
                     </div>
-                    <label htmlFor="ki-demo-einwilligung" className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-text-secondary">
+                    <label htmlFor="ki-demo-einwilligung" className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-text-secondary">
                         <input
                             id="ki-demo-einwilligung"
                             type="checkbox"
@@ -1670,11 +1697,10 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                             className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[var(--primary)]"
                         />
                         <span id="ki-demo-einwilligung-text">
-                            Ich bin unter dieser Nummer erreichbar und möchte den Testanruf erhalten. Es gelten die{' '}
+                            Das ist meine Nummer. Ich stimme dem Testanruf mit Transkript und Zusammenfassung zu.{' '}
                             <Link href="/datenschutz#testanruf-ki-telefonassistent" className="underline underline-offset-2 text-text-primary hover:no-underline" target="_blank">
                                 Datenschutzhinweise
-                            </Link>
-                            .
+                            </Link>.
                         </span>
                     </label>
                 </fieldset>
@@ -1757,6 +1783,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                 Mehr anzeigen
                             </button>
                         )}
+                        <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-text-secondary">{NACH_GESPRAECH}</p>
                     </div>
                 )}
                 {gescheitert ? (
@@ -1852,7 +1879,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     }, [kompakt, zustand]);
 
     return (
-        <div className={styles.buehne} ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined}>
+        <div className={styles.buehne} data-demo-phase={zustand} ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined}>
             <div className={styles.intro}>{children}</div>
 
             {/* AUFTRAG-121 (K1): mobil ab dem Scan statt Hero und Konsole eine Zeile (44 px): Website und «Ändern» */}
@@ -2064,16 +2091,16 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                         {kompakt && (zustand === 'beendet' || zustand === 'fehler') ? (
                             kompaktEnde()
                         ) : kompakt && vorAnruf ? (
-                            // mobil: das Formular liegt als Blatt schon während des Scans da (Nummer früh eingebbar)
+                            // mobil: Nach dem vollständigen Scan folgt die Eingabe. Beim Wählen bleibt das Telefon frei.
                             kompaktFormular()
                         ) : zustand === 'beendet' && karte && kartenAnzeige ? (
                             <>
                                 <h2 id="ki-demo-anruf-titel" className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-                                    Gespräch beendet – so lief es:
+                                    Ihre Zusammenfassung
                                 </h2>
                                 <div className="mt-4 space-y-5">
                                     <div className="rounded-2xl bg-surface border border-border p-4 sm:p-5">
-                                        <p className="text-text-primary leading-relaxed">{auftrag?.zusammenfassung ?? 'Die Zusammenfassung folgt in Kürze.'}</p>
+                                        <p className="text-text-primary leading-relaxed">{auftrag?.zusammenfassung || ZUSAMMENFASSUNG_FOLGT}</p>
                                         {auftrag?.dauer_s !== null && auftrag?.dauer_s !== undefined && (
                                             <p className="mt-2 text-sm text-text-secondary tabular-nums">Dauer: {dauerAnzeige(auftrag.dauer_s)} Min.</p>
                                         )}

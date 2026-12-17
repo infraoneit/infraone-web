@@ -1,4 +1,3 @@
-import { Sprechprobe } from '@/components/tools/ki-demo/Sprechprobe';
 import Link from 'next/link';
 import {
     ArrowRight,
@@ -227,12 +226,7 @@ export default function KiTelefonassistentPage() {
         <>
             <JsonLd daten={[serviceSchema, ...kiSeitenSchemas(KI_BASIS, `${PRODUKT}, ${GATTUNG} für Schweizer KMU`, BESCHREIBUNG, kiKrumen()), generateFAQSchema(faqFuerSchema(hubFaq))]} />
 
-            {process.env.ONECALL_KOMPAKT !== '0' ? (
-                <section id="live-test" className="relative scroll-mt-24 pb-6 lg:pt-8 lg:pb-16" aria-label="OneCall AI testen">
-                    <Sprechprobe turnstileSiteKey={turnstileSiteKey} />
-                </section>
-            ) : (
-                <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20 max-md:pb-8">
+            <section id="live-test" data-telefon-demo="direkt" className="relative overflow-clip pt-6 pb-12 sm:pt-10 lg:pt-12 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20 max-md:pb-8">
                 <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                     <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
                     {/* weicher Lichtfleck als Verlauf statt blur-Filter (billiger zu malen, besseres LCP auf Mobilgeräten) */}
@@ -249,7 +243,7 @@ export default function KiTelefonassistentPage() {
                             </span>
                             {HUB_UEBERZEILE}
                         </p>
-                        <h1 className="mt-5 text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem] font-bold tracking-[-0.035em] text-text-primary text-balance">
+                        <h1 className="mt-4 text-[clamp(1.9rem,8vw,2.45rem)] leading-[1.075] sm:text-5xl lg:text-[3.1rem] xl:text-[3.6rem] font-bold tracking-[-0.035em] text-text-primary text-balance">
                             {/* Textinhalt = HUB_H1; ab lg Umbruch nach «OneCall AI:», damit «KI-Telefonassistent» nicht am Bindestrich bricht */}
                             <span className="text-primary-hover dark:text-primary">{PRODUKT}</span>
                             {HUB_H1.slice(PRODUKT.length, HUB_H1.indexOf(GATTUNG))}
@@ -259,19 +253,18 @@ export default function KiTelefonassistentPage() {
                         </h1>
                         {/* [01.11.2026] AUFTRAG-116 (Nachtrag N1): Handy eine Schriftstufe kleiner (text-base), damit das
                             Eingabefeld #ki-demo-url bei 375×812 im ersten Bild bleibt (Ziel ≤ 600 px); Kapsel ungekürzt. */}
-                        <p id="antwort" className="mt-5 text-base sm:text-lg md:text-xl text-text-secondary leading-relaxed max-w-[38rem]">
+                        <p id="antwort" className="mt-4 text-base sm:text-lg text-text-secondary leading-relaxed max-w-[38rem]">
                             {hubAntwort()}
                         </p>
                         {/* [01.11.2026] AUFTRAG-116 (Nachtrag N1): zweiter Absatz erst ab sm sichtbar (bleibt im DOM) —
                             auf dem Handy erklärt sich das Eingabefeld direkt darunter selbst. */}
-                        <p className="hidden sm:block mt-4 text-base md:text-lg text-text-secondary max-w-[38rem]">{HUB_TESTEN}</p>
+                        <p className="hidden sm:block mt-3 text-base text-text-secondary max-w-[38rem]">{HUB_TESTEN}</p>
                     </KiDemo>
                     {/* [01.11.2026] AUFTRAG-116 (Nachtrag N1): «Aktualisiert am …» unter dem Demo-Widget statt im Hero-Textblock,
                         damit es das Eingabefeld nicht nach unten drückt. */}
                     <Aktualisiert pfad={KI_BASIS} className="mt-8" />
                 </div>
             </section>
-            )}
 
             {/* [11.12.2026] S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Hero */}
             <Abschnittsleiste eintraege={ABSCHNITTE} />

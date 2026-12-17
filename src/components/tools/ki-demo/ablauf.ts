@@ -65,6 +65,7 @@ export function scanAnfrage(url: string, turnstile: string): { url: string; turn
 }
 
 export interface AnrufEingabe {
+    thema?: string;
     scanId: string;
     e164: string;
     sprache: string;
@@ -79,6 +80,7 @@ export interface AnrufEingabe {
 export function anrufNutzlast(e: AnrufEingabe): Record<string, unknown> {
     return {
         scan_id: e.scanId,
+        ...(e.thema ? { thema: e.thema } : {}),
         nummer: e.e164,
         sprache: e.sprache,
         einwilligung: true,
