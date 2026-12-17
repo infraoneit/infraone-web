@@ -36,15 +36,15 @@ import type { Abschnitt, Extrakt, LogoKandidat, Schritt, SeitenProtokoll, Wissen
 export { istFrameworkFarbe } from './markenfarbe';
 export { findeOeffnungszeiten, istOeffnungszeitText, istOeffnungszeitZeile } from './oeffnungszeiten';
 
-export const SCAN_BUDGET_MS = 8000;
+export const SCAN_BUDGET_MS = 18_000;
 const SEITE_MS = 4000;
 const STARTSEITE_MS = 5500;
 const HTML_MAX = 1_500_000;
 const CSS_MAX = 300_000;
 /** AUFTRAG-102: bis zu 8 Unterseiten (vorher 5), Text bis 20 000 Zeichen (vorher 12 000), je Seite anteilig */
-export const MAX_UNTERSEITEN = 8;
+export const MAX_UNTERSEITEN = 12;
 const MAX_CSS = 4;
-export const TEXT_MAX = 20_000;
+export const TEXT_MAX = 32_000;
 
 /** AUFTRAG-112: `inhalt` = Host vom Inhaltsfilter gesperrt (auch nach einer Weiterleitung) */
 export type ScanFehlerCode = 'eingabe' | 'gesperrt' | 'nicht_erreichbar' | 'status' | 'kein_html' | 'inhalt';
@@ -1369,7 +1369,7 @@ export async function vorpruefung(eingabe: string, budgetMs = SCAN_BUDGET_MS, ho
     return { extrakt, schritte: [{ schluessel: 'website', ok: true, detail: f.hostBasis, ms: tWebsite }], dauer_ms: Date.now() - start };
 }
 
-/** Scannt eine Website (ohne Browser-Automation, Budget 8 s). AUFTRAG-112: erst nach der Bestätigung der Firma. */
+/** Scannt eine Website (ohne Browser-Automation, Budget 18 s). AUFTRAG-112: erst nach der Bestätigung der Firma. */
 export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, hostFreigabe: HostFreigabe = STANDARD_FREIGABE): Promise<ScanErgebnis> {
     const start = Date.now();
     const deadline = start + budgetMs;
@@ -1387,9 +1387,9 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
     if (plattform) hinweise.push(`Plattform: ${plattform}`);
 
     // Katalog (statische Datei, kein Skript-Ausführen) läuft parallel zu den Unterseiten; Fehler → []
-    const katalogPromise: Promise<WissenEintrag[]> = ladeKatalog(startseite.html, startseite.url, hostFreigabe, Math.min(1400, deadline - 250 - Date.now())).catch(() => []);
+    const katalogPromise: Promise<WissenEintrag[]> = ladeKatalog(startseite.html, startseite.url, hostFreigabe, Math.min(4200, deadline - 250 - Date.now())).catch(() => []);
 
-    // 2. Unterseiten (bis 8) + Stylesheets (+ Manifest, Sprites) parallel. Sobald die Unterseiten da sind,
+    // 2. Unterseiten (bis 12) + Stylesheets (+ Manifest, Sprites) parallel. Sobald die Unterseiten da sind,
     //    folgt die Team-Runde (AUFTRAG-102: bis 6 Personen-Unterseiten, Leitung zuerst) — Logo/CSS laufen weiter.
     const unterseiten = waehleUnterseiten(startAnalyse, startseite.url, startAnalyse.lang);
     const css = waehleStylesheets(startAnalyse.stylesheets, startseite.url);
@@ -1426,6 +1426,36 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
         await alle;
         // Reihenfolge der Seiten = Priorität der Auswahl (Kontakt, Impressum, Über uns, …)
         for (const r of roh) if (r) seiten.push(r);
+        // Zweite Ebene nur für gezielte Fachseiten. Unveränderte Host-, Inhalts- und
+        // Zeitprüfung sowie dieselbe Warteschlange wie im ersten Durchlauf.
+        const besucht = new Set([startseite.url, ...unterseiten, ...protokoll.map(p => p.url)].map(u => u.replace(/\/$/, '')));
+        const weitere = new Map<string, UnterseitenKandidat>();
+        for (const s of seiten) {
+            for (const k of unterseitenKandidaten(s.analyse, startseite.url, startAnalyse.lang)) {
+                const key = k.url.replace(/\/$/, '');
+                if (besucht.has(key) || k.artikel || k.tiefe > 3 || k.url.includes('?') ||
+                    !/leistung|angebot|produkt|service|preise|kosten|notfall|störung|stoerung|faq|fragen|schulung|support|tarif|behandlung/i.test(k.merkmal)) continue;
+                if (!weitere.has(key)) weitere.set(key, k);
+            }
+        }
+        const details = [...weitere.values()].sort((a, b) => {
+            const score = (k: UnterseitenKandidat) => unterseitenRang(k) - (/notfall|störung|stoerung|faq|fragen|kosten|preise|tarif/i.test(k.merkmal) ? 10 : 0);
+            return score(a) - score(b);
+        }).slice(0, 5);
+        if (deadline - Date.now() > 1200) {
+            const antworten = await Promise.all(details.map(({ url }, i) => schlange.hole(100 + i, async () => {
+                try {
+                    const v = await holeHtml(url, deadline - 900, SEITE_MS, hostFreigabe);
+                    const analyse = analysiereSeite(v.html, v.url, false);
+                    protokoll.push({ url: v.url, status: 200, bytes: v.bytes, ms: v.ms, art: 'unterseite' });
+                    return { analyse, html: v.html };
+                } catch {
+                    protokoll.push({ url, status: null, bytes: 0, ms: 0, fehler: 'Detailseite nicht verfügbar', art: 'unterseite' });
+                    return null;
+                }
+            })));
+            for (const seite of antworten) if (seite) seiten.push(seite);
+        }
         const team = await teamPromise;
         // Seiten, die erst nach dem Start der Team-Runde kamen: deren Team-Links nachtragen
         return seiten.length > bisher.length ? teamSpaet(seiten, firmenWoerter, team) : team;
@@ -1573,11 +1603,21 @@ export async function scanneWebsite(eingabe: string, budgetMs = SCAN_BUDGET_MS, 
     const ueberschriften = [...new Set(seiten.flatMap((s) => s.analyse.ueberschriften))].slice(0, 60);
     const navigation = startAnalyse.navigation.slice(0, 40);
     const abschnitte: Abschnitt[] = [];
-    for (const roh of seiten.flatMap((s) => s.analyse.abschnitte)) {
-        const a = { titel: roh.titel, text: ohneMobilnummer(roh.text) };
+    // Pro Runde eine Quelle je Abschnitt. Konkrete Kundenfragen und fachliche
+    // Details gehen Projektberichten, Team-Biografien und dem Impressum vor.
+    const gruppen = seiten.map((s, i) => ({
+        teile: s.analyse.abschnitte,
+        rang: /fragen|faq/i.test(s.analyse.url) ? 0 :
+            /notfall|preis|kosten|leistung|angebot|service|produkt|schulung|behandlung/i.test(s.analyse.url) ? 1 :
+            i === 0 ? 2 : 3,
+    })).sort((a, b) => a.rang - b.rang);
+    const teile = gruppen.flatMap(g => g.teile.map((a, i) => ({ ...a, i }))).sort((a, b) =>
+        Number(b.titel.endsWith('?')) - Number(a.titel.endsWith('?')) || a.i - b.i);
+    for (const roh of teile) {
+        const a = { titel: ohneMobilnummer(roh.titel), text: ohneMobilnummer(roh.text) };
         if (abschnitte.some((x) => x.titel.toLowerCase() === a.titel.toLowerCase() || x.text === a.text)) continue;
         abschnitte.push(a);
-        if (abschnitte.length >= 50) break;
+        if (abschnitte.length >= 80) break;
     }
 
     // Farben (AUFTRAG-096): gewichtete Signale; die Logo-Farbe zählt nur, wenn der Server sie kennt

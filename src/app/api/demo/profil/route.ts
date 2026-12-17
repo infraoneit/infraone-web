@@ -2,7 +2,7 @@
  * POST /api/demo/profil  Body {scan_id} → {scan_id, schritte, profil, profil_quelle, …}
  *
  * Stufe 2 von 2 (AUFTRAG-092): baut aus dem gespeicherten Extrakt das
- * KI-Profil (Zeitlimit höchstens 3,2 s). Fällt die KI aus oder ist sie zu langsam, bleibt das
+ * KI-Profil (Zeitlimit höchstens 7,5 s). Fällt die KI aus oder ist sie zu langsam, bleibt das
  * deterministische regelbasierte Profil — die Demo scheitert nie an der KI.
  * Höchstens zwei KI-Versuche je Scan; ein KI-Profil wird zwischengespeichert.
  * Reichte das Scan-Budget nicht für die Team-Seiten, lädt dieser Schritt sie höchstens 600 ms
@@ -27,7 +27,7 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 26;
 
 /** Längste KI-Frist im Profil-Schritt */
-const KI_ZEIT_MAX_MS = 3_200;
+const KI_ZEIT_MAX_MS = 7_500;
 /** Längste Zeit für das optionale Nachladen der Team-Seiten */
 const TEAM_ZEIT_MAX_MS = 600;
 
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
     }
     if (scan.profil_quelle !== 'ki' && scan.ki_versuche < 2) {
         scan.ki_versuche += 1;
-        // Kurze KI-Frist (höchstens 3,2 s); danach bleibt es beim deterministischen Regel-Profil
+        // Kurze KI-Frist (höchstens 7,5 s); danach bleibt es beim deterministischen Regel-Profil
         const ergebnis = await baueProfil(scan.extrakt, KI_ZEIT_MAX_MS);
         if (ergebnis.fehler) console.warn('[demo/profil] Rückfall auf Regeln');
         if (ergebnis.quelle === 'ki' || teamErgaenzt) {

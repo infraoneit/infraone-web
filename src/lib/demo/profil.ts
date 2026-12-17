@@ -18,7 +18,7 @@ import { MAX_PERSONEN, wissenTeam } from './personen';
 export const KI_MODELL = 'gpt-4.1-mini';
 const KI_ZEIT_MS = 17_000;
 /** Obergrenze der optionalen KI, wenn der Katalog nicht genügt (Regelprofil ist schon vollwertig). */
-const KI_ZEIT_OHNE_KATALOG_MS = 3_200;
+const KI_ZEIT_OHNE_KATALOG_MS = 7_500;
 
 // AUFTRAG-098: die Standard-Fähigkeiten stehen (mit englischer Fassung) in begruessung.ts,
 // damit die Karte sie im Browser ohne Server-Aufruf übersetzen kann.
@@ -251,21 +251,48 @@ function wissenRegeln(x: Extrakt, firma: string, telefon: string | null, email: 
     if (beschreibung) w.push({ frage: `Was bietet ${firma} an?`, antwort: beschreibung, thema: 'leistungen' });
     // AUFTRAG-102: Team («Wer leitet …?», «Wer ist für … zuständig?», «Wen kann ich wegen … sprechen?»)
     for (const t of wissenTeam(x.personen ?? [], firma)) w.push({ frage: ss(t.frage), antwort: ss(t.antwort), thema: t.thema });
+    // Erst die Originalfragen mit ihrem eigenen Antworttext. Lange Antworten
+    // nur bis zur letzten vollständigen Aussage übernehmen.
+    const faq: WissenEintrag[] = [];
+    for (const a of x.abschnitte) {
+        if (!a.titel.endsWith('?') || a.titel.length > 180 || a.text.includes('?')) continue;
+        const frage = sauberTitel(a.titel, 180);
+        let antwort = saubererAuszug(a.text, 2400);
+        if (!frage || antwort.length < 8) continue;
+        if (antwort.length > 480) {
+            const ende = [...antwort.slice(0, 480).matchAll(/[.!](?=\\s)/g)].at(-1)?.index;
+            if (!ende || ende < 40) continue;
+            antwort = antwort.slice(0, ende + 1);
+        }
+        faq.push({ frage, antwort, thema: 'faq' });
+    }
+    // Praxisfragen auch auf Seiten mit sehr vielen technischen Details zuerst.
+    const praxis = (e: WissenEintrag) => /wie schnell|wie lange|kosten|kostet|preis|offerte|störung|notfall|schaden|reparatur|einsatz|region|termin|messprotokoll|lieferzeit|öffnungszeit/i.test(e.frage) ? 0 : 1;
+    const fragen = bereinigeWissen(faq, kat);
+    const gesehen = new Set<string>();
+    const bewertung = fragen.map(e => {
+        const thema = e.frage.match(/messprotokoll|schulung|kosten?|kostet|lieferzeit|öffnungszeit/i)?.[0].toLowerCase().replace(/^kost.*/, 'kosten');
+        const doppelt = thema && gesehen.has(thema);
+        if (thema) gesehen.add(thema);
+        const rang = doppelt ? 3 : /^(?:ihr |sie |jetzt |noch |bereit )/i.test(e.frage) ? 2 : praxis(e);
+        return { e, rang };
+    });
+    w.push(...bewertung.sort((a, b) => a.rang - b.rang).slice(0, 17).map(x => x.e));
+    w.push({ frage: 'Wie lautet Ihre Website?', antwort: `Die Website ist ${x.host}.`, thema: 'kontakt' });
     // Themenübersicht aus den Abschnitts-/Seitenüberschriften (ohne Kontaktdaten und Prompt-artigen Text)
-    const titel = [...new Set([...x.abschnitte.map((a) => a.titel), ...x.ueberschriften].map((t) => t.replace(/\s+/g, ' ').trim()))]
+    const titel = [...new Set([...x.abschnitte.filter(a => !a.titel.endsWith('?')).map((a) => a.titel), ...x.ueberschriften].map((t) => t.replace(/\s+/g, ' ').trim()))]
         .filter((t) => t.length >= 3 && t.length <= 60 && !PRIVAT_RE.test(t) && !PROMPT_RE.test(t))
         .slice(0, 8);
-    if (titel.length >= 2) w.push({ frage: `Welche Themen behandelt die Website von ${firma}?`, antwort: ss(kuerze(`Auf der Website finden Sie Informationen zu: ${titel.join(', ')}.`, 480)), thema: 'website' });
+    if (titel.length >= 2 && faq.length < 5) w.push({ frage: `Welche Themen behandelt die Website von ${firma}?`, antwort: ss(kuerze(`Auf der Website finden Sie Informationen zu: ${titel.join(', ')}.`, 480)), thema: 'website' });
     for (const a of x.abschnitte) {
-        if (w.length >= 22) break;
+        if (a.titel.endsWith('?') || /impressum|urheberrecht|haftung|datenschutz|realisation|häufige fragen|verantwortlich für den inhalt/i.test(a.titel)) continue;
         const auszug = saubererAuszug(a.text, 400);
         if (auszug.length < 40) continue;
         const titelSauber = sauberTitel(a.titel, 80);
         if (!titelSauber) continue;
         w.push({ frage: `Was können Sie mir zu «${titelSauber}» sagen?`, antwort: auszug, thema: 'website' });
     }
-    w.push({ frage: 'Wie lautet Ihre Website?', antwort: `Die Website ist ${x.host}.`, thema: 'kontakt' });
-    const out = bereinigeWissen(w, kat);
+    const out = bereinigeWissen(w, kat).slice(0, 29);
     for (const f of AUFFUELLER) if (out.length < 5) out.push(...bereinigeWissen([f], kat).filter((e) => !out.some((o) => schl(o.frage) === schl(e.frage))));
     return out;
 }
@@ -491,7 +518,7 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
     // Katalogfakten (typisiertes Produktwissen) stehen immer vorn und werden von der KI nie verdrängt;
     // danach Team, dann die KI-Einträge (dedupliziert, höchstens 30).
     const kat = x.katalogWissen ?? [];
-    let wissenFertig = bereinigeWissen([...kat, ...team, ...kiOhneTeam], kat);
+    let wissenFertig = bereinigeWissen([...kat, ...team, ...regel.wissen.filter(e => e.thema === 'faq'), ...kiOhneTeam, ...regel.wissen], kat).slice(0, 29);
     // Mindestens 5 Einträge (Schnittstelle 091): mit regelbasierten auffüllen
     if (wissenFertig.length < 5) wissenFertig = bereinigeWissen([...wissenFertig, ...regel.wissen], kat);
 

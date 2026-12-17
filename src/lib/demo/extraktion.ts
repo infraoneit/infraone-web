@@ -631,7 +631,32 @@ export function analysiereSeite(html: string, url: string, mitLogo: boolean): Se
 
     // Abschnitte: Überschrift + folgender Text (für Wissen)
     const abschnitte: Abschnitt[] = [];
-    $('h2, h3, h4').each((_, el) => {
+    // Echte Frage-Antwort-Paare bleiben im selben Container. Keine Nachbartexte raten.
+    const frageAntwort = (frage: string, antwort: string) => {
+        const titel = bereinigeText(frage);
+        const text = bereinigeText(antwort);
+        if (titel.length < 5 || titel.length > 180 || !titel.endsWith('?') || text.length < 8 ||
+            text.length > 2400 || COOKIE_ZEILE_RE.test(text.slice(0, 200)) || abschnitte.length >= 36) return;
+        if (!abschnitte.some(a => a.titel === titel)) abschnitte.push({ titel, text });
+    };
+    $('details > summary, dt').slice(0, 60).each((_, el) => {
+        const kopf = $(el);
+        const antwort = kopf.is('dt') ? kopf.next('dd') : kopf.nextAll().not('details, summary');
+        if (antwort.length && !antwort.find('details, summary, dt').length) {
+            frageAntwort(kopf.text(), textZeilen(antwort.toArray() as unknown as DomKnoten[]).join(' '));
+        }
+    });
+    // Strukturierte FAQ ohne eingebettetes Markup, falls das sichtbare Akkordeon erst im Browser entsteht.
+    for (const block of jsonld) {
+        if (block['@type'] !== 'FAQPage' || !Array.isArray(block.mainEntity)) continue;
+        for (const q of block.mainEntity.slice(0, 36)) {
+            const a = q?.acceptedAnswer;
+            if (q?.['@type'] === 'Question' && a?.['@type'] === 'Answer' &&
+                typeof q.name === 'string' && typeof a.text === 'string' && !/[<>]/.test(q.name + a.text)) {
+                frageAntwort(q.name, a.text);
+            }
+        }
+    }    $('h2, h3, h4').each((_, el) => {
         const titelA = bereinigeText($(el).text());
         if (titelA.length < 3 || titelA.length > 120) return;
         const teile: string[] = [];

@@ -6,7 +6,7 @@
  * - Turnstile: Pflicht, fail-closed, Aktion + Hostname, Einmal-Einlösung (auch bei Doppelklick; dauerhaft
  *   nur für von Cloudflare bestätigte Tokens, atomar vor der Aktion)
  * - Aufräumen der Sicherheitsdaten: begrenzt, parallel, mit Warte-Obergrenze im kritischen Pfad
- * - Profil-Route: Team-Nachladen ≤ 600 ms, KI-Frist ≤ 3,2 s
+ * - Profil-Route: Team-Nachladen ≤ 600 ms, KI-Frist ≤ 7,5 s
  * - Scan-Bindung (Cookie, Hash, Ablauf, fremde Scans)
  * - clientIp vertraut weitergeleiteten Köpfen nicht auf Netlify
  * - Reihenfolge und Aufbau der Routen (Quelltext-Prüfung), Handelsregister-Route 410
@@ -475,7 +475,7 @@ for (const rel of ['src/app/api/demo/profil/route.ts', 'src/app/api/demo/faehigk
 {
     const profil = ohneKommentare(lies('src/app/api/demo/profil/route.ts'));
     pruefe('profil: Team-Ergänzung höchstens 600 ms', /TEAM_ZEIT_MAX_MS = 600/.test(profil) && /ergaenzeTeam\(scan\.extrakt, TEAM_ZEIT_MAX_MS\)/.test(profil));
-    pruefe('profil: KI-Frist höchstens 3200 ms', /KI_ZEIT_MAX_MS = 3_200/.test(profil) && /baueProfil\(scan\.extrakt, KI_ZEIT_MAX_MS\)/.test(profil) && !/21_000|24_500|8_000/.test(profil));
+    pruefe('profil: KI-Frist höchstens 7500 ms', /KI_ZEIT_MAX_MS = 7_500/.test(profil) && /baueProfil\(scan\.extrakt, KI_ZEIT_MAX_MS\)/.test(profil) && !/21_000|24_500|8_000/.test(profil));
     pruefe('profil: Team-Fehler brechen das Profil nicht ab, keine Fehlerdetails im Log', /catch \{/.test(profil) && !/console\.warn\([^)]*ergebnis\.fehler/.test(profil));
 }
 {

@@ -4,7 +4,7 @@
  * OneCall-Demo ohne Handelsregister (Zefix): ein einziger Aufruf, ein einziger Abruf der Website.
  * Ablauf: Eingabe formal prüfen → Inhaltsfilter Stufe A (Sperrliste, ohne Netz) → Cloudflare Turnstile
  * (Pflicht, Aktion `onecall_scan`, lib/demo/turnstile.ts) → Limits (Gerät/Adresse, zählt den Versuch) →
- * Inhaltsfilter Stufe B (Cloudflare for Families) → EINMAL `scanneWebsite` (Budget 8 s, Inhaltsfilter auf
+ * Inhaltsfilter Stufe B (Cloudflare for Families) → EINMAL `scanneWebsite` (Budget 18 s, Inhaltsfilter auf
  * jedem Hop) → Regel-Profil → Datensatz (Stufe «voll») → Bindung an den Browser → Antwort
  * {scan_id, schritte, profil, profil_quelle, assistent_weiblich, logos, farb_signale, funde, dauer_ms}.
  *

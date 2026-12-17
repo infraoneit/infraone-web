@@ -238,6 +238,34 @@ try {
         pruefe('Exporte: LIMITS, scanRegeln, anrufRegeln, pseudonyme, limitZeile, aufNetlify', typeof lim.LIMITS.anrufProNummerTag === 'number' && typeof lim.limitZeile === 'function' && typeof lim.aufNetlify === 'function');
     }
 
+    {
+        const api = await import('../src/lib/demo/api.ts');
+        const alt = { ...process.env };
+        try {
+            process.env.NETLIFY = 'true';
+            process.env.DEMO_TOKEN = 'test-only-long-enough';
+            const ip = '192.0.2.10', nummer = '+41000000000';
+            const basis = 'office1:' + ip;
+            process.env.ONECALL_OWNER_NET = [api.hashe(basis), api.hashe(basis + ':' + nummer)].join(',');
+            const probe = (adresse, ziel) => lim.pseudonyme({ ip: adresse, geraetHash: 'g', nummer: ziel });
+            pruefe('Eigener Scan ohne persönliche Sperre', lim.scanRegeln(probe(ip)).length === 0);
+            const akt = lim.anrufRegeln(probe(ip, nummer));
+            pruefe('Eigener Test mit Gesamtkostengrenze', akt.length === 1 && akt[0].name === 'gesamt' && akt[0].max === lim.LIMITS.anrufGesamtTag);
+            pruefe('Gleiches Netz, fremdes Ziel geschützt', lim.anrufRegeln(probe(ip, '+41000000001')).length === 4);
+            pruefe('Anderes Netz, gleiche Nummer geschützt', lim.anrufRegeln(probe('192.0.2.11', nummer)).length === 4);
+            const fake = api.clientIp(new Request('https://example.org/', { headers: { 'x-forwarded-for': ip, 'x-real-ip': ip } }));
+            pruefe('Forwarded-Header ohne Sonderrechte', lim.scanRegeln(probe(fake)).length === 4);
+            pruefe('Kein Freipass aus Scanobjekt', lim.anrufRegeln(probe(ip)).length === 3);
+            process.env.DEMO_TOKEN += 'x';
+            pruefe('Falsche Konfiguration bleibt gesperrt', lim.anrufRegeln(probe(ip, nummer)).length === 4);
+        } finally {
+            for (const k of ['NETLIFY','DEMO_TOKEN','ONECALL_OWNER_NET']) {
+                if (alt[k] === undefined) delete process.env[k];
+                else process.env[k] = alt[k];
+            }
+        }
+    }
+
     /* ---------------- DEMO_LIMITS_AUS ---------------- */
     {
         process.env.DEMO_LIMITS_AUS = '1';

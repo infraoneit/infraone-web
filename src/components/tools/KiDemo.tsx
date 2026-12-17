@@ -1879,7 +1879,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     }, [kompakt, zustand]);
 
     return (
-        <div className={styles.buehne} data-demo-phase={zustand} ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined}>
+        <div className={styles.buehne} data-demo-phase={zustand} data-wissen="faq-2" ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined}>
             <div className={styles.intro}>{children}</div>
 
             {/* AUFTRAG-121 (K1): mobil ab dem Scan statt Hero und Konsole eine Zeile (44 px): Website und «Ändern» */}

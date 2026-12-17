@@ -19,6 +19,7 @@ const REGELN: Regel[] = [
     { id: 'personenschutz', titel: 'Personenschutz', frage: 'Wie funktioniert Ihr Personenschutz?', re: /personenschutz|bodyguard/i },
     { id: 'verkehrsdienst', titel: 'Verkehrsdienst', frage: 'Was leistet Ihr Verkehrsdienst?', re: /verkehrsdienst|verkehrslenk|verkehrsregel/i },
     { id: 'detektei', titel: 'Detektei', frage: 'Wobei hilft mir Ihre Detektei?', re: /detektei|detektiv/i },
+    { id: 'glasfaser', titel: 'Glasfaser', frage: 'Was machen Sie bei einem Faserbruch?', re: /glasfaser|spleiss|otdr|ftth|\blwl\b/i },
     { id: 'it-support', titel: 'IT-Support', frage: 'Welchen IT-Support bieten Sie an?', re: /\bit[- ]?(support|service|lösung|betreuung)|informatik|helpdesk|managed services/i },
     { id: 'geraete', titel: 'Geräte', frage: 'Welche Geräte bieten Sie an?', re: /hardware|laptop|notebook|drucker|smartphone|endgeräte/i },
     { id: 'bewachung', titel: 'Bewachung', frage: 'Wie läuft eine Objektbewachung ab?', re: /objekt(?:schutz|bewachung)|gebäudeüberwachung|bewachungsdienst/i },
@@ -71,10 +72,10 @@ export function telefonFokus(p: Profil, thema: string): Profil {
   const MAX_LAENGE = 120;
 
   const ALLGEMEIN: readonly string[] = [
-    "Korrekturen des Anrufers aufgreifen und im Gespräch berücksichtigen",
-    "Ein «Ja» oder «jo» als Zustimmung zum letzten Angebot verstehen und dieses ausführen",
-    "Im laufenden Gespräch bleiben, ohne erneut zu begrüssen",
-    "Bei Unklarheit konkret und kurz nachfragen",
+    "Korrekturen des Anrufers sofort aufgreifen und im Gespräch berücksichtigen",
+    "Ein «Ja» oder «jo» als Zustimmung zum letzten Angebot verstehen und direkt darauf eingehen",
+    "Im laufenden Gespräch bleiben, ohne erneut zu begrüssen oder nach jeder Antwort weitere Hilfe anzubieten",
+    "Bei Unklarheit konkret und kurz nachfragen, bei einzelnen fremd klingenden Wörtern in der gewählten Sprache",
   ];
 
   const FOKUS: ReadonlyMap<string, readonly string[]> = new Map<string, readonly string[]>([
@@ -102,6 +103,11 @@ export function telefonFokus(p: Profil, thema: string): Profil {
       "Über den Verkehrsdienst nur Bekanntes aus dem Wissen nennen",
       "Bei Anfragen zum Verkehrsdienst nach Ort und Anlass fragen",
       "Das Anliegen zum Verkehrsdienst kurz zusammenfassen",
+    ]],
+    ["glasfaser", [
+      "Bei Störungen kurz klären, was ausgefallen ist. Fachbegriffe wie OTDR in Alltagssprache erklären",
+      "Auf die passende Website-Antwort eingehen und belegte Einsatzzeiten ohne Terminzusage nennen",
+      "Preise nur nennen, wenn belegt. Sonst erklären, welche Angaben die Firma für die Offerte braucht",
     ]],
     ["it-support", [
       "Bei IT-Problemen nach Gerät, Fehlerbild und Zeitpunkt fragen",

@@ -36,6 +36,7 @@
  * Testschalter: `DEMO_LIMITS_AUS=1` schaltet alle Limits ab — aber nur lokal. Auf Netlify
  * bleiben sie immer an (erkannt an NETLIFY, SITE_ID, dem Blobs-Kontext oder der Lambda-Laufzeit).
  */
+import { isIPv4 } from 'node:net';
 import { speicher } from './speicher';
 import { hashe, ipSchluessel, MELDUNG, normalisiereIp, tagZuerich } from './api';
 import { aufNetlifyLaufzeit } from './laufzeit';
@@ -99,13 +100,30 @@ interface Zaehler {
     ablauf: number;
 }
 
+// Nur exakt die Netlify-Verbindungsadresse. Weder Präfixe noch weitergeleitete Adressen.
+// Serverseitige Konfiguration = zwei mit DEMO_TOKEN gesalzene Prüfwerte. Ein Anruf
+// braucht zusätzlich die bereits geprüfte Zielnummer. Keine Ausnahme im gespeicherten Auftrag.
+const bueroScan = new WeakSet<Pseudonyme>();
+const bueroAnruf = new WeakSet<Pseudonyme>();
+
 export function pseudonyme(d: { ip: string; geraetHash: string; nummer?: string | null }): Pseudonyme {
-    return {
+    const p: Pseudonyme = {
         ip_hash: hashe('ip:' + ipSchluessel(d.ip)),
         ip_art: normalisiereIp(d.ip).art,
         geraet_hash: d.geraetHash,
         nummer_hash: d.nummer ? hashe('nr:' + d.nummer) : null,
     };
+    const cfg = process.env.ONECALL_OWNER_NET;
+    if (cfg && /^[a-f0-9]{24},[a-f0-9]{24}$/.test(cfg) && aufNetlify() &&
+        (process.env.DEMO_TOKEN?.length ?? 0) >= 16 && isIPv4(d.ip)) {
+        const [netz, ziel] = cfg.split(',');
+        const basis = 'office1:' + d.ip;
+        if (netz === hashe(basis)) {
+            if (!d.nummer) bueroScan.add(p);
+            else if (ziel === hashe(basis + ':' + d.nummer)) bueroAnruf.add(p);
+        }
+    }
+    return p;
 }
 
 /** Log-Zeile je Entscheid — nur Hash-Präfixe (8 Zeichen), nie Adresse oder Nummer im Klartext. */
@@ -205,6 +223,7 @@ async function zaehle(regeln: Regel[], jetzt: number): Promise<void> {
 
 /** Regeln eines Scans: Gerät (Tag, Stunde) → Adresse (Tag, Stunde). */
 export function scanRegeln(p: Pseudonyme, jetzt = new Date()): Regel[] {
+    if (bueroScan.has(p)) return [];
     const tag = tagZuerich(jetzt);
     return [
         { name: 'geraet_tag', schluessel: `limit/${tag}/scan-geraet-${p.geraet_hash}`, max: LIMITS.scanProGeraetTag, fenster: 'tag', tag, meldung: MELDUNG.limitScanTag },
@@ -225,7 +244,8 @@ export function anrufRegeln(p: Pseudonyme, jetzt = new Date()): Regel[] {
     if (p.nummer_hash) {
         regeln.push({ name: 'nummer_tag', schluessel: `limit/${tag}/nummer-${p.nummer_hash}`, max: LIMITS.anrufProNummerTag, fenster: 'tag', tag, meldung: MELDUNG.limitNummer });
     }
-    return regeln;
+    // Die zentrale Kostengrenze bleibt auch bei eigenen Rückrufen bestehen.
+    return bueroAnruf.has(p) ? regeln.slice(0, 1) : regeln;
 }
 
 /** Prüft und zählt einen Scan atomar (Reservierung, der Platz bleibt verbraucht). Liefert die Abweisung (Regel + Klartext) oder null. */
