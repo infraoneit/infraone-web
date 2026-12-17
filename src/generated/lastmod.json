@@ -1,5 +1,5 @@
 {
-  "erzeugt": "2026-12-12T16:14:12.587Z",
+  "erzeugt": "2026-12-17T16:05:40.879Z",
   "quelle": "git",
   "seiten": {
     "/": {
@@ -39,7 +39,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/ki-telefonassistent": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-22T18:26:35+02:00"
     },
     "/digital-signage": {
@@ -83,11 +83,11 @@
       "erstellt": "2026-07-06T21:45:01+02:00"
     },
     "/ki-telefonassistent/funktionen": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/so-funktioniert-es": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/schweizerdeutsch": {
@@ -103,23 +103,23 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/erreichbarkeit": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/auskunft": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/anliegen-erfassen": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/terminbuchung": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen/notfall": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/branchen": {
@@ -151,11 +151,11 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/sicherheit-datenschutz": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/faq": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/vergleich": {
@@ -163,7 +163,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/glossar": {
-      "geaendert": "2026-12-11T23:14:24+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/webdesign/aargau": {
@@ -307,7 +307,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/datenschutz": {
-      "geaendert": "2026-12-12T17:14:03+01:00",
+      "geaendert": "2026-12-17T17:05:36+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/agb": {
