@@ -6,6 +6,11 @@
  * `limit/{tag}/{art}-{hash}`, `meta/aufgeraeumt`,
  * `handelsregister/{scan_id}` (AUFTRAG-109: Register-Ergebnisse und Bestätigung je Scan,
  * eigener Schlüssel — der Profil-Schritt schreibt `scan/{id}` parallel neu).
+ * Blobs-Stores: `auftrag/…` und `warteschlange/…` (erstes Segment) liegen ausschliesslich im eigenen
+ * site-weiten Store `onecall-orders-v2` (strong); alles andere im Store `demo`. Gilt für alle Operationen
+ * (lesen, schreiben, löschen, auflisten, atomar, Aufräumen). Schlüsselformat unverändert. Kein Rückfall
+ * auf `demo` (auch nicht bei Fehlern) und kein Umkopieren alter Aufträge. Ein Präfix beim Auflisten, das
+ * beide Stores treffen könnte (leer, `a`, `warte`), wirft. Der lokale Datei-Rückfall bleibt ein Ordner.
  * Lebensdauer über das Feld `ablauf` (Epoch-ms) im gespeicherten Wert;
  * abgelaufene Einträge gelten beim Lesen als nicht vorhanden.
  *
@@ -71,30 +76,73 @@ async function mitLog<T>(art: string, schluessel: string, f: () => Promise<T>): 
     }
 }
 
-function blobSpeicher(): Speicher | null {
+/** Name des eigenen Netlify-Blobs-Stores (site-weit, strong) für Aufträge und Warteschlange. */
+export const AUFTRAG_STORE_NAME = 'onecall-orders-v2';
+/** Name des bisherigen Demo-Stores (Scans, Limits, Meta, Handelsregister). */
+export const DEMO_STORE_NAME = 'demo';
+
+/** Erste Schlüsselsegmente, die ausschliesslich im Auftrags-Store liegen. */
+const AUFTRAG_SEGMENTE = ['auftrag', 'warteschlange'];
+
+/** Welcher Blobs-Store gehört zu diesem Schlüssel? Reines Routing nach erstem Segment (ohne Beachtung der Gross-/Kleinschreibung). */
+export function blobStoreFuerSchluessel(schluessel: string): string {
+    return AUFTRAG_SEGMENTE.includes(schluessel.split('/')[0].toLowerCase()) ? AUFTRAG_STORE_NAME : DEMO_STORE_NAME;
+}
+
+/**
+ * Store für ein Präfix beim Auflisten. Ein Präfix mit `/` oder ein ganzes Auftrags-Segment ist eindeutig.
+ * Ein unvollständiges Segment, das beide Stores treffen könnte (z. B. leer, `a`, `warte`), wird abgelehnt —
+ * kein stilles Auflisten im falschen Store.
+ */
+export function blobStoreFuerPraefix(praefix: string): string {
+    if (praefix.includes('/')) return blobStoreFuerSchluessel(praefix);
+    const p = praefix.toLowerCase();
+    if (AUFTRAG_SEGMENTE.includes(p)) return AUFTRAG_STORE_NAME;
+    if (AUFTRAG_SEGMENTE.some((seg) => seg.startsWith(p))) throw new Error('Mehrdeutiges Speicherpräfix');
+    return DEMO_STORE_NAME;
+}
+
+type StoreFabrik = typeof getStore;
+
+/**
+ * Blobs-Speicher mit zwei Stores, gewählt je Schlüssel: `auftrag/…` und `warteschlange/…` → `onecall-orders-v2`,
+ * alles andere → `demo`. Beide strong, beide bei jedem Aufruf neu gebaut (kein Singleton). Wirft einer der beiden
+ * `getStore`, gibt es keinen Blobs-Speicher (→ `speicher()` ist auf Netlify fail-closed); Aufträge fallen nie auf `demo` zurück.
+ * `fabrik` nur für Tests.
+ */
+function blobSpeicher(fabrik: StoreFabrik = getStore): Speicher | null {
     try {
-        const store = getStore({ name: 'demo', consistency: 'strong' });
+        const stores = {
+            [DEMO_STORE_NAME]: fabrik({ name: DEMO_STORE_NAME, consistency: 'strong' }),
+            [AUFTRAG_STORE_NAME]: fabrik({ name: AUFTRAG_STORE_NAME, consistency: 'strong' }),
+        };
+        const storeFuer = (s: string) => stores[blobStoreFuerSchluessel(s) as keyof typeof stores];
         return {
             art: 'blobs',
             async lese<T>(s: string) {
                 pruefeSchluessel(s);
+                const store = storeFuer(s);
                 return mitLog('lesen', s, async () => ((await store.get(s, { type: 'json' })) as T | null) ?? null);
             },
             async schreibe(s, wert) {
                 pruefeSchluessel(s);
+                const store = storeFuer(s);
                 await mitLog('schreiben', s, () => store.setJSON(s, wert));
             },
             async loesche(s) {
                 pruefeSchluessel(s);
+                const store = storeFuer(s);
                 await mitLog('löschen', s, () => store.delete(s));
             },
             async liste(praefix) {
+                const store = stores[blobStoreFuerPraefix(praefix) as keyof typeof stores];
                 const { blobs } = await mitLog('auflisten', praefix, () => store.list({ prefix: praefix }));
                 return blobs.map((b) => b.key);
             },
             // bedingtes Schreiben über das ETag (onlyIfMatch/onlyIfNew), siehe Kopf
             async aendereAtomar<T, R>(s: string, f: (alt: T | null) => AtomarSchritt<T, R>): Promise<R> {
                 pruefeSchluessel(s);
+                const store = storeFuer(s);
                 for (let versuch = 1; versuch <= ATOMAR_VERSUCHE; versuch++) {
                     const alt = await mitLog('lesen', s, () => store.getWithMetadata(s, { type: 'json', consistency: 'strong' }));
                     const schritt = f((alt?.data ?? null) as T | null);
@@ -270,7 +318,8 @@ let dateiInstanz: Speicher | null = null;
  * die Routen mit Speicherzugriff (Scan, Profil, Auftrag, Logo aus dem Scan) zeitweise
  * HTTP 500 ohne Text, im Wechsel mit Erfolgen (gemessen 26.10.2026,
  * auftraege/ergebnisse/A102-messung.md).
- * Nur der lokale Datei-Rückfall bleibt ein Singleton.
+ * Nur der lokale Datei-Rückfall bleibt ein Singleton. Das gilt für beide Blobs-Stores (`demo` und
+ * `onecall-orders-v2`): beide werden je Aufruf neu gebaut; scheitert einer, gibt es keinen Blobs-Speicher.
  *
  * Fail-closed: Auf Netlify (auch im Zweifel, siehe laufzeit.ts) gibt es keinen Datei-Rückfall — ein
  * Dateisystem pro Function-Instanz würde Limits und Aufträge still je Instanz zählen. Ohne Blobs

@@ -70,7 +70,11 @@ export default function PreiseSeite() {
                 titel={`Preise für den KI-Telefonassistenten ${PRODUKT}`}
                 lead={
                     <p>
-                        Der KI-Telefonassistent kostet eine monatliche Pauschale je nach Paket, dazu eine einmalige Einrichtung. Die Pakete unterscheiden sich nach enthaltenen Gesprächsminuten und Funktionen. Alle Preise verstehen sich {MWST_HINWEIS}, auch die einmalige Einrichtung und zusätzliche Gesprächsminuten.
+                        {process.env.ONECALL_KOMPAKT !== '0' && PREISE_FREIGEGEBEN && lite.preisMonat !== null ? (
+                            <>Ab <strong>{WAEHRUNG} {chf(lite.preisMonat)} pro Monat</strong> für {lite.minuten} Gesprächsminuten. Die Einrichtung kostet einmalig {WAEHRUNG} {chf(EINRICHTUNG_EINMALIG)}. Alle Preise {MWST_HINWEIS}</>
+                        ) : (
+                            <>Der KI-Telefonassistent kostet eine monatliche Pauschale je nach Paket, dazu eine einmalige Einrichtung. Die Pakete unterscheiden sich nach enthaltenen Gesprächsminuten und Funktionen. Alle Preise verstehen sich {MWST_HINWEIS}, auch die einmalige Einrichtung und zusätzliche Gesprächsminuten.</>
+                        )}
                     </p>
                 }
                 unterLead={<EntwurfsBand className="mt-8 max-w-[42rem]" />}

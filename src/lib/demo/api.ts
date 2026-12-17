@@ -121,8 +121,94 @@ export function zufall(laenge: number): string {
     return s;
 }
 
-/** Prüft `Authorization: Bearer <DEMO_TOKEN>` zeitkonstant. */
+/* ------------------------------------------------------------------ */
+/* Empfänger-Adresse der Anlage (nur Netlify-Kopf, fail-closed)        */
+/* ------------------------------------------------------------------ */
+
+const STRENG_V4 = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
+const EMPFAENGER_MAX = 16;
+
+/**
+ * Strenge Einzeladresse: reines IPv4 (ohne führende Nullen) oder IPv6, nichts sonst — keine Klammern, kein
+ * Port, keine Zone («%…»), kein CIDR («/…»), keine Liste, kein Hostname. Ergebnis kanonisch (IPv6 voll
+ * ausgeschrieben in Kleinbuchstaben, IPv4-gemappte IPv6 als IPv4); die unspezifizierte Adresse gilt als ungültig.
+ */
+function strengeIp(roh: unknown): string | null {
+    if (typeof roh !== 'string' || roh.length === 0 || roh.length > 45) return null;
+    if (!/^[0-9a-fA-F:.]+$/.test(roh)) return null;
+    const s = roh.toLowerCase();
+    if (STRENG_V4.test(s)) return s === '0.0.0.0' ? null : s;
+    if (s.includes('.') && !STRENG_V4.test(s.slice(s.lastIndexOf(':') + 1))) return null;
+    const g = ipv6Gruppen(s);
+    if (!g) return null;
+    if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) {
+        const v4 = `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;
+        return v4 === '0.0.0.0' ? null : v4;
+    }
+    if (g.every((x) => x === 0)) return null;
+    return g.map((x) => x.toString(16)).join(':');
+}
+
+export type EmpfaengerStand = { art: 'aus' } | { art: 'ok'; ips: string[] } | { art: 'fehler' };
+
+/**
+ * Liest `ONECALL_RECEIVER_IP` (eine oder mehrere genaue Adressen, durch Komma getrennt).
+ * - nicht gesetzt, nicht auf Netlify → «aus» (Offline-Testbetrieb)
+ * - nicht gesetzt auf Netlify, oder gesetzt aber leer/fehlerhaft (ein ungültiger Eintrag genügt) → «fehler»
+ * - sonst → «ok» mit den kanonischen Adressen
+ */
+export function empfaengerKonfig(env: NodeJS.ProcessEnv = process.env): EmpfaengerStand {
+    const roh = env.ONECALL_RECEIVER_IP;
+    if (roh === undefined) return aufNetlifyLaufzeit(env) ? { art: 'fehler' } : { art: 'aus' };
+    if (typeof roh !== 'string' || roh.length > 1024) return { art: 'fehler' };
+    const teile = roh.split(',').map((t) => t.trim());
+    if (teile.length > EMPFAENGER_MAX) return { art: 'fehler' };
+    const ips = new Set<string>();
+    for (const t of teile) {
+        const ip = strengeIp(t);
+        if (!ip) return { art: 'fehler' };
+        ips.add(ip);
+    }
+    return { art: 'ok', ips: [...ips] };
+}
+
+/** Ist `ONECALL_RECEIVER_IP` gesetzt (gleich welchen Werts)? */
+export function empfaengerIpGesetzt(env: NodeJS.ProcessEnv = process.env): boolean {
+    return env.ONECALL_RECEIVER_IP !== undefined;
+}
+
+/**
+ * Darf die Anlage Aufträge annehmen? Nein bei fehlender/fehlerhafter Empfänger-Konfiguration auf Netlify
+ * (bzw. sobald die Variable gesetzt, aber ungültig ist) und bei `ONECALL_DEMO_PAUSED=1`.
+ */
+export function empfaengerBereit(env: NodeJS.ProcessEnv = process.env): boolean {
+    if (String(env.ONECALL_DEMO_PAUSED ?? '').trim() === '1') return false;
+    return empfaengerKonfig(env).art !== 'fehler';
+}
+
+function gleichZeitkonstant(a: string, b: string): boolean {
+    return timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
+}
+
+/**
+ * Stimmt die von Netlify gesetzte Verbindungsadresse (`x-nf-client-connection-ip`, nie ein Weiterleitungskopf)
+ * genau mit einer erlaubten Adresse überein? Doppelte Köpfe (zusammengeführt mit «, »), Zone, Port, CIDR,
+ * Hostnamen, fehlender Kopf oder fehlerhafte Konfiguration → false. Ohne Variable und ohne Netlify → true.
+ */
+export function empfaengerErlaubt(req: Request, env: NodeJS.ProcessEnv = process.env): boolean {
+    const k = empfaengerKonfig(env);
+    if (k.art === 'aus') return true;
+    if (k.art === 'fehler') return false;
+    const ip = strengeIp(req.headers.get('x-nf-client-connection-ip'));
+    if (!ip) return false;
+    let treffer = false;
+    for (const e of k.ips) if (gleichZeitkonstant(ip, e)) treffer = true;
+    return treffer;
+}
+
+/** Prüft zuerst die Empfänger-Adresse, dann `Authorization: Bearer <DEMO_TOKEN>` zeitkonstant. */
 export function pruefeBearer(req: Request): boolean {
+    if (!empfaengerErlaubt(req)) return false;
     const token = process.env.DEMO_TOKEN;
     if (!token || token.length < 16) return false;
     const kopf = req.headers.get('authorization') || '';

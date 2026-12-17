@@ -1,3 +1,4 @@
+import { gespraechsProfil } from '@/lib/demo/gespraech';
 /**
  * POST /api/demo/anruf
  * Body {scan_id, nummer, sprache, einwilligung: true, honigtopf: "", farben?, logo_index?, turnstile}
@@ -27,9 +28,13 @@
  * Reihenfolge: Eingabe → Scan + Bindung → Turnstile → Limits (so verbrennt ein Fehler in der Eingabe keine
  * Prüfung, und Anfragen ohne Prüfung zählen nirgends).
  *
+ * Empfänger-Härtung: Ist die Anlagen-Adresse (ONECALL_RECEIVER_IP) auf Netlify nicht oder fehlerhaft konfiguriert
+ * oder ist ONECALL_DEMO_PAUSED=1, legt die Route keine Aufträge an (503, allgemeine Meldung, vor allen Nebenwirkungen).
+ * Ist ONECALL_RECEIVER_IP gesetzt, entfällt der direkte Anstoss; der bestehende Poller holt die Aufträge ab.
+ *
  * AUFTRAG-112: Scans mit gesperrtem Host (Sperrliste) → 404 MELDUNG.scanAbgelaufen.
  */
-import { antwort, clientIp, fehler, leseJson, MELDUNG, scanUnvollstaendig } from '@/lib/demo/api';
+import { antwort, clientIp, empfaengerBereit, empfaengerIpGesetzt, fehler, leseJson, MELDUNG, scanUnvollstaendig } from '@/lib/demo/api';
 import { pruefeRueckrufNummer } from '@/lib/demo/nummer';
 import { anrufReservieren, pseudonyme } from '@/lib/demo/limits';
 import { leseScan, scanStufe } from '@/lib/demo/scans';
@@ -40,7 +45,7 @@ import { aufraeumenGelegentlich } from '@/lib/demo/speicher';
 import { SPRACHEN, type Farben, type Sprache } from '@/lib/demo/typen';
 import { gueltigeLogos, logoUrlFuerAuftrag } from '@/lib/demo/logo';
 import { stimmeFuer } from '@/lib/demo/namen';
-import { stosseAn } from '@/lib/demo/anstoss';
+import { anstossUrl, stosseAn } from '@/lib/demo/anstoss';
 import { bindungAbgewiesen, pruefeBindung } from '@/lib/demo/scanbindung';
 import { pruefeTurnstileToken, TURNSTILE_AKTION_ANRUF, turnstileAntwort } from '@/lib/demo/turnstile';
 
@@ -75,6 +80,13 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
         return fehler(text, 422);
     }
 
+    // Empfänger der Anlage nicht bereit (Konfiguration fehlt/fehlerhaft auf Netlify) oder Demo pausiert:
+    // keine neuen Aufträge — vor Scan, Turnstile, Limits, Speicher und Anstoss (keine Nebenwirkung, kein Versand)
+    if (!empfaengerBereit()) {
+        console.error('[demo/anruf] Annahme neuer Aufträge deaktiviert');
+        return antwort({ fehler: MELDUNG.allgemein }, 503, { 'Retry-After': '300' });
+    }
+
     const ip = clientIp(req);
 
     const scan = await leseScan(typeof body.scan_id === 'string' ? body.scan_id.slice(0, 40) : '');
@@ -98,7 +110,9 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
     const p = pseudonyme({ ip, geraetHash, nummer: pruefung.e164 });
 
     // Endgültige Primärfarbe bestimmt der Browser aus dem Logo (optional)
-    const profil = { ...scan.profil };
+    const profil = { ...(process.env.ONECALL_KOMPAKT !== '0' && typeof body.thema === 'string' && body.thema.length <= 64
+        ? gespraechsProfil(scan.profil, body.thema)
+        : scan.profil) };
     const f = body.farben as Partial<Farben> | undefined;
     if (f && typeof f === 'object' && HEX_RE.test(String(f.primaer)) && HEX_RE.test(String(f.sekundaer))) {
         profil.farben = { primaer: String(f.primaer).toUpperCase(), sekundaer: String(f.sekundaer).toUpperCase() };
@@ -141,7 +155,14 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
                 geraet_hash: p.geraet_hash,
                 handelsregister: null,
             }),
-        stosseAn: (id) => stosseAn(id),
+        // Der direkte Anstoss übermittelt nur die Auftragskennung an den bisherigen Empfänger.
+        // Ohne vertrauenswürdige HTTPS-Adresse bleibt der Auftrag für die Abholung liegen.
+        stosseAn: async (id) => {
+            const url = anstossUrl();
+            if (empfaengerIpGesetzt() && (!(url instanceof URL) || url.protocol !== 'https:'
+                || url.pathname !== '/api/demo/anstoss' || url.search || url.hash || url.port)) return;
+            await stosseAn(id, { url });
+        },
         nebenbei: async () => {
             if (await aufraeumenGelegentlich().catch(() => false)) await auftraegeBereinigen().catch(() => undefined);
         },

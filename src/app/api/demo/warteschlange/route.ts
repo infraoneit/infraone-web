@@ -24,6 +24,10 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function GET(req: Request) {
     if (!pruefeBearer(req)) return fehler('Nicht autorisiert', 401);
+    // Verbindungsprüfung vom autorisierten Empfänger ohne Auslieferung von Aufträgen.
+    if (new URL(req.url).searchParams.get('pruefung') === 'empfang') {
+        return antwort({ empfang: 'onecall-direkt', bereit: process.env.ONECALL_DEMO_PAUSED !== '1' });
+    }
     const ende = Date.now() + warteSekunden(new URL(req.url).searchParams.get('warte')) * 1000;
     let auftraege = await warteschlange(5);
     while (!auftraege.length && Date.now() < ende && !req.signal?.aborted) {

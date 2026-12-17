@@ -1,3 +1,4 @@
+import { Praxisbeispiel } from './Praxisbeispiel';
 /**
  * Bausteine des Bereichs /ki-telefonassistent (AUFTRAG-110).
  * Reine Server-Komponenten im Stil der Site: Container volle Breite,
@@ -54,26 +55,27 @@ export function SeitenKopf({
     aktionen?: boolean;
     unterLead?: ReactNode;
 }) {
+    const kompakt = process.env.ONECALL_KOMPAKT !== '0';
     return (
-        <section className="relative overflow-clip pt-8 pb-14 sm:pt-10 lg:pt-12 lg:pb-20 max-md:pb-10">
+        <section className={cn("relative overflow-clip pb-14 lg:pb-20 max-md:pb-10", kompakt ? "pt-3 lg:pt-7" : "pt-8 sm:pt-10 lg:pt-12")}>
             <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                 <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
                 <div className="absolute -top-56 right-[-15%] w-[48rem] h-[48rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_12%,transparent),transparent)]" />
             </div>
             <div className="container mx-auto px-4 relative">
                 {/* [01.11.2026] AUFTRAG-116: Brotkrumen (Markup unverändert) und rechts «Aktualisiert am …» in einer Zeile */}
-                <div className="mb-8 lg:mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <div className={cn("flex flex-wrap items-center justify-between gap-x-6 gap-y-2", kompakt ? "mb-4 lg:mb-6" : "mb-8 lg:mb-10")}>
                     <Brotkrumen krumen={krumen} />
-                    <Aktualisiert pfad={pfad} />
+                    <Aktualisiert pfad={pfad} className={kompakt ? "max-md:hidden" : ""} />
                 </div>
                 {/* [10.12.2026] S2027-C: Reiter der Produktseiten «OneCall AI» (mobil wischbar).
                     [11.12.2026] S2027-D2: Die Produktnavigation bleibt im Seitenkopf und klebt NICHT: Sie wechselt zwischen
                     Seiten, die Abschnittsleiste direkt nach dem Seitenkopf springt innerhalb der Seite und ist auf dem Handy
                     die einzige klebende Leiste unter der Kopfzeile (nie zwei Leisten übereinander). */}
-                <ProduktNav pfad={pfad} className="-mt-3 mb-8 lg:-mt-4 lg:mb-10 max-md:mb-6" />
+                <ProduktNav pfad={pfad} className={kompakt ? "-mt-2 mb-3 lg:mb-6" : "-mt-3 mb-8 lg:-mt-4 lg:mb-10 max-md:mb-6"} />
                 <div className={cn('grid gap-10 lg:gap-14 max-md:gap-8', aside && 'lg:grid-cols-12 lg:items-center')}>
                     <div className={cn(aside && 'lg:col-span-7')}>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", kompakt && "justify-between")}>
                             {/* [10.12.2026] S2027-C: Produktname «OneCall AI» vor der Eyebrow auf jeder Unterseite des Bereichs */}
                             <p className="inline-flex items-center gap-2 text-sm font-medium text-text-secondary" data-produkt="">
                                 <span className="w-2 h-2 rounded-full bg-primary" aria-hidden="true" />
@@ -82,13 +84,20 @@ export function SeitenKopf({
                                 {eyebrow}
                             </p>
                             {hinweis}
+                            {kompakt && (
+                                <Link href={KI_BASIS + '#live-test'} data-onecall-start="" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#006454] px-4 text-sm font-semibold text-white hover:bg-[#004c43] dark:bg-[#cbf581] dark:text-[#102d35] focus-visible:ring-2 focus-visible:ring-primary">
+                                    <PhoneCall size={16} aria-hidden="true" /> Gratis testen
+                                </Link>
+                            )}
                         </div>
                         <h1 className="mt-4 text-[2.1rem] leading-[1.08] sm:text-5xl lg:text-[3.25rem] font-bold tracking-[-0.03em] text-text-primary text-balance">
                             {titel}
                         </h1>
                         <div className="mt-5 text-lg md:text-xl text-text-secondary leading-relaxed max-w-[42rem] space-y-4 max-md:mt-4 max-md:text-base">{lead}</div>
                         {unterLead}
-                        {aktionen && <AktionenStandard className="mt-8 max-md:mt-6" />}
+                        {kompakt ? (
+                            <Praxisbeispiel pfad={pfad} anfrage={aktionen} />
+                        ) : aktionen && <AktionenStandard className="mt-8 max-md:mt-6" />}
                     </div>
                     {aside && <div className="lg:col-span-5 min-w-0">{aside}</div>}
                 </div>

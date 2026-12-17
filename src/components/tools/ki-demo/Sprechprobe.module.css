@@ -1,0 +1,610 @@
+/* Sprechprobe: Schweizer Hörraum. Weisses Papier, Tinte, Teal, Limette nur sparsam auf Tinte. */
+.wurzel {
+    --tinte: #102d35;
+    --teal: #006454;
+    --limette: #cbf581;
+    --nebel: #eef7f4;
+    --rand: rgba(16, 45, 53, 0.18);
+    --feld: #6b8288;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 10px 12px 16px;
+    color: var(--tinte);
+    scroll-margin-top: 60px;
+}
+
+.tafel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: #fff;
+    border: 1px solid var(--rand);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Markenseite (links, mobil als kompakter Kopf) */
+.marke {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 14px 16px;
+    background: var(--tinte);
+    color: #fff;
+}
+.markeKopf {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.firma,
+.titel {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+}
+.titel {
+    font-size: 1.375rem;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+}
+.domain {
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.78);
+    overflow-wrap: anywhere;
+}
+.lead {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.85);
+}
+.aendern {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.aendern:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+.aendern:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.assistent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.assistentText {
+    display: grid;
+    line-height: 1.25;
+    min-width: 0;
+}
+.assistentName {
+    font-size: 1rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.rolle {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* Signatur: statische, handgeformte Klangbalken; Bewegung nur bei aktivem Ton */
+.wellen {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 32px;
+    flex: none;
+}
+.balken {
+    display: block;
+    width: 3px;
+    height: calc(var(--h) * 1%);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.62);
+    transform-origin: center;
+}
+.wellen[data-aktiv='true'] .balken {
+    background: var(--limette);
+    animation: atmen var(--d) ease-in-out var(--v) infinite;
+}
+@keyframes atmen {
+    0%,
+    100% {
+        transform: scaleY(1);
+    }
+    50% {
+        transform: scaleY(0.3);
+    }
+}
+
+.zitat {
+    margin: 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--limette);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.zitatKopf {
+    display: none;
+}
+
+/* Steuerung (rechts) */
+.steuerung {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 12px 16px 16px;
+    min-width: 0;
+}
+.gruppe {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.feldname {
+    padding: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.feld {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--feld);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--tinte);
+    font: inherit;
+    font-size: 1rem;
+}
+.feld:focus-visible,
+.cta:focus-visible,
+.zweit:focus-visible,
+.aendern:focus-visible,
+.einw input:focus-visible,
+.link:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+}
+.marke .aendern:focus-visible {
+    outline-color: var(--limette);
+}
+.feld[aria-invalid='true'] {
+    border-color: #a32020;
+}
+.hinweis {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #3d5a61;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--feld);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.875rem;
+    font-weight: 550;
+    line-height: 1.2;
+    cursor: pointer;
+}
+.chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+.chip:has(input:checked) {
+    background: var(--tinte);
+    border-color: var(--tinte);
+    color: #fff;
+}
+.chip:has(input:focus-visible) {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+}
+.chip:has(input:disabled) {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* Rückrufnummer: Vorwahl-Auswahl und Nummernfeld in einer Zeile */
+.nummer {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 8px;
+}
+.feld:disabled {
+    background: #f3f6f5;
+    color: #4b6268;
+}
+.zeile2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+.feldzeile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+.fehlerklein {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #a32020;
+}
+.dauer {
+    font-variant-numeric: tabular-nums;
+}
+.nurLesen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.einw {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+.einw input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--teal);
+}
+.link {
+    color: var(--teal);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.cta,
+.zweit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+.cta {
+    border: 0;
+    background: var(--teal);
+    color: #fff;
+}
+.cta:hover:not(:disabled) {
+    background: #00503f;
+}
+.cta:disabled {
+    background: #c9d8d4;
+    color: #38535a;
+    cursor: default;
+}
+.zweit {
+    border: 1px solid var(--tinte);
+    background: #fff;
+    color: var(--tinte);
+}
+.zweit:hover:not(:disabled) {
+    background: var(--nebel);
+}
+.zweit:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.sitzung {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--nebel);
+}
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.fehler {
+    margin: 0;
+    padding: 8px 10px;
+    border-left: 3px solid #a32020;
+    background: #fdf1f0;
+    color: #7a1616;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+.drehen {
+    animation: drehen 1s linear infinite;
+}
+@keyframes drehen {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Cloudflare Turnstile: unsichtbar, ausser eine Interaktion ist nötig */
+.sicherheit {
+    display: grid;
+}
+.sicherheit > div[data-sichtbar='true'] {
+    margin-top: 8px;
+    min-height: 65px;
+}
+
+.schritte {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+}
+.schritte li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.schritte [data-offen='true'] {
+    color: #4b6268;
+}
+
+.wurzel :where(svg) {
+    flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wellen[data-aktiv='true'] .balken,
+    .drehen {
+        animation: none;
+    }
+}
+
+/* Kleine Bildschirmhöhe (375x667): Abstände verdichten, damit alles ohne Scrollen passt */
+@media (max-width: 899px) and (max-height: 700px) {
+    .wurzel {
+        padding-top: 6px;
+    }
+    .marke {
+        gap: 8px;
+        padding: 12px 14px;
+    }
+    .steuerung {
+        gap: 8px;
+        padding: 10px 14px 14px;
+    }
+    .wellen {
+        height: 28px;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+    .marke {
+        padding: 18px 24px;
+    }
+    .steuerung {
+        padding: 18px 24px 24px;
+        gap: 14px;
+    }
+}
+
+@media (min-width: 900px) {
+    .wurzel {
+        padding: 24px 16px 40px;
+    }
+    .tafel {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        min-height: 540px;
+        border-radius: 18px;
+    }
+    .marke {
+        align-content: space-between;
+        gap: 28px;
+        padding: 40px;
+    }
+    .firma {
+        font-size: 1.75rem;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+    }
+    .titel {
+        font-size: 2.5rem;
+        line-height: 1.05;
+    }
+    .domain {
+        font-size: 0.9375rem;
+    }
+    .lead {
+        font-size: 1.0625rem;
+    }
+    .wellen {
+        height: 72px;
+        gap: 5px;
+    }
+    .balken {
+        width: 5px;
+        border-radius: 3px;
+    }
+    .assistent {
+        gap: 18px;
+    }
+    .assistentName {
+        font-size: 1.25rem;
+    }
+    .rolle {
+        font-size: 0.875rem;
+    }
+    .zitat {
+        padding-left: 16px;
+        font-size: 1.25rem;
+        line-height: 1.35;
+        -webkit-line-clamp: 5;
+    }
+    .zitatKopf {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--limette);
+    }
+    .steuerung {
+        align-content: center;
+        gap: 18px;
+        padding: 40px;
+    }
+}
+
+.wurzel{scroll-margin-top:96px;outline:none; color-scheme:light}
+.wurzel h1,.wurzel h2,.wurzel p {color:inherit}
+.wurzel .domain,.wurzel .rolle{color:#c4ddd9}
+.wurzel .assistentName{color:var(--limette)}
+.wurzel .fehler{color:#923724}
+.wurzel .hinweis,.wurzel .sicher{color:#446362}
+.wurzel .sicher{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.wurzel .auftakt{font-size:clamp(21px,2.1vw,30px);line-height:1.16;font-weight:660;letter-spacing:-.03em;color:var(--tinte)}
+.felder{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chip{gap:4px}
+.wurzel .tafel{box-shadow:0 12px 44px #1036390c}
+.wurzel .zitat{display:block;overflow:visible}
+.wurzel .sicherheit:has(>div[data-sichtbar="false"]){position:absolute;width:min(310px,82%);height:0}
+.wurzel .balken{background:var(--limette)}
+.wurzel :is(input,select){background:#fff;color:#102d35}
+.wurzel input::placeholder{color:#56706e}
+.wurzel .cta{opacity:1;background:#006454;color:white}
+.wurzel .cta:disabled{background:#dfece8;color:#375853;cursor:not-allowed}
+.wurzel .cta:hover:not(:disabled){background:#00453e}
+@media(max-width:899px){
+.wurzel{scroll-margin-top:80px}
+.wurzel .marke .titel{font-size:1.85rem}
+.wurzel .assistent{justify-content:space-between}
+.wurzel .wellen{gap:2px}
+.wurzel .balken{width:2.7px}
+.wurzel .steuerung{align-content:center}
+.wurzel .chip{padding-inline:10px;min-height:38px;font-size:14px}
+.wurzel .feld{padding-inline:10px}
+.felder{grid-template-columns:minmax(0,1fr);gap:8px}
+.wurzel .zitatKopf{display:none}
+.wurzel .einw{font-size:14px}
+}
+@media(max-width:390px) and (max-height:720px){
+.wurzel .rolle,.wurzel .sicher{display:none}
+.wurzel .wellen{height:20px}
+.wurzel .marke{gap:6px}
+.wurzel .domain{font-size:13px;line-height:1.1}
+.wurzel .chip{font-size:13px;padding-inline:8px}
+.wurzel .einw{font-size:13px}
+}
+
+.wurzel .markeKopf > div{min-width:0}
+.wurzel .markeKopf .firma{font-size:clamp(17px,2vw,26px);line-height:1.16;text-wrap:balance}
+.wurzel .assistentName{word-break:normal;white-space:nowrap}
+.wurzel .wellen{min-width:0;flex:1;max-width:245px}
+.wurzel .wellen .balken{flex:1;max-width:5px}
+.wurzel .cta:focus-visible{outline-offset:3px}
+.wurzel .marke .aendern{color:#fff}
+.wurzel .feldname{font-size:14px}
+.wurzel .chip input{width:100%;height:100%}
+.wurzel .chip:has(input:checked){box-shadow:inset 0 0 0 1px var(--tinte)}
+.wurzel .chip:has(input:checked)::before{content:"";width:7px;height:7px;flex-shrink:0;background:var(--limette);border-radius:50%}
+.wurzel .zitat{max-height:none}
+.wurzel .einw:has(input:focus-visible){outline:2px solid #188571;outline-offset:2px}
+.wurzel .sicherheit:has(>div[data-sichtbar="false"]){pointer-events:none}
+@media(min-width:900px){
+ .wurzel .tafel{min-height:470px}
+ .wurzel .wellen{gap:3px}
+ .wurzel .assistent{justify-content:space-between}
+ .wurzel .einw,.wurzel .hinweis{font-size:15px}
+ .wurzel .chip{min-height:44px}
+ .wurzel .feldname{font-size:15px}
+ .wurzel .zitatKopf{font-size:15px}
+ .wurzel .marke{gap:22px;padding:clamp(28px,3vw,40px)}
+ .wurzel .steuerung{gap:18px;padding:clamp(26px,3vw,40px)}
+ .wurzel .markeKopf{gap:8px}
+ .wurzel .markeKopf .firma{max-width:20ch}
+ .wurzel .aendern{min-height:42px}
+}
+@media(max-width:899px){
+ .wurzel .wellen{max-width:165px}
+ .wurzel .wellen .balken{max-width:3.4px}
+ .wurzel .marke{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:620px) and (max-width:600px){
+ .wurzel{padding:5px 8px 8px}
+ .wurzel .marke{padding:10px 12px;gap:4px}
+ .wurzel .steuerung{gap:6px;padding:10px 12px}
+ .wurzel .marke:has(.firma) .domain{display:none}
+ .wurzel .zitat{font-size:14px}
+ .wurzel .feldname{font-size:13px}
+ .wurzel .assistentName{font-size:14px}
+ .wurzel .feld{min-height:42px}
+ .wurzel .cta{min-height:44px}
+ .wurzel .chip{min-height:36px}
+}

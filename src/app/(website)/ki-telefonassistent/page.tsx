@@ -1,3 +1,4 @@
+import { Sprechprobe } from '@/components/tools/ki-demo/Sprechprobe';
 import Link from 'next/link';
 import {
     ArrowRight,
@@ -226,8 +227,12 @@ export default function KiTelefonassistentPage() {
         <>
             <JsonLd daten={[serviceSchema, ...kiSeitenSchemas(KI_BASIS, `${PRODUKT}, ${GATTUNG} für Schweizer KMU`, BESCHREIBUNG, kiKrumen()), generateFAQSchema(faqFuerSchema(hubFaq))]} />
 
-            {/* Hero: das Eingabefeld ist die Bühne, rechts das lebende Telefon (Demo und mobiler Ablauf unverändert) */}
-            <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20 max-md:pb-8">
+            {process.env.ONECALL_KOMPAKT !== '0' ? (
+                <section id="live-test" className="relative scroll-mt-24 pb-6 lg:pt-8 lg:pb-16" aria-label="OneCall AI testen">
+                    <Sprechprobe turnstileSiteKey={turnstileSiteKey} />
+                </section>
+            ) : (
+                <section id="live-test" className="relative overflow-clip pt-10 pb-16 sm:pt-14 lg:pt-16 lg:pb-24 lg:min-h-[min(calc(100svh-5rem),62rem)] scroll-mt-20 max-md:pb-8">
                 <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
                     <div className="absolute inset-0 bg-gradient-to-b from-surface/70 via-background to-background" />
                     {/* weicher Lichtfleck als Verlauf statt blur-Filter (billiger zu malen, besseres LCP auf Mobilgeräten) */}
@@ -266,6 +271,7 @@ export default function KiTelefonassistentPage() {
                     <Aktualisiert pfad={KI_BASIS} className="mt-8" />
                 </div>
             </section>
+            )}
 
             {/* [11.12.2026] S2027-D2: Untermenü der Seite (nur Handy), direkt nach dem Hero */}
             <Abschnittsleiste eintraege={ABSCHNITTE} />
