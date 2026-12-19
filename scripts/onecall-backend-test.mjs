@@ -449,6 +449,7 @@ const pos = (s, muster) => s.search(muster);
 }
 {
     const anruf = ohneKommentare(lies('src/app/api/demo/anruf/route.ts'));
+    pruefe('anruf: nur das gebundene Scanprofil bestimmt den Inhalt', anruf.includes('gespraechsProfil(scan.profil)') && !/body\s*(?:\.thema|\[['"]thema['"]\])/.test(anruf));
     pruefe('anruf: Turnstile-Aktion onecall_call', anruf.includes('TURNSTILE_AKTION_ANRUF') && anruf.includes('pruefeTurnstileToken'));
     pruefe('anruf: Reihenfolge Bindung → Turnstile → atomare Limit-Reservierung → Auftrag', pos(anruf, /pruefeBindung\(/) < pos(anruf, /pruefeTurnstileToken\(/) && pos(anruf, /pruefeTurnstileToken\(/) < pos(anruf, /anrufReservieren\(/) && pos(anruf, /anrufReservieren\(/) < pos(anruf, /nimmAnrufAn\(/) && pos(anruf, /anrufReservieren\(/) < pos(anruf, /erstelleAuftrag\(/));
     pruefe('anruf: nur Reservieren, kein Lesen-dann-Schreiben und kein zweites Zählen', !/anrufPruefen|anrufZaehlen|zaehle\s*:/.test(anruf) && (anruf.match(/anrufReservieren\(/g) ?? []).length === 1);

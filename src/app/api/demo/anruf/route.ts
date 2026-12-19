@@ -112,9 +112,8 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
     const p = pseudonyme({ ip, geraetHash, nummer: pruefung.e164 });
 
     // Endgültige Primärfarbe bestimmt der Browser aus dem Logo (optional)
-    const profil = { ...(process.env.ONECALL_KOMPAKT !== '0' && typeof body.thema === 'string' && body.thema.length <= 64
-        ? gespraechsProfil(scan.profil, body.thema)
-        : scan.profil) };
+    // Auch ältere Clients dürfen den Gesprächsinhalt nicht per Vorauswahl verschieben.
+    const profil = process.env.ONECALL_KOMPAKT === '0' ? { ...scan.profil } : gespraechsProfil(scan.profil);
     const f = body.farben as Partial<Farben> | undefined;
     if (f && typeof f === 'object' && HEX_RE.test(String(f.primaer)) && HEX_RE.test(String(f.sekundaer))) {
         profil.farben = { primaer: String(f.primaer).toUpperCase(), sekundaer: String(f.sekundaer).toUpperCase() };

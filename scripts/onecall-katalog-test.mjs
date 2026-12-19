@@ -49,6 +49,11 @@ function pruefe(name, bedingung, detail = '') {
 }
 
 /* ---------------- K1 Skript-Adresse ---------------- */
+for (const kind of ['Weinessig', 'Weintrauben', 'Rotweinessig', 'Olivenöl-Degustation', 'Schwein', 'Weinfelden', 'Wine vinegar']) {
+    const [produkt] = katalogPosten([{ name: 'Beispiel', kind }]);
+    pruefe('Kein Wein aus ' + kind, !!produkt && produkt.art !== 'wein');
+}
+
 const BASIS = 'https://wein.example-shop.ch/shop/';
 const mitSrc = (src) => `<html><head><script src="${src}"></script></head><body></body></html>`;
 const adr = (src, basis = BASIS) => katalogSkriptUrl(mitSrc(src), basis);

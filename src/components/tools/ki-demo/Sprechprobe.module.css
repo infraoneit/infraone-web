@@ -138,21 +138,6 @@
     }
 }
 
-.zitat {
-    margin: 0;
-    padding-left: 10px;
-    border-left: 2px solid var(--limette);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-}
-.zitatKopf {
-    display: none;
-}
-
 /* Steuerung (rechts) */
 .steuerung {
     display: grid;
@@ -206,52 +191,6 @@
     font-size: 0.8125rem;
     line-height: 1.35;
     color: #3d5a61;
-}
-
-.chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.chip {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    min-height: 36px;
-    padding: 0 12px;
-    border: 1px solid var(--feld);
-    border-radius: 999px;
-    background: #fff;
-    font-size: 0.875rem;
-    font-weight: 550;
-    line-height: 1.2;
-    cursor: pointer;
-}
-.chip span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.chip input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    margin: 0;
-    cursor: pointer;
-}
-.chip:has(input:checked) {
-    background: var(--tinte);
-    border-color: var(--tinte);
-    color: #fff;
-}
-.chip:has(input:focus-visible) {
-    outline: 3px solid var(--teal);
-    outline-offset: 2px;
-}
-.chip:has(input:disabled) {
-    opacity: 0.55;
-    cursor: default;
 }
 
 /* Rückrufnummer: Vorwahl-Auswahl und Nummernfeld in einer Zeile */
@@ -502,19 +441,6 @@
     .rolle {
         font-size: 0.875rem;
     }
-    .zitat {
-        padding-left: 16px;
-        font-size: 1.25rem;
-        line-height: 1.35;
-        -webkit-line-clamp: 5;
-    }
-    .zitatKopf {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 0.8125rem;
-        font-weight: 600;
-        color: var(--limette);
-    }
     .steuerung {
         align-content: center;
         gap: 18px;
@@ -531,9 +457,7 @@
 .wurzel .sicher{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
 .wurzel .auftakt{font-size:clamp(21px,2.1vw,30px);line-height:1.16;font-weight:660;letter-spacing:-.03em;color:var(--tinte)}
 .felder{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.chip{gap:4px}
 .wurzel .tafel{box-shadow:0 12px 44px #1036390c}
-.wurzel .zitat{display:block;overflow:visible}
 .wurzel .sicherheit:has(>div[data-sichtbar="false"]){position:absolute;width:min(310px,82%);height:0}
 .wurzel .balken{background:var(--limette)}
 .wurzel :is(input,select){background:#fff;color:#102d35}
@@ -548,10 +472,8 @@
 .wurzel .wellen{gap:2px}
 .wurzel .balken{width:2.7px}
 .wurzel .steuerung{align-content:center}
-.wurzel .chip{padding-inline:10px;min-height:38px;font-size:14px}
 .wurzel .feld{padding-inline:10px}
 .felder{grid-template-columns:minmax(0,1fr);gap:8px}
-.wurzel .zitatKopf{display:none}
 .wurzel .einw{font-size:14px}
 }
 @media(max-width:390px) and (max-height:720px){
@@ -559,7 +481,6 @@
 .wurzel .wellen{height:20px}
 .wurzel .marke{gap:6px}
 .wurzel .domain{font-size:13px;line-height:1.1}
-.wurzel .chip{font-size:13px;padding-inline:8px}
 .wurzel .einw{font-size:13px}
 }
 
@@ -571,10 +492,6 @@
 .wurzel .cta:focus-visible{outline-offset:3px}
 .wurzel .marke .aendern{color:#fff}
 .wurzel .feldname{font-size:14px}
-.wurzel .chip input{width:100%;height:100%}
-.wurzel .chip:has(input:checked){box-shadow:inset 0 0 0 1px var(--tinte)}
-.wurzel .chip:has(input:checked)::before{content:"";width:7px;height:7px;flex-shrink:0;background:var(--limette);border-radius:50%}
-.wurzel .zitat{max-height:none}
 .wurzel .einw:has(input:focus-visible){outline:2px solid #188571;outline-offset:2px}
 .wurzel .sicherheit:has(>div[data-sichtbar="false"]){pointer-events:none}
 @media(min-width:900px){
@@ -582,9 +499,7 @@
  .wurzel .wellen{gap:3px}
  .wurzel .assistent{justify-content:space-between}
  .wurzel .einw,.wurzel .hinweis{font-size:15px}
- .wurzel .chip{min-height:44px}
  .wurzel .feldname{font-size:15px}
- .wurzel .zitatKopf{font-size:15px}
  .wurzel .marke{gap:22px;padding:clamp(28px,3vw,40px)}
  .wurzel .steuerung{gap:18px;padding:clamp(26px,3vw,40px)}
  .wurzel .markeKopf{gap:8px}
@@ -601,10 +516,8 @@
  .wurzel .marke{padding:10px 12px;gap:4px}
  .wurzel .steuerung{gap:6px;padding:10px 12px}
  .wurzel .marke:has(.firma) .domain{display:none}
- .wurzel .zitat{font-size:14px}
  .wurzel .feldname{font-size:13px}
  .wurzel .assistentName{font-size:14px}
  .wurzel .feld{min-height:42px}
  .wurzel .cta{min-height:44px}
- .wurzel .chip{min-height:36px}
 }

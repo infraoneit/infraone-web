@@ -83,6 +83,18 @@ const BERUF_RE =
 
 const STOPP_ZEILE = /^(?:e-?mail(?:-adresse)?|nachricht schicken|kontakt(?: aufnehmen)?|tel\.?|telefon|mobile?|natel|fax|linkedin|xing|mehr(?: erfahren)?|weiterlesen|profil|zur(?:ü|ue)ck|vcard|lageplan(?: (?:ö|oe)ffnen)?|curriculum|spezielle interessen|folgt|alle|adresse|anschrift|standort|website|webseite|homepage|follow|folgen|wir bloggen|social media)(?:\s|$|:)/i;
 
+// Shop- und Menütexte können wie Namen aussehen und «Einkaufswagen» enthält sogar das Berufswort «Einkauf».
+const BEDIENELEMENT_RE =
+    /(?:^|[\s-])(?:warenkorb|einkaufs(?:wagen|korb|tasche)|merkliste|wunschliste|kundenkonto|(?:mein|dein|ihr) konto|checkout|(?:shopping|my|your|view) cart|shopping (?:bag|basket)|zur kasse|weiter einkaufen|(?:haupt)?men(?:ü|ue|u)|navigation|zum (?:haupt)?inhalt|willkommen im shop)(?=$|[\s.,:!?-])/i;
+
+/** «Einkaufswagen schliessen» aussortieren, «Ansprechpartner für Ihr Kundenkonto» behalten. */
+function istBedienelement(zeile: string): boolean {
+    const start = zeile.search(BEDIENELEMENT_RE);
+    if (start < 0) return false;
+    const davor = zeile.slice(0, start);
+    return !ROLLE_RE.test(davor) && !BERUF_RE.test(davor);
+}
+
 /* ------------------------------------------------------------------ */
 /* Namen                                                               */
 /* ------------------------------------------------------------------ */
@@ -194,10 +206,9 @@ export function normalisiereName(roh: string, firmenWoerter: string[] = []): str
     const fw = new Set(firmenWoerter.map(vgl));
     const kern = aus.filter((w) => !PARTIKEL.has(w) && !/^\p{Lu}\.$/u.test(w));
     if (fw.size && kern.every((w) => fw.has(vgl(w)))) return null;
-    // Leitungs- und Rollenwörter sind nie Namen («Vertretungsberechtigte Person», «Geschäftsführer Technik»)
-    if (LEITUNG_RE.test(aus.join(' '))) return null;
+    // Nur eindeutige Rollenwörter ausschliessen. BERUF_RE trifft auch echte Nachnamen wie «Koch» oder «Meister».
     const name = aus.join(' ');
-    if (name.length > 45) return null;
+    if (name.length > 45 || LEITUNG_RE.test(name) || ROLLE_RE.test(name) || BEDIENELEMENT_RE.test(name)) return null;
     return titel ? `${titel} ${name}` : name;
 }
 
@@ -285,7 +296,7 @@ const KEIN_SCHNITT_RE = /^(?:Ausbildung|Gesch|Verwaltung|Abteilung|Bereich|Praxi
  * FREMDE Firma nennen (Kundenstimme «Geschäftsführer der Beispiel AG»), → null.
  */
 export function bereinigeRolle(roh: string | null | undefined, firmenWoerter: string[] = []): string | null {
-    if (!roh) return null;
+    if (!roh || istBedienelement(roh)) return null;
     let r = roh.replace(/^\s*(?:ihre?|unsere?)\s+/i, '').replace(/\s+/g, ' ').replace(/^[\s,;:–—|/-]+|[\s,;:–—|/-]+$/g, '').trim();
     if (!r || r.length < 2) return null;
     if (/@|https?:|www\.|\+?\d[\d\s]{6,}/.test(r)) return null;
@@ -323,7 +334,7 @@ export function rollenGewicht(rolle: string | null | undefined): number {
 export function istRollenZeile(z: string, streng = true): boolean {
     const t = z.trim();
     if (t.length < 2 || t.length > 100) return false;
-    if (STOPP_ZEILE.test(t) || /@|https?:|www\.|\+?\d[\d\s]{6,}|[«»"“”]/.test(t)) return false;
+    if (STOPP_ZEILE.test(t) || istBedienelement(t) || /@|https?:|www\.|\+?\d[\d\s]{6,}|[«»"“”]/.test(t)) return false;
     if (/[.!?]$/.test(t) && !/\b(?:hf|fh|dipl|eidg|med|dent|vet|lic|oec|sc|ing|inkl|bzw|mag|sso|fmh)\.$/i.test(t)) return false;
     if (t.split(' ').length > 12) return false;
     if (normalisiereName(t)) return false;
@@ -550,6 +561,7 @@ function slugIstName(slug: string, nurPersonen: boolean): boolean {
     if (!slug || KEIN_PERSONEN_SLUG.test(slug) || !/^[\p{L}_.-]+$/u.test(slug)) return false;
     const teile = slug.split(/[-_.]+/).filter(Boolean);
     if (teile.length < 1 || teile.length > 4 || teile.some((t) => t.length < 2 || t.length > 18)) return false;
+    if (BEDIENELEMENT_RE.test(teile.join(' '))) return false;
     if (teile.some((t) => STOPP.has(vgl(t)) && !/^(?:dr|prof)$/i.test(t))) return false;
     if (teile.some((t) => t.length > 5 && SACHWORT_RE.test(t))) return false;
     // unter «ueber-uns»/«about»: nur zwei- bis dreiteilige Namen («thomas-marko»)

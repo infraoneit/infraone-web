@@ -407,6 +407,7 @@ Verbindliche Regeln:
 4. firma_text: sachliche Beschreibung der Firma in 3 bis 6 Sätzen, höchstens 900 Zeichen. Keine Werbesprache, keine Superlative.
 5. faehigkeiten: genau drei Fähigkeiten des Telefonassistenten für diese Firma, je 3 bis 6 Wörter, passend zur Branche (z. B. «Nimmt Terminwünsche entgegen», «Beantwortet Fragen zu Behandlungen», «Rund um die Uhr erreichbar»).
 6. wissen: 8 bis 25 Fragen, die Anrufer dieser Firma typischerweise stellen, mit Antworten ausschliesslich aus dem Extrakt. Antworten höchstens zwei Sätze und höchstens 400 Zeichen, in der Sie-Form aus Sicht der Firma («Wir …»). thema ist ein Wort in Kleinbuchstaben (z. B. kontakt, oeffnungszeiten, leistungen, anfahrt, team, termine, preise, notfall). Steht die Antwort nicht im Extrakt, lass die Frage weg. Decke wenn möglich Kontakt, Erreichbarkeit, Adresse und die wichtigsten Leistungen ab.
+Eine Verkostung belegt nur das ausdrücklich genannte Produkt. Leite aus einzelnen Wörtern keine anderen Angebote ab. Navigation, Kundenstimmen und Warenkorb sind keine Leistungen oder Personen.
 7. assistent_name: ein Vorname aus der erlaubten Liste, der zur Firma passt.
 8. branche: Kurzschlüssel in Kleinbuchstaben ohne Leerzeichen (z. B. zahnarzt, arztpraxis, physiotherapie, elektro, garage, treuhand, gastronomie, it, zahlungsdienste).
 9. telefon: Hauptnummer im Format +41… (nur wenn im Extrakt). oeffnungszeiten_text kompakt, z. B. «Mo–Fr 08:00–12:00, 13:30–17:30».`;
@@ -441,6 +442,10 @@ function woerter(s: string): number {
 /** Fragen der KI nach Leitung/Zuständigkeit/Team — ersetzt durch die Einträge aus den erkannten Personen (AUFTRAG-102). */
 const TEAM_FRAGE_RE = /^(?:wer|wen|mit wem|an wen)\b.{0,80}\b(?:leitet|leitung|zuständig|verantwortlich|sprechen|arbeitet|arbeiten|geschäftsführ|inhaber|chef|team|ansprech|mitarbeit)/i;
 
+// Begriffe wie «Degustation» sind branchenübergreifend. Bei einer KI-Ergänzung
+// müssen Wein-Aussagen sich auf ausdrückliche Produktangaben der Website stützen.
+const WEIN_ANGABE = /(?<![\p{L}\p{N}])(?:(?:rot|weiss|schaum|dessert|süss|ros[eé]|perl|port|natur|bio|glüh)?weine?|wein(?:handel|handlung|gut|sortiment|verkauf|keller|karte|shop|beratung|degustation|empfehlung(?:en)?|probe|bau)|vinothek|winzer(?:in)?|champagner|prosecco|sommelier(?:e)?|wines?|winery|vins?|vin[oi])(?![\p{L}\p{N}]|[- ]*(?:essig|vinegar|vinaigre|öl|oel|trauben|gläser))/iu;
+
 /** Prüft und bereinigt die KI-Antwort gegen Schema, Längen und Belege. */
 export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { profil: Profil; verworfen: number } | null {
     if (!roh || typeof roh !== 'object') return null;
@@ -448,6 +453,8 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
     const str = (v: unknown) => (typeof v === 'string' ? ss(v.replace(/\s+/g, ' ').trim()) : null);
     const korpus = korpusVon(x);
     const korpusKlein = korpus.text.toLowerCase();
+    const weinBelegt = WEIN_ANGABE.test(ss(korpus.text));
+    const fachlichPassend = (wert: string) => weinBelegt || !WEIN_ANGABE.test(wert);
     let verworfen = 0;
 
     const firma = str(o.firma);
@@ -481,11 +488,11 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
     zeiten = zeiten ?? regel.oeffnungszeiten_text;
 
     let firmaText = str(o.firma_text) ?? '';
-    if (firmaText.length < 40 || !zahlenBelegt(firmaText, korpus.belege)) firmaText = regel.firma_text;
+    if (firmaText.length < 40 || !fachlichPassend(firmaText) || !zahlenBelegt(firmaText, korpus.belege)) firmaText = regel.firma_text;
     firmaText = kuerze(firmaText, 900);
 
     const faehigkeitenRoh = Array.isArray(o.faehigkeiten) ? o.faehigkeiten.map(str).filter((f): f is string => !!f) : [];
-    const faehigkeiten = faehigkeitenRoh.filter((f) => woerter(f) >= 3 && woerter(f) <= 6 && f.length <= 60 && zahlenBelegt(f, korpus.belege));
+    const faehigkeiten = faehigkeitenRoh.filter((f) => fachlichPassend(f) && woerter(f) >= 3 && woerter(f) <= 6 && f.length <= 60 && zahlenBelegt(f, korpus.belege));
     for (const s of STANDARD_FAEHIGKEITEN) if (faehigkeiten.length < 3 && !faehigkeiten.includes(s)) faehigkeiten.push(s);
 
     const wissen: WissenEintrag[] = [];
@@ -501,7 +508,7 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
             continue;
         }
         const antwort = kuerze(antwortRoh, 500);
-        if (!zahlenBelegt(`${frage} ${antwort}`, korpus.belege)) {
+        if (!fachlichPassend([thema, frage, antwort].join(' ')) || !zahlenBelegt([frage, antwort].join(' '), korpus.belege)) {
             verworfen++;
             continue;
         }
@@ -525,10 +532,10 @@ export function bereinigeKiProfil(roh: unknown, x: Extrakt, regel: Profil): { pr
     const assistentName = name && istErlaubterName(name) && erlaubt.includes(name) ? name : regel.assistent_name;
     return {
         profil: {
-            firma: firma && firma.length >= 2 && firma.length <= 120 ? firma : regel.firma,
+            firma: firma && fachlichPassend(firma) && firma.length >= 2 && firma.length <= 120 ? firma : regel.firma,
             website: regel.website,
             assistent_name: assistentName,
-            branche: branche.length >= 2 && branche.length <= 30 ? branche : regel.branche,
+            branche: fachlichPassend(branche) && branche.length >= 2 && branche.length <= 30 ? branche : regel.branche,
             telefon,
             email,
             adresse,

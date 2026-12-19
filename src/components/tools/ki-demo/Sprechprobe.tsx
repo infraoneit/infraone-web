@@ -5,7 +5,7 @@ import { PhoneCall, RotateCcw, ShieldCheck, ArrowRight, LoaderCircle } from 'luc
 import type { Profil, Sprache } from '@/lib/demo/typen';
 import { pruefeRueckrufNummer } from '@/lib/demo/nummer';
 import { bereinigeAdresse } from '@/lib/demo/eingabe';
-import { themen } from '@/lib/demo/gespraech';
+import { Wissensblick } from './Wissensblick';
 import { GespraechEnde } from './GespraechEnde';
 import { useTurnstile } from './useTurnstile';
 import { SICHERHEIT_TEXT, SCAN_ZEIT_MS, PROFIL_ZEIT_MS } from './ablauf';
@@ -40,7 +40,6 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
     const [url, setUrl] = useState('');
     const [scan, setScan] = useState<Scan>();
     const [profilLaedt, profilStart] = useState(false);
-    const [wahl, waehle] = useState('');
     const [sprache, sprich] = useState<Sprache>('dialekt_auto');
     const [nummer, tippen] = useState('');
     const [ok, zustimmen] = useState(false);
@@ -54,8 +53,6 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
     const ts = useTurnstile(turnstileSiteKey, phase === 'start' ? 'onecall_scan' : 'onecall_call', aktiv && !limit, typeof window !== 'undefined' && window.innerWidth < 364 ? 'kompakt' : '');
     useEffect(() => () => lauf.current?.abort(), []);
     const p = scan?.profil;
-    const themenliste = p ? themen(p) : [];
-    const thema = themenliste.find(t=>t.id===wahl) ?? themenliste[0];
     function oben() {
         requestAnimationFrame(()=>{
             const el=start.current;
@@ -67,7 +64,7 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
         lauf.current?.abort();
         block.current=false;
         profilStart(false); zeit(null); melde(''); zustimmen(false); tippen('');
-        if (neu) { setScan(undefined); waehle(''); setUrl(''); }
+        if (neu) { setScan(undefined); setUrl(''); }
         setPhase(neu ? 'start' : 'bereit');
         oben();
     }
@@ -106,7 +103,7 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
             }
             if(!tel.ok || !ok)return;
             setPhase('senden');
-            const a=await lade<{id:string}>('anruf',signal,{nummer:tel.e164,scan_id:scan.scan_id,einwilligung:true,sprache,turnstile,thema:thema?.id,honigtopf:''},20000);
+            const a=await lade<{id:string}>('anruf',signal,{nummer:tel.e164,scan_id:scan.scan_id,einwilligung:true,sprache,turnstile,honigtopf:''},20000);
             if(signal.aborted || !a.id)throw new Error();
             setPhase('wartend');
             const bis=Date.now()+360000;
@@ -128,9 +125,9 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
             if(signal.aborted)return;
             const status=(e as {status?:number})?.status;
             if(status===429)sperre(true);
-            if(!scan){setScan(undefined);profilStart(false);tippen('');zustimmen(false);waehle('');}
+            if(!scan){setScan(undefined);profilStart(false);tippen('');zustimmen(false);}
             if(scan && (!status || status>=500)) { setPhase('unsicher');return; }
-            if(scan && (status===410||status===404)){setScan(undefined);waehle('');zustimmen(false);tippen('');setPhase('start');}
+            if(scan && (status===410||status===404)){setScan(undefined);zustimmen(false);tippen('');setPhase('start');}
             else setPhase(scan?'bereit':'start');
             melde(status && e instanceof Error ? e.message : 'Website momentan nicht erreichbar. Prüfen Sie die Adresse.');
         }finally{if(!signal.aborted)block.current=false;}
@@ -151,7 +148,7 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
                     <div className={c.wellen} aria-hidden data-aktiv={laeuft}>{hoehen.map((h,i)=><span key={i} className={c.balken} style={{'--h':h,'--i':i} as CSSProperties}/>)}</div>
                     {p && <div><p className={c.assistentName}>{p.assistent_name}</p><p className={c.rolle}>KI am Telefon</p></div>}
                 </div>
-                {thema?<p aria-live="polite" className={c.zitat}><span className={c.zitatKopf}>Ihre Beispielfrage</span>«{thema.frage}»</p>:<p id="antwort" className={c.lead}>Wie würde Ihr Assistent einen Anruf entgegennehmen? Probieren Sie es mit Ihrer Website aus.</p>}
+                {!p && <p id="antwort" className={c.lead}>Wie würde Ihr Assistent einen Anruf entgegennehmen? Probieren Sie es mit Ihrer Website aus.</p>}
             </div>
             {aktiv ? <form className={c.steuerung} onSubmit={senden} noValidate key={phase}>
                 <input type="text" name="honigtopf" tabIndex={-1} hidden autoComplete="off" aria-hidden/>
@@ -160,11 +157,9 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
                     <label className={c.gruppe}><span className={c.feldname}>Ihre Website</span>
                         <input id="ki-demo-url" className={c.feld} inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={300} value={url} placeholder="z. B. muster.ch" onChange={e=>setUrl(e.target.value)}/>
                     </label>
-                    <p className={c.hinweis}>Nach dem kurzen Scan wählen Sie ein Thema und Ihre Rückrufnummer. Kostenlos und ohne Anmeldung.</p>
+                    <p className={c.hinweis}>Nach dem Scan können Sie das gefundene Wissen ansehen und Ihre Rückrufnummer eingeben. Kostenlos und ohne Anmeldung.</p>
                 </> : <>
-                    <fieldset className={c.gruppe} disabled={profilLaedt}><legend className={c.feldname}>Was möchten Sie ausprobieren?</legend>
-                        <div className={c.chips}>{themenliste.map(t=><label key={t.id} className={c.chip}><input type="radio" name="thema" checked={thema.id===t.id} onChange={()=>waehle(t.id)}/><span>{t.titel}</span></label>)}</div>
-                    </fieldset>
+                    <Wissensblick key={scan?.scan_id} profil={p} />
                     <div className={c.felder}>
                         <label className={c.gruppe}><span className={c.feldname}>Sprache</span><select className={c.feld} value={sprache} onChange={e=>sprich(e.target.value as Sprache)}><option value="dialekt_auto">Schweizerdeutsch</option><option value="hochdeutsch">Hochdeutsch</option><option value="englisch">Englisch</option></select></label>
                         <label className={c.gruppe}><span className={c.feldname}>Ihre Telefonnummer <small>(CH oder LI)</small></span><input type="tel" autoComplete="tel" className={c.feld} placeholder="079 123 45 67" value={nummer} maxLength={30} onChange={e=>{tippen(e.target.value);melde('');zustimmen(false)}}/></label>
@@ -181,7 +176,7 @@ export function Sprechprobe({turnstileSiteKey}: { turnstileSiteKey?:string }) {
                 {turnstileSiteKey && <p className={c.sicher}><ShieldCheck size={15} aria-hidden/>{ts.status==='laedt'?'Sicherheit wird geprüft …':'Geschützt durch Cloudflare Turnstile'}</p>}
             </form> : <div className={c.steuerung}>
                 <h2 className={c.auftakt} role="status">{({scan:'Wir lesen Ihre Website',senden:'Ihr Anruf wird angefragt',unsicher:'Der Anrufstatus ist unklar',fehler:'Der Rückruf hat nicht geklappt',...PHASEN} as Record<string,string>)[phase]}</h2>
-                {phase==='scan' ? <><p className={c.status}><LoaderCircle className={c.drehen} size={18} aria-hidden/>Angebote und Themen erkennen …</p><button className={c.zweit} onClick={()=>reset(true)}>Abbrechen</button></> :
+                {phase==='scan' ? <><p className={c.status}><LoaderCircle className={c.drehen} size={18} aria-hidden/>Website wird gelesen …</p><button className={c.zweit} onClick={()=>reset(true)}>Abbrechen</button></> :
                 phase==='unsicher'?<p>Bitte warten Sie ab, bevor Sie erneut testen. Der Rückruf kann noch eintreffen.</p> :
                 phase==='fehler'?<button className={c.zweit} onClick={()=>reset(false)}><RotateCcw size={16}/>Erneut vorbereiten</button> :
                 <p>{laeuft?'Probieren Sie auch eine Rückfrage aus.':'Bitte halten Sie Ihr Telefon bereit. Sie müssen nichts weiter tun.'}</p>}

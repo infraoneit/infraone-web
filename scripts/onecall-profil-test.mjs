@@ -225,5 +225,39 @@ await t('baueProfil: ausreichender Katalog überspringt die KI (kein Fehler trot
     assert.equal(ohne.fehler, 'kein OPENAI_API_KEY');
 });
 
+await t('Olivenöl-Degustation bleibt erhalten, unbestätigte Weinberatung wird verworfen', () => {
+    for (const hinweis of ['Olivenöl-Degustation', 'Verkostung für Honig', 'Weinessig aus Weinfelden', 'Bio-Olivenöl und Gewürze']) {
+        const x = { ...basis(), meta_description: 'Wir verkaufen hochwertiges Olivenöl. Unsere Spezialität ist ' + hinweis + '.' };
+        const regel = regelProfil(x).profil;
+        const roh = {
+            ...regel, branche: 'weinhandel', firma: 'Weinberatung Muster',
+            firma_text: 'Die Firma bietet ihren Kunden Weinberatung und passende Produkte an.',
+            faehigkeiten: ['Wir empfehlen erlesene Weine', 'Nimmt Anfragen zum Olivenöl auf'],
+            wissen: [
+                { frage: 'Welchen Wein empfehlen Sie mir?', antwort: 'Wir empfehlen Rotwein.', thema: 'wein' },
+                { frage: 'Was zeichnet Sie aus?', antwort: 'Eine persönliche Weinberatung.', thema: 'angebot' },
+                { frage: 'Welches Öl gibt es?', antwort: 'Wir verkaufen hochwertiges Olivenöl.', thema: 'produkte' },
+            ],
+        };
+        const { profil } = bereinigeKiProfil(roh, x, regel);
+        assert.equal(profil.branche, regel.branche);
+        assert.equal(profil.firma, regel.firma);
+        assert.equal(profil.firma_text, regel.firma_text);
+        assert.ok(profil.wissen.some(w => w.antwort.includes(hinweis)));
+        assert.ok(profil.wissen.some(w => w.frage === 'Welches Öl gibt es?'));
+        assert.doesNotMatch(JSON.stringify(profil), /weinberatung|welchen wein|rotwein|erlesene Weine/i);
+    }
+});
+
+await t('Ein echtes Weinangebot bleibt im Wissen, auch ohne Katalogskript', () => {
+    const x = { ...basis(), meta_description: 'Unsere Vinothek bietet regionale Rotweine und Weissweine an.' };
+    const regel = regelProfil(x).profil;
+    const { profil } = bereinigeKiProfil({ ...regel, wissen: [
+        { frage: 'Welche Weine bieten Sie an?', antwort: 'Regionale Rotweine und Weissweine.', thema: 'wein' },
+    ] }, x, regel);
+    assert.ok(profil.wissen.some(w => w.thema === 'wein'));
+});
+
+
 console.log(fehler ? `\n${fehler} Fehler` : '\nalle Prüfungen bestanden');
 process.exit(fehler ? 1 : 0);

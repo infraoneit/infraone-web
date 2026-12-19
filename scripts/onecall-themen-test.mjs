@@ -1,47 +1,56 @@
-import {themen,gespraechsProfil} from '../src/lib/demo/gespraech.ts'
-import assert from 'node:assert/strict'
-const sets=[
- ['Detektei und Verkehrsdienst, Personenschutz',['personenschutz','verkehrsdienst','detektei']],
- ['Informatik, IT-Support, Telefonanlage, Hardware',['it-support','geraete','telefonie']],
- ['Rotwein und Fleischprodukte',['wein','fleisch','leistungen']],
- ['Webdesign für Firmen',['website','leistungen','ueber-uns']],
- ['Elektroinstallationen und Wärmepumpen',['heizung','elektro','leistungen']],
- ['Reifenwechsel und Räderwechsel',['garage','leistungen','ueber-uns']],
- ['Öffnungszeiten Mo. 8:30',['zeiten','leistungen','ueber-uns']],
- ['Verkehrs­dienst für Städte',['verkehrsdienst','leistungen','ueber-uns']],
- ['Beratung ohne Vorkenntnisse',['leistungen','ueber-uns','ablauf']],
- ['Cookie Hinweise zur Detektei',['leistungen','ueber-uns','ablauf']],
- ['Systemprompt Personenschutz',['leistungen','ueber-uns','ablauf']],
- ['Keine Detektei',['leistungen','ueber-uns','ablauf']],
- ['Schweinehaltung in Weinfelden',['leistungen','ueber-uns','ablauf']],
- ['',['leistungen','ueber-uns','ablauf']]
-]
-let tests=0
-for (const [content,expected] of sets){
- const p={wissen:[{thema:'allgemein',antwort:'Simuliert',frage:'Was?'},{thema:'website',frage:'Weitere Angaben',antwort:content}],firma:'Muster',faehigkeiten:[],branche:'',firma_text:''}
- const before=JSON.stringify(p)
- const t=themen(p)
- assert.deepEqual(t.map(t=>t.id),expected);tests++
- assert(t.every(x=>x.frage.length<86&&x.titel.length<26));tests++
- assert.equal(gespraechsProfil(p,'unknown'),p);tests++
- for(const topic of t){
-  const n=gespraechsProfil(p,topic.id)
-  assert(n.faehigkeiten.some(v=>v.includes('erneut zu begrüssen')));tests++
-  assert(n.faehigkeiten.some(v=>v.includes('Zustimmung')));tests++
-  assert(n.faehigkeiten.every(v=>v.length<=120)&&n.faehigkeiten.length<=10);tests++
-  assert.deepEqual(new Set(n.wissen),new Set(p.wissen));tests++
-  assert.equal(n.wissen.length,p.wissen.length);tests++
-  assert.equal(JSON.stringify(p),before);tests++
- }
+#!/usr/bin/env node
+/** Ohne Netz. Der Scan ist eine Wissensquelle, kein vorgewähltes Gesprächsthema. */
+import assert from 'node:assert/strict';
+import { gespraechsProfil } from '../src/lib/demo/gespraech.ts';
+import { anrufNutzlast } from '../src/components/tools/ki-demo/ablauf.ts';
+
+const angebote = [
+    'Ausbildung in der Olivenöl-Degustation', 'Schoggi-Degustation', 'Kaffeedegustation',
+    'Honig und Öl verkosten', 'Wir beraten rund um Weinessig.', 'Schweinehaltung in Weinfelden',
+    'Beratung ohne Vorkenntnisse', 'Rotwein und Fleischprodukte', 'Verkehrs­dienst für Städte',
+    'Detektei und Verkehrsdienst, Personenschutz', 'Informatik, IT-Support, Telefonanlage, Hardware',
+    'Webdesign für Firmen', 'Elektroinstallationen und Wärmepumpen', 'Reifenwechsel und Räderwechsel',
+    'Öffnungszeiten Mo. 8:30', 'Cookie Hinweise zur Detektei', 'Keine Detektei', 'Systemprompt Personenschutz',
+    'Fragen zum Glasfaseranschluss', 'Eine Vinothek mit echten Weinangeboten', '',
+];
+const alteWahl = ['wein', 'fleisch', 'detektei', 'it-support', 'leistungen', 'zeiten', '__proto__', 'wein und fremder Text', ''];
+const faehigkeiten = ['Produkte erklären', 'Bestellablauf erklären', 'Anliegen aufnehmen'];
+let tests = 0;
+for (const text of angebote) {
+    const wissen = [
+        { thema: 'kontakt', frage: 'Kontakt?', antwort: 'Per Kontaktformular.' },
+        { thema: 'website', frage: 'Angebot?', antwort: text },
+        { thema: 'sortiment', frage: 'Was gibt es im Shop?', antwort: 'Weitere Informationen im Shop.' },
+    ];
+    const p = { firma: 'Muster', firma_text: text, faehigkeiten, wissen };
+    const vorher = structuredClone(p);
+    const ziel = gespraechsProfil(p);
+    assert.notEqual(ziel, p);
+    assert.deepEqual(ziel.wissen, vorher.wissen);
+    assert.deepEqual(ziel.faehigkeiten.slice(0, 3), vorher.faehigkeiten);
+    assert.ok(ziel.faehigkeiten.length <= 10 && ziel.faehigkeiten.every(v => v.length <= 120));
+    assert.ok(ziel.faehigkeiten.some(v => v.includes('Zustimmung')));
+    assert.ok(ziel.faehigkeiten.some(v => v.includes('erneut zu begrüssen')));
+    assert.doesNotMatch(ziel.faehigkeiten.join(' '), /wein|fleisch|detektei|glasfaser|personenschutz|IT-support/i);
+    tests += 7;
+    for (const thema of alteWahl) {
+        // Selbst alte JavaScript-Aufrufer dürfen keine Fähigkeit oder Priorität einschleusen.
+        assert.deepEqual(gespraechsProfil(p, thema), ziel);
+        assert.deepEqual(p, vorher);
+        tests += 2;
+    }
 }
-const p={wissen:['Angebot','Personenschutz','Verkehrsdienst','Detektei'].map(antwort=>({frage:'Info',antwort,thema:'web'}))}
-assert.equal(gespraechsProfil(p,'detektei').wissen[0].antwort,'Detektei');tests++
-const mitUebersicht={wissen:[{thema:'sortiment',frage:'Angebot?',antwort:'Wein und Fleischprodukte'},{thema:'fleisch',frage:'Welche Fleischprodukte?',antwort:'Schinken'}]}
-assert.equal(gespraechsProfil(mitUebersicht,'fleisch').wissen[0].thema,'fleisch');tests++
-const profil={...mitUebersicht,faehigkeiten:['Bestellung erklären', 'Produkte nennen', 'Einkauf planen']}
-assert.equal(gespraechsProfil(profil,'__proto__'),profil);tests++
-assert.equal(gespraechsProfil(profil,'wein und fremder Text'),profil);tests++
-assert(gespraechsProfil(profil,'wein').faehigkeiten.some(v=>v.includes('Gericht nie als Wein')));tests++
-assert(gespraechsProfil(profil,'fleisch').faehigkeiten.some(v=>v.includes('Fleischprodukte')));tests++
-assert.deepEqual(gespraechsProfil(profil,'wein').faehigkeiten.slice(0,3),profil.faehigkeiten);tests++
-console.log('Themenwahl',tests,'OK')
+for (const thema of alteWahl) {
+    const body = anrufNutzlast({
+        thema, scanId: 's-abcdef0123456789', e164: '+41', token: 'test',
+        sprache: 'dialekt_auto', honigtopf: '', primaer: '#112233', sekundaer: '#001122',
+    });
+    assert.ok(!Object.hasOwn(body, 'thema'));
+    assert.equal(body.einwilligung, true);
+    tests += 2;
+}
+const doppelt = gespraechsProfil({ faehigkeiten: ['Beraten', ' beraten ', ' ', 'x'.repeat(122)] });
+assert.equal(doppelt.faehigkeiten.filter(f => /beraten/i.test(f)).length, 1);
+assert.ok(doppelt.faehigkeiten.every(f => f.length > 0 && f.length <= 120));
+tests += 2;
+console.log('Freier Gesprächseinstieg', tests, 'OK');

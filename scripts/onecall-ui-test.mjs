@@ -302,6 +302,15 @@ pruefe('Glossar: Eintrag entfernt', !/id: 'handelsregister'/.test(glossar));
 /* ------------------------------------------------------------------ */
 /* 5. Telefon                                                          */
 /* ------------------------------------------------------------------ */
+for (const datei of ['KiDemo.tsx', 'ki-demo/Sprechprobe.tsx', 'ki-demo/Wissensblick.tsx']) {
+    const ansicht = ohneKommentare(lies('components/tools/' + datei));
+    pruefe(datei + ': keine Themenwahl', !/Thema übernehmen|Im Test ansprechen|onThema|setThema|themen\(|name="thema"/i.test(ansicht));
+    if (datei.endsWith('Wissensblick.tsx')) {
+        pruefe('Wissen: Suche, Antworten und Schliessen bleiben erhalten', ['type="search"', '<details', 'Wissensübersicht schliessen'].every(s => ansicht.includes(s)));
+    } else {
+        pruefe(datei + ': Scanwissen ohne Auswahl anzeigen', /<Wissensblick\b/.test(ansicht) && !/\bthema\s*:/.test(ansicht));
+    }
+}
 const tel = lies('components/tools/ki-demo/Telefon.tsx');
 pruefe('Telefon: Schritt-IDs ohne Registerschritt', /id: 'website' \| 'logo'/.test(tel));
 

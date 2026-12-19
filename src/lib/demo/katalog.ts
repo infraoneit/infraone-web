@@ -169,7 +169,9 @@ export interface Posten {
     passt: string | null;
 }
 
-const WEIN_RE = /(?<!sch)wein|champagner|prosecco|cr[eé]mant|schaumwein|\bsekt\b|ros[eé]\b|vin\b|vino\b/i;
+// Kategorien sind Produktbelege. Teilwörter in «Weinessig», «Weinfelden»
+// und «Schwein» sowie Öl-Degustationen belegen kein Weinangebot.
+const WEIN_RE = /(?<![\p{L}\p{N}])(?:(?:rot|weiss|weiß|schaum|dessert|süss|süß|ros[eé]|perl|port|natur|bio|glüh)?weine?|weinhandel|weinsortiment|champagner|prosecco|cr[eé]mant|sekt|ros[eé]|vins?|vin[oi]|wines?)(?![\p{L}\p{N}]|[- ]*(?:essig|vinegar|vinaigre|öl|oel|trauben|gläser))/iu;
 const GETRAENK_RE = /getr[aä]nk|spirituos|destillat|grappa|whisk|\bgin\b|\brum\b|wodka|vodka|likör|liqueur|bier\b|\bsaft|s[aä]fte|limonade|mineral|wasser|aperitif|vermouth|cidre|\bmost\b|kaffee|tee\b/i;
 const FLEISCH_RE = /fleisch|wurst|schinken|salami|speck|charcuterie|gefl[uü]gel|rind|schwein|kalb|lamm|poulet|wild\b|trockenfleisch|bratwurst|steak/i;
 

@@ -86,7 +86,6 @@ import {
     zustandAusStatus,
     type Zustand,
 } from '@/lib/demo/zustand';
-import { themen } from '@/lib/demo/gespraech';
 import { Wissensblick } from './ki-demo/Wissensblick';
 import { type AuftragStatus, type Profil, type Sprache, type Stimme } from '@/lib/demo/typen';
 
@@ -468,7 +467,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
 
     // Sprache der aktuellen telefonischen OneCall-Demo beibehalten.
     const [sprache, setSprache] = useState<Sprache>('dialekt_auto');
-    const [thema, setThema] = useState('');
     const [vorwahl, setVorwahl] = useState<'+41' | '+423'>('+41');
     const [nummer, setNummer] = useState('');
     const [einwilligung, setEinwilligung] = useState(false);
@@ -541,7 +539,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             setScanFehler(null);
             setChips([]);
             setKarte(null);
-            setThema('');
             setAuftrag(null);
             setFormFehler(null);
             setWunsch(null);
@@ -835,7 +832,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         setNummer('');
         setEinwilligung(false);
         setKarte(null);
-        setThema('');
         setAuftrag(null);
         setChips([]);
         setSchritte([]);
@@ -920,7 +916,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     body: JSON.stringify(
                         anrufNutzlast({
                             scanId: k.scanId,
-                            thema: thema || themen(k.profil)[0]?.id,
                             e164,
                             sprache,
                             honigtopf,
@@ -945,7 +940,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 zurueck(HINWEIS.netz);
             }
         },
-        [anrufSicherheit, sprache, honigtopf, thema],
+        [anrufSicherheit, sprache, honigtopf],
     );
 
     // Start nur mit Nummer + Einwilligung (Wunsch), fertigen Daten (Karte, «bereit») und frischem Token
@@ -1420,14 +1415,12 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const anrufKnopfZustand: Zustand = vorAnruf ? 'bereit' : zustand;
 
     /** Formular des Testanrufs (Desktop): schon während des Scans bedienbar. */
-    const themenListe = useMemo(() => karte ? themen(karte.profil) : [], [karte]);
-    const vorschlag = themenListe.find(t => t.id === thema) ?? themenListe[0];
     const erkannteAngaben = karte ? [
-        karte.profil.telefon && 'Telefon', karte.profil.oeffnungszeiten_text && 'Öffnungszeiten',
-        karte.profil.email && 'E-Mail', karte.profil.adresse && 'Adresse',
+        karte.profil.telefon?.trim() && 'Telefon', karte.profil.oeffnungszeiten_text?.trim() && 'Öffnungszeiten',
+        karte.profil.email?.trim() && 'E-Mail', karte.profil.adresse?.trim() && 'Adresse',
     ].filter(Boolean) : [];
     const wissensblick = karte && zustand === 'bereit' && !wunsch ? (
-        <Wissensblick profil={karte.profil} thema={vorschlag?.id ?? ''} onThema={setThema} />
+        <Wissensblick profil={karte.profil} />
     ) : null;
     const anrufFormular = () => {
         const gesperrtFeld = !vorAnruf || !!anrufSperre || !!wunsch;
@@ -1601,7 +1594,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     <div className={styles.fundMobil}>
                         <p className="truncate font-semibold text-text-primary">{firma}</p>
                         <p className="mt-0.5 text-sm leading-snug text-text-secondary">{erkannteAngaben.length ? 'Erkannt: ' + erkannteAngaben.join(' · ') : 'Die Angaben zum Betrieb können Sie ergänzen.'}</p>
-                        {vorschlag && <p className="mt-2 border-l-2 border-primary pl-2 text-sm font-medium leading-snug text-text-primary">«{vorschlag.frage}»</p>}
                     </div>
                     {wissensblick}
                 </div>}

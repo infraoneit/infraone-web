@@ -564,6 +564,15 @@ pruefe('Personen: keine Namen (Überschriften, Rollen, Firmen, Sachwörter, Einz
     ['Unser Team', 'Senior Consultant', 'Business Integrator', 'Office Management', 'Gebäude Automation', 'Moderne Lösungen', 'Vertretungsberechtigte Person', 'Social Media', 'Hotel Banana City', 'Sie?', 'Muster', 'Muster Tiefbau']
         .every((n) => per.normalisiereName(n, ['muster', 'tiefbau']) === null));
 
+pruefe('Personen: Shop- und Navigationsbeschriftungen sind weder Namen noch Rollen',
+    ['Dein Warenkorb', 'Einkaufswagen schließen', 'Mein Konto', 'Ihre Wunschliste', 'Shopping Cart', 'Menü öffnen', 'Zum Inhalt springen', 'Willkommen im Shop']
+        .every((z) => per.normalisiereName(z) === null && !per.istRollenZeile(z, false) && per.bereinigeRolle(z) === null));
+pruefe('Personen: echte Zuständigkeit für ein Kundenkonto bleibt erhalten',
+    per.istRollenZeile('Ansprechpartner für Ihr Kundenkonto') && per.bereinigeRolle('Ansprechpartner für Ihr Kundenkonto') === 'Ansprechpartner für Ihr Kundenkonto');
+pruefe('Personen: reine Rollen sind keine Namen, echte Nachnamen bleiben erhalten',
+    ['Berechtigter Geschäftsführer', 'Berechtigte Ansprechpartnerin', 'Persönlicher Ansprechpartner', 'Kontaktperson Vertrieb'].every((z) => per.normalisiereName(z) === null) &&
+        per.normalisiereName('Anna Koch') === 'Anna Koch' && per.normalisiereName('Peter Meister') === 'Peter Meister');
+
 /* Rollen */
 pruefe('Personen: Leitung erkannt, Assistenz/Abteilungsleitung nicht',
     per.istLeitung('Geschäftsführer') && per.istLeitung('Inhaber / Geschäftsleiter / Dipl. Techniker HF') && per.istLeitung('Eidg. dipl. Zahnärztin SSO und Inhaberin') && per.istLeitung('Gründer und Direktor') &&
@@ -600,6 +609,11 @@ pruefe('Personen: Rolle ohne Firmenname, Kundenstimme mit fremder Firma verworfe
     pruefe('Personen: Kundenstimme (Name nach Zitat) wird nicht übernommen', stimme.length === 0, JSON.stringify(stimme));
     const menue = per.personenAusZeilen(['Yellow Top', 'Club d\'Or, Partner:innen Herren', 'Schweizer Cup', 'Statistik', 'Latte Art', '25. Oktober 2026', 'Filterkaffee Zubehör', 'Espressozubehör', 'Öffentlicher Sektor', 'Tourismus / Hotellerie', 'Zentrale Dienste', 'Geschäftsleitung', 'Interior Design', 'Leiterin'], { firmenWoerter: ['muster'], teamSeite: true });
     pruefe('Personen: Menüs, Kurse, Termine, Branchen sind keine Personen (auch auf Team-Seiten)', menue.length === 0, JSON.stringify(menue));
+    const shop = per.personenAusZeilen(['Peter Beispiel', 'Berechtigter Geschäftsführer', 'Instagram', 'Facebook', 'LinkedIn', 'Dein Warenkorb', 'Einkaufswagen schließen', 'Gute Wahl!'], { teamSeite: true });
+    pruefe('Personen: Warenkorb und Schliessbutton erzeugen keinen zweiten Kontakt', shop.length === 1 && shop[0].name === 'Peter Beispiel' && shop[0].rolle === 'Berechtigter Geschäftsführer', JSON.stringify(shop));
+    const einkauf = per.personenAusZeilen(['Peter Beispiel', 'Leiter Einkauf', 'Einkaufswagen schliessen', 'Mein Warenkorb', 'Ansprechpartnerin: Lisa Probe'], { teamSeite: true });
+    pruefe('Personen: Einkaufswagen ist keine weitere Rolle, Einkauf und nachfolgende Kontaktperson bleiben erhalten',
+        einkauf.map((p) => `${p.name}|${p.rolle}`).join(';') === 'Peter Beispiel|Leiter Einkauf;Lisa Probe|Ansprechpartnerin', JSON.stringify(einkauf));
     const ichForm = per.personenAusZeilen(['Ich bin froh, in der Muster AG einen kompetenten und innovativen Partner gefunden zu haben.', 'Hans Kunde, Geschäftsleitung Schuler Auktionen'], { firmenWoerter: ['muster'] });
     pruefe('Personen: Kundenstimme ohne Anführungszeichen (Ich-Form davor) wird nicht übernommen', ichForm.length === 0, JSON.stringify(ichForm));
     pruefe('Personen: Referenz-/Projekt-/Kundenseiten liefern keine Personen', per.istReferenzSeite('https://www.muster.ch/references') && per.istReferenzSeite('https://www.muster.ch/de/uber-uns/erfolgsgeschichten/') && !per.istReferenzSeite('https://www.muster.ch/team/'));
@@ -624,6 +638,7 @@ pruefe('Personen: Rolle ohne Firmenname, Kundenstimme mit fremder Firma verworfe
     const tl = per.teamLinks(links, 'https://www.muster.ch/ueber-uns/', ['muster']);
     pruefe('Team-Links: Personen-Unterseiten (Name aus Text bzw. «Foto NAME»), ohne Stellenanzeige, Geschichte, fremde Site', tl.map((l) => l.name).join(',') === 'Anna Muster,Peter Beispiel,Lisa Probe', JSON.stringify(tl.map((l) => [l.url, l.name])));
     pruefe('Team-Links: Personen-Link erkannt (Seitenwahl lädt ihn nur in der Team-Runde)', per.istPersonenLink('https://www.muster.ch/team/muster-anna/') && !per.istPersonenLink('https://www.muster.ch/ueber-uns/team/') && !per.istPersonenLink('https://www.muster.ch/ueber-uns/geschichte/') && per.istPersonenLink('https://www.muster.ch/ueber-uns/anna-muster/'));
+    pruefe('Team-Links: Shop-Pfade sind keine Personen-Unterseiten', !per.istPersonenLink('https://www.muster.ch/team/dein-warenkorb/') && !per.istPersonenLink('https://www.muster.ch/ueber-uns/mein-konto/'));
     const bekannt = [{ name: 'Lisa Probe', rolle: 'Ansprechpartnerin für Muster-Cloud', quelle: 'text', reihenfolge: 0 }];
     const geordnet = per.ordneTeamLinks(tl, bekannt, 'Darf sich Lisa Probe bei Ihnen melden?', ['muster'], 2);
     pruefe('Team-Links: Reihenfolge — Person mit Rolle auf anderer Seite zuerst, höchstens N', geordnet.length === 2 && geordnet[0].name === 'Lisa Probe' && geordnet[1].name === 'Anna Muster', JSON.stringify(geordnet.map((l) => l.name)));

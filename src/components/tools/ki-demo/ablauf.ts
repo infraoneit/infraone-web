@@ -65,7 +65,6 @@ export function scanAnfrage(url: string, turnstile: string): { url: string; turn
 }
 
 export interface AnrufEingabe {
-    thema?: string;
     scanId: string;
     e164: string;
     sprache: string;
@@ -76,11 +75,10 @@ export interface AnrufEingabe {
     token: string;
 }
 
-/** Nutzlast von POST /api/demo/anruf (unveränderte Felder, kein weiterer Nachweis) */
+/** Nur Eingaben zum Rückruf. Der Gesprächsinhalt ergibt sich aus Scan und Anruferfrage. */
 export function anrufNutzlast(e: AnrufEingabe): Record<string, unknown> {
     return {
         scan_id: e.scanId,
-        ...(e.thema ? { thema: e.thema } : {}),
         nummer: e.e164,
         sprache: e.sprache,
         einwilligung: true,
