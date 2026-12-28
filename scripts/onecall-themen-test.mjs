@@ -1,8 +1,21 @@
 #!/usr/bin/env node
 /** Ohne Netz. Der Scan ist eine Wissensquelle, kein vorgewähltes Gesprächsthema. */
 import assert from 'node:assert/strict';
-import { gespraechsProfil } from '../src/lib/demo/gespraech.ts';
-import { anrufNutzlast } from '../src/components/tools/ki-demo/ablauf.ts';
+import { registerHooks } from 'node:module';
+
+// Relative Importe ohne Endung (wie im Bündler) auflösen
+registerHooks({
+    resolve(s, k, weiter) {
+        try {
+            return weiter(s, k);
+        } catch (e) {
+            if (s.startsWith('.') && !/\.[cm]?[jt]sx?$/.test(s)) return weiter(s + '.ts', k);
+            throw e;
+        }
+    },
+});
+const { gespraechsProfil } = await import('../src/lib/demo/gespraech.ts');
+const { anrufNutzlast } = await import('../src/components/tools/ki-demo/ablauf.ts');
 
 const angebote = [
     'Ausbildung in der Olivenöl-Degustation', 'Schoggi-Degustation', 'Kaffeedegustation',

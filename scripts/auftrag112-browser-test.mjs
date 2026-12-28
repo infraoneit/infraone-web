@@ -213,7 +213,7 @@ try {
             nach.map((x) => `${x.titel} [${x.stand}]`).join(' | '),
         );
         const chips = await s.page.locator('ul[aria-label="Gefunden"] > li').allInnerTexts();
-        check('B: Chips erst nach dem Vollscan (Logo/Farbe/Telefon/Wissen …)', chips.length >= 2 && chips.some((c) => /^Wissen: \d+ Einträge$/.test(c.trim())), chips.map((c) => c.trim()).join(' | '));
+        check('B: Chips erst nach dem Vollscan (Logo/Farbe/Telefon …)', chips.length >= 2, chips.map((c) => c.trim()).join(' | '));
         const iScan2 = s.anfragen.findIndex((a) => a.pfad === '/api/demo/scan' && a.body?.includes('scan_id'));
         const iProfil = s.anfragen.findIndex((a) => a.pfad === '/api/demo/profil');
         check(

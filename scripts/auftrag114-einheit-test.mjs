@@ -296,6 +296,8 @@ const hashFaelle = [
     ['#anfrage-starter', 'Starter'],
     ['#anfrage-business', 'Business'],
     ['#anfrage-enterprise', 'Enterprise'],
+    ['#anfrage-starter-jahr', 'Starter'],
+    ['#anfrage-xyz-jahr', null],
     ['#anfrage', null],
     ['#anfrage-xyz', null],
     ['', null],
@@ -320,7 +322,7 @@ pruefe('P5: /preise — Formular unter den Paketkarten', preisSeite.indexOf('<Pa
 const bausteine = lies('src/components/ki-telefonassistent/Bausteine.tsx');
 pruefe('P5: Bausteine — «Assistent anfragen» als natives <a> auf #anfrage (Hero-Aktionen und Abschluss-CTA), kein «Beratung vereinbaren» mehr', (bausteine.match(/<a href=\{anfrageHref\} data-anfrage-knopf="">/g) ?? []).length === 2 && !/^\s*Beratung vereinbaren\s*$/m.test(bausteine) && anfrage.ANFRAGE_HREF === '/ki-telefonassistent#anfrage');
 const preiseKomp = lies('src/components/ki-telefonassistent/Preise.tsx');
-pruefe('P5: Paketkarten — «Anfragen» auf #anfrage-<paketid> (natives <a>), kein /kontakt mehr', /href=\{`#\$\{ANFRAGE_ID\}-\$\{p\.id\}`\}/.test(preiseKomp) && !/Beratung vereinbaren|Offerte anfragen|href="\/kontakt"/.test(preiseKomp));
+pruefe('P5: Paketkarten — «Anfragen» auf #anfrage-<paketid> (natives <a>), kein /kontakt mehr', /href=\{`#\$\{ANFRAGE_ID\}-\$\{paket\.id\}\$\{jahr \? '-jahr' : ''\}`\}/.test(preiseKomp) && !/Beratung vereinbaren|Offerte anfragen|href="\/kontakt"/.test(preiseKomp));
 const demo = lies('src/components/tools/KiDemo.tsx');
 pruefe('P5: KiDemo — «So bekommt Ihre Firma diesen Assistenten» → /ki-telefonassistent#anfrage, Firma per sessionStorage', /<a\s+href=\{ANFRAGE_HREF\}[\s\S]{0,1500}sessionStorage\.setItem\(ANFRAGE_FIRMA_SCHLUESSEL[\s\S]{0,1500}So bekommt Ihre Firma diesen Assistenten/.test(demo) && !/\/kontakt\?subject=\$\{encodeURIComponent\('KI-Telefonassistent'\)\}/.test(demo));
 

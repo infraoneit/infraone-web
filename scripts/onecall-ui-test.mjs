@@ -53,8 +53,13 @@ const A = await import(pathToFileURL(SRC('components/tools/ki-demo/ablauf.ts')).
 
 pruefe('Aktion Scan exakt', A.TURNSTILE_AKTION.scan === 'onecall_scan');
 pruefe('Aktion Anruf exakt', A.TURNSTILE_AKTION.anruf === 'onecall_call');
-pruefe('Registrier-Link exakt, ohne Query/Hash', A.REGISTRIEREN_HREF === 'https://ki.infraone.ch/registrieren');
-pruefe('Registrier-Text exakt', A.REGISTRIEREN_TEXT === 'Kostenlos registrieren');
+// Adressen des Kontos (28.12.2026): nur Paket, Abo und Hostname, nie Name, Nummer oder Gesprächsinhalt
+const K = await import(pathToFileURL(SRC('lib/onecall-adressen.ts')).href);
+pruefe('Konto: Registrieren ohne Angaben ohne Query', K.registrierenHref() === 'https://onecall.infraone.ch/konto/registrieren');
+pruefe('Konto: Registrieren mit Paket, Abo und Website', K.registrierenHref({ paket: 'starter', abo: 'jahr', website: 'https://www.muster-ag.ch/kontakt?x=1' }) === 'https://onecall.infraone.ch/konto/registrieren?paket=starter&abo=jahr&website=muster-ag.ch');
+pruefe('Konto: Enterprise und unlesbare Website fallen weg', K.registrierenHref({ paket: 'enterprise', website: 'Tel. 079 123 45 67' }) === 'https://onecall.infraone.ch/konto/registrieren');
+pruefe('Konto: Anmelden und Beratung', K.ANMELDEN_HREF === 'https://onecall.infraone.ch/konto/anmelden' && K.KONTO_BERATUNG_HREF === 'https://onecall.infraone.ch/konto/beratung');
+pruefe('Konto: Texte', K.KONTO_TEXT.eroeffnen === 'Konto eröffnen' && K.KONTO_TEXT.anmelden === 'Anmelden');
 pruefe('Kontakt-Link ohne Kundendaten', A.KONTAKT_HREF.startsWith('/kontakt?subject=') && !/firma|nummer|mail/i.test(A.KONTAKT_HREF));
 
 const rueck = { erfolg() {}, abgelaufen() {}, fehler() {}, interaktiv() {}, fertigInteraktiv() {} };
@@ -128,9 +133,12 @@ pruefe('Schalter an: nurMitRegistrierung vollständig (Kopie)', JSON.stringify(r
 // Datenschutzerklärung: Satz zur Registrierung nur mit Schalter (Datei bleibt ohne Imports)
 const dsAus = await ladeMit('lib/datenschutz.ts', undefined, 'standard');
 const dsAn = await ladeMit('lib/datenschutz.ts', '1', 'an');
-pruefe('Datenschutz aus: kein Wort zur Registrierung oder zum Portal-Link', !/Registrierung|ki\.infraone\.ch/.test(JSON.stringify(dsAus.DS_ABSCHNITTE)));
-pruefe('Datenschutz an: Satz zur Registrierung ohne URL-Parameter vorhanden', /Link zur Registrierung führt auf ki\.infraone\.ch; Kontakt- oder Anrufdaten hängen wir dem Link nicht als URL-Parameter an/.test(JSON.stringify(dsAn.DS_ABSCHNITTE)));
-pruefe('Datenschutz: sonst unverändert (Unterschied nur der eine Absatz)', JSON.stringify(dsAn.DS_ABSCHNITTE).length > JSON.stringify(dsAus.DS_ABSCHNITTE).length && (JSON.stringify(dsAn.DS_ABSCHNITTE).match(/"art":"p"/g) ?? []).length - (JSON.stringify(dsAus.DS_ABSCHNITTE).match(/"art":"p"/g) ?? []).length === 1);
+pruefe('Datenschutz aus: kein Wort zur Registrierung oder zum Portal-Link', !/Registrierung|onecall\.infraone\.ch/.test(JSON.stringify(dsAus.DS_ABSCHNITTE)));
+const dsText = (ds) => JSON.stringify(ds.DS_ABSCHNITTE);
+pruefe('Datenschutz an: Konto-Links ohne Kontaktdaten, Konto, Termin und Cookie beschrieben', /nie Ihren Namen, Ihre Telefonnummer oder Inhalte aus dem Gespräch/.test(dsText(dsAn)) && /"OneCall-Konto"/.test(dsText(dsAn)) && /"Beratungstermin und Rückruf"/.test(dsText(dsAn)) && /«onecall_konto»/.test(dsText(dsAn)));
+// Mit Schalter kommen nur Absätze dazu; jeder Absatz der Fassung ohne Schalter steht unverändert auch in der anderen
+pruefe('Datenschutz: Schalter ergänzt nur, ändert nichts', dsAus.DS_ABSCHNITTE.every((a, i) => dsAn.DS_ABSCHNITTE[i].id === a.id && a.bloecke.every((b) => dsAn.DS_ABSCHNITTE[i].bloecke.some((x) => JSON.stringify(x) === JSON.stringify(b)))));
+pruefe('Datenschutz: Stand je Fassung', dsAus.DS_STAND === 'Stand: 31. Oktober 2026' && dsAn.DS_STAND === 'Stand: 28. Dezember 2026');
 
 // Der Schalter wird nur an den vorgesehenen Stellen gelesen, immer als exakter statischer Ausdruck (Next ersetzt ihn beim Bauen)
 const SCHALTER_AUSDRUCK = "process.env.NEXT_PUBLIC_ONECALL_REGISTRATION === '1'";
@@ -169,7 +177,8 @@ pruefe('KiDemo: Anruf-Endpunkt genau einmal', (demo.match(/'\/api\/demo\/anruf'/
 const sendeIdx = demo.indexOf('const sendeAnruf');
 pruefe('KiDemo: Anruf-Endpunkt nur in sendeAnruf', sendeIdx > 0 && demo.indexOf("'/api/demo/anruf'") > sendeIdx);
 pruefe('KiDemo: sendeAnruf genau einmal aufgerufen', (demo.match(/sendeAnruf\(/g) ?? []).length === 2 /* Definition useCallback + 1 Aufruf: "const sendeAnruf = useCallback(" zählt nicht */ || (demo.match(/void sendeAnruf\(/g) ?? []).length === 1);
-pruefe('KiDemo: Aufruf nur nach anrufErlaubt', /const ok = anrufErlaubt\(\{[\s\S]*?\}\);\s*if \(!ok\) return;\s*anrufInFlug\.current = true;\s*void sendeAnruf\(/.test(demo));
+pruefe('KiDemo: Aufruf nur nach anrufErlaubt', /const ok = anrufErlaubt\(\{[\s\S]*?\}\);\s*if \(!ok\) return;\s*anrufInFlug\.current = true;\s*if \(wunsch\.weg === 'browser'\) void sendeStimme\(karte\);\s*else void sendeAnruf\(/.test(demo));
+pruefe('KiDemo: Schein-Endpunkt genau einmal, nur in sendeStimme', (demo.match(/'\/api\/demo\/stimme'/g) ?? []).length === 1 && demo.indexOf("'/api/demo/stimme'") > demo.indexOf('const sendeStimme') && (demo.match(/sendeStimme\(/g) ?? []).length === 1);
 pruefe('KiDemo: anrufErlaubt prüft Einwilligung, Token und Daten', /einwilligung,\s*token: anrufSicherheit\.token,\s*datenBereit: zustand === 'bereit'/.test(demo));
 pruefe('KiDemo: Nummer und Einwilligung werden vor dem Wunsch geprüft', /pruefeRueckrufNummer\(nummer, vorwahl\)[\s\S]*?if \(!einwilligung\)[\s\S]*?setWunsch\(/.test(demo));
 pruefe('KiDemo: Scan löst nie einen Anruf aus', !/loslegen[\s\S]{0,4000}?sendeAnruf\(/.test(demo.slice(demo.indexOf('const loslegen'), demo.indexOf('const starteScan'))));
@@ -190,8 +199,10 @@ pruefe('KiDemo: 429 sperrt weiter', /setScanGesperrt\(true\)/.test(demo) && /set
 // Erhaltene Funktionen
 pruefe('KiDemo: Status-Polling erhalten', /STATUS_TAKT_MS/.test(demo) && /\/api\/demo\/auftraege\/\$\{auftragId\}/.test(demo) && /visibilitychange/.test(demo) && /STATUS_MAX_MS/.test(demo));
 pruefe('KiDemo: Einwilligungs-Checkbox mit Datenschutzlink erhalten', /id="ki-demo-einwilligung"/.test(demo) && /datenschutz#testanruf-ki-telefonassistent/.test(demo));
-pruefe('KiDemo: Sprachwahl und Logos erhalten', /SPRACH_WAHL\.map/.test(demo) && /logosDesScans/.test(demo) && /\/api\/demo\/faehigkeiten/.test(demo));
-pruefe('KiDemo: Kontakt-CTA erhalten', /KONTAKT_HREF/.test(demo) && /ANFRAGE_ID/.test(demo) && /ANFRAGE_HREF/.test(demo));
+pruefe('KiDemo: Sprachwahl und Logos erhalten', /SPRACH_WAHL\.map/.test(demo) && /logosDesScans/.test(demo));
+pruefe('KiDemo: Aufgabenwahl am Desktop und am Handy, gemeinsam mit dem Auftrag gesendet', /<AufgabenWahl art="karten"/.test(demo) && /<AufgabenWahl art="zeile"/.test(demo) && /aufgaben: wahl\.ids/.test(demo));
+pruefe('KiDemo: Weg «Im Browser sprechen» nur mit Schalter', /const wegWahl = \(\) =>\s*BROWSER_STIMME_AKTIV \?/.test(demo) && /useState<Weg>\('telefon'\)/.test(demo));
+pruefe('KiDemo: Kontakt-CTA erhalten', /KONTAKT_HREF/.test(demo) && /ANFRAGE_ID/.test(demo));
 pruefe('KiDemo: Honigtopf erhalten', /id="ki-demo-web"/.test(demo));
 
 // Zusammenfassung nach dem Ende und Formular am Handy während des Scans
@@ -199,25 +210,21 @@ const Zu = await import(pathToFileURL(SRC('lib/demo/zustand.ts')).href);
 pruefe('Abfrage: läuft weiter, solange der Anruf nicht beendet ist', ['wartend', 'angenommen', 'waehlt', 'verbunden'].every((s) => !Zu.abfrageFertig(s, null, 0)));
 pruefe('Abfrage: Ende mit Zusammenfassung bzw. bei Fehler sofort', Zu.abfrageFertig('beendet', 'Text', 0) && Zu.abfrageFertig('fehler', null, 0));
 pruefe('Abfrage: fehlende Zusammenfassung begrenzt weiter abfragen', !Zu.abfrageFertig('beendet', null, 0) && !Zu.abfrageFertig('beendet', '', Zu.NACHREICHEN_MAX_MS - 1) && Zu.abfrageFertig('beendet', null, Zu.NACHREICHEN_MAX_MS) && Zu.NACHREICHEN_MAX_MS <= 120_000);
-pruefe('KiDemo: Handy-Formular schon während des Scans', /const karteDa = zustand !== 'eingabe' && !\(kompakt && imAnruf\);/.test(demo) && /const anrufFormularDa = \(zustand === 'scan' \|\| zustand === 'bereit'\) && !anrufSperre;/.test(demo));
-pruefe('KiDemo: Handy-Formular zeigt den Scan-Stand', /zustand === 'scan' && statusZeile && \(\s*<div data-ki-demo-scanstand=""/.test(demo));
+pruefe('KiDemo: Handy-Formular schon während des Scans', /const karteDa = zustand !== 'eingabe' && !\(kompakt && imAnruf && !imBrowser\);/.test(demo) && /vorAnruf \? \(\s*kompakt \? kompaktFormular\(\) : anrufFormular\(\)/.test(demo));
+pruefe('KiDemo: Formular zeigt den Scan-Stand am Platz von «Wissen prüfen»', /karte \? \(\s*<Wissensblick profil=\{karte\.profil\} \/>\s*\) : \(\s*<div data-ki-demo-scanstand=""/.test(demo));
 
-// Registrierung
-const regLinks = [...demoRoh.matchAll(/href=\{REGISTRIEREN_HREF\}/g)].length;
-pruefe('KiDemo: «Kostenlos registrieren» an drei Stellen (Konsole, Ende Desktop, Ende Handy)', regLinks >= 3, String(regLinks));
-pruefe('KiDemo: Registrier-Link ohne Kundendaten', !/REGISTRIEREN_HREF\s*\+|REGISTRIEREN_HREF\}\?|\$\{REGISTRIEREN_HREF/.test(demoRoh) && !/https:\/\/ki\.infraone\.ch\/registrieren\?/.test(demoRoh));
-pruefe('KiDemo: nach «beendet» ist die Registrierung die Haupthandlung', /zustand === 'beendet' && karte && kartenAnzeige[\s\S]*?href=\{REGISTRIEREN_HREF\}/.test(demoRoh));
-pruefe('KiDemo: Kein Aktivierungsversprechen', !/\b(?:aktiviert|sofort\s+aktiv|freigeschaltet)\b/i.test(demo));
-// Schalter: jede Registrier-Stelle steht hinter REGISTRIERUNG_AKTIV (Standard aus), der Anfrage-Weg bleibt Haupthandlung
+// Abschluss und Konto (28.12.2026): drei Wege in einem Baustein, für Testanruf und Browser-Gespräch gleich
+const abschlussRoh = lies('components/tools/ki-demo/Abschluss.tsx');
+const abschluss = ohneKommentare(abschlussRoh);
+pruefe('KiDemo: Abschluss genau einmal, nach «beendet»', (demo.match(/<Abschluss\b/g) ?? []).length === 1 && /zustand === 'beendet' \? \(\s*<Abschluss/.test(demo));
+pruefe('Abschluss: drei Blöcke in der Reihenfolge Beratung, selbst einrichten, später', JSON.stringify([...abschluss.matchAll(/data-abschluss-block="([a-z]+)"/g)].map((m) => m[1])) === JSON.stringify(['beratung', 'selbst', 'spaeter']));
+pruefe('Abschluss: genau ein gefüllter Knopf je Schalterstellung', (abschluss.match(/\$\{GRUEN\}/g) ?? []).length === 2 && /REGISTRIERUNG_AKTIV \? \(\s*<a href=\{registrierenHref\(\{ website \}\)\}[\s\S]*?\) : \([\s\S]*?<a href=\{`#\$\{ANFRAGE_ID\}`\}/.test(abschluss));
+pruefe('Abschluss: Rückruf, Zusammenfassung, nochmals testen und andere Website erreichbar', /<RueckrufFormular\b/.test(abschluss) && /data-ki-demo-zusammenfassung/.test(abschluss) && /id="ki-demo-nochmals-testen"/.test(abschluss) && /id="ki-demo-andere-website"/.test(abschluss));
+pruefe('Abschluss: ins Konto geht nur die Website, nie Nummer oder Gespräch', !/registrierenHref\(\{[^}]*(?:telefon|name|zusammenfassung)/.test(abschluss));
+pruefe('KiDemo: Kein Aktivierungsversprechen', !/\b(?:aktiviert|sofort\s+aktiv|freigeschaltet)\b/i.test(demo + abschluss));
 pruefe('KiDemo: Schalter aus lib/onecall-registrierung importiert', /import \{ REGISTRIERUNG_AKTIV \} from '@\/lib\/onecall-registrierung';/.test(demoRoh) && !/process\.env/.test(demo));
-const regStellen = [...demoRoh.matchAll(/href=\{REGISTRIEREN_HREF\}/g)].map((m) => m.index);
-pruefe('KiDemo: jeder Registrier-Link steht hinter dem Schalter', regStellen.length >= 3 && regStellen.every((i) => /REGISTRIERUNG_AKTIV\s*(?:&&|\?)/.test(demoRoh.slice(Math.max(0, i - 700), i))), String(regStellen.length));
-pruefe('KiDemo: Schalter aus – Desktop-Ende: Anfrage-Weg als einziger Knopf (ANFRAGE_HREF, Firma vorbelegt)', /\)\s*:\s*\(\s*\/\*[^*]*\*\/\s*<a\s+href=\{ANFRAGE_HREF\}\s+onClick=\{\(\) => anfrageFirmaMerken\(karte\.profil\.firma\)\}[\s\S]*?Angebot anfragen\s*<ArrowRight/.test(demoRoh));
-pruefe('KiDemo: Schalter aus – Handy-Ende: «Angebot anfragen» ist die Haupthandlung (#anfrage, data-blatt-haupt)', /\)\s*:\s*\(\s*\/\*[^*]*\*\/\s*<a\s+href=\{`#\$\{ANFRAGE_ID\}`\}\s+onClick=\{anfrageVorbelegen\}\s+data-ki-demo-anfrage=""\s+data-blatt-haupt=""[\s\S]*?Angebot anfragen\s*<ArrowRight/.test(demoRoh));
-pruefe('KiDemo: Schalter an – Handy-Ende: Anfrage nur Textlink, nie doppelt (Textlink hinter dem Schalter)', /REGISTRIERUNG_AKTIV && \(\s*\/\*[^*]*\*\/\s*<a href=\{`#\$\{ANFRAGE_ID\}`\} onClick=\{anfrageVorbelegen\} data-ki-demo-anfrage="" data-blatt-link=""/.test(demoRoh));
-pruefe('KiDemo: Handy-Ende: genau ein Knopf mit data-blatt-haupt je Zweig (Registrieren | Anfrage) im Erfolgsfall', (demoRoh.slice(demoRoh.indexOf('const kompaktEnde'), demoRoh.indexOf('K3.4: gemessen')).match(/data-blatt-haupt=""/g) ?? []).length === 3 /* Nochmals versuchen (Fehler), Registrieren (an), Anfrage (aus) */);
-pruefe('KiDemo: «Schon überzeugt?» nur mit Schalter', /REGISTRIERUNG_AKTIV && \(\s*<p[^>]*>\s*Schon überzeugt\?/.test(demoRoh));
-pruefe('KiDemo: Link auf Anfrage in jedem Modus erreichbar (ANFRAGE_ID und ANFRAGE_HREF)', /ANFRAGE_ID/.test(demo) && /ANFRAGE_HREF/.test(demo));
+pruefe('KiDemo: «Schon überzeugt?» mit Konto eröffnen und Anmelden nur mit Schalter', /REGISTRIERUNG_AKTIV && \(\s*<p[^>]*>\s*<span>\s*Schon überzeugt\?[\s\S]*?href=\{registrierenHref\(\)\}[\s\S]*?href=\{ANMELDEN_HREF\}/.test(demo) && (demo.match(/registrierenHref\(|ANMELDEN_HREF\}/g) ?? []).length === 2);
+pruefe('KiDemo: Handy-Fehlerfall mit einem Hauptknopf und Anfrage als Textlink', (demo.slice(demo.indexOf('const kompaktFehler')).match(/data-blatt-haupt=""/g) ?? []).length === 1 && /data-ki-demo-anfrage="" data-blatt-link=""/.test(demo));
 
 // Zustandsübergänge
 pruefe('KiDemo: Scan-Fehler → zurück zur Eingabe (kein totes Ende)', /const zurueckZurEingabe = \(text: string\) => \{[\s\S]*?setZustand\('eingabe'\)/.test(demo));
@@ -253,7 +260,7 @@ for (const f of eigene) {
     // Keine absoluten Zeitversprechen zum Scan/Testassistenten (Dauer hängt von der Website und vom Netz ab)
     pruefe(`${rel}: kein Zeitversprechen «in einer Minute»`, !/in (?:einer|1) Minute|innert (?:einer )?Minute|in 60 Sekunden|in Sekunden bereit/i.test(t));
     // Ohne Schalter nie ein fest verdrahteter Registrier-Link: jede Nennung steht im Schalter-Zweig (Link in Datei ⇒ Schalter in Datei)
-    if (/ki\.infraone\.ch\/registrieren|REGISTRIEREN_HREF/.test(ohneKommentare(t)) && !f.endsWith('ablauf.ts')) {
+    if (/onecall\.infraone\.ch|registrierenHref\(|ANMELDEN_HREF/.test(ohneKommentare(t))) {
         pruefe(`${rel}: Registrier-Link nur zusammen mit dem Schalter`, /REGISTRIERUNG_AKTIV|nurMitRegistrierung/.test(t));
     }
 }
@@ -263,10 +270,10 @@ pruefe('Öffentliche Texte: Datenschutz-Quelle kennt den Schalter statisch', /pr
 const faq = lies('components/ki-telefonassistent/inhalte/faq.ts');
 pruefe('FAQ: Eintrag «handelsregister» entfernt', !/id: 'handelsregister'/.test(faq));
 pruefe('FAQ: wer-testanruf bleibt (Hub-Auszug)', /id: 'wer-testanruf'/.test(faq) && /'wer-testanruf'/.test(faq.slice(faq.indexOf('HUB_FAQ_IDS'))));
-pruefe('FAQ: Registrierung kostenlos, Entwurf, keine Aktivierungszusage', /id: 'registrieren'[\s\S]*?kostenlos[\s\S]*?Entwurf[\s\S]*?nicht automatisch aktiviert/.test(faq) && /https:\/\/ki\.infraone\.ch\/registrieren'/.test(faq));
+pruefe('FAQ: Konto kostenlos, Rechnung, Rufnummer schaltet InfraOne frei', /id: 'registrieren'[\s\S]*?kostenlos[\s\S]*?auf Rechnung[\s\S]*?InfraOne schaltet danach die Rufnummer frei/.test(faq) && /href: registrierenHref\(\)/.test(faq));
 // Schalter: Eintrag «registrieren» nur mit Schalter (Seite und FAQPage-Schema nutzen dieselben Einträge); Hub-Auszug braucht ihn nicht
 pruefe('FAQ: Eintrag «registrieren» steht hinter nurMitRegistrierung', /\.\.\.nurMitRegistrierung<FaqEintrag>\(\[\s*\{\s*id: 'registrieren'/.test(faq) && (faq.match(/id: 'registrieren'/g) ?? []).length === 1);
-pruefe('FAQ: Registrier-Link nur innerhalb dieses Eintrags', (faq.match(/ki\.infraone\.ch/g) ?? []).length === 1 && faq.indexOf('ki.infraone.ch') > faq.indexOf("id: 'registrieren'"));
+pruefe('FAQ: Konto-Link nur innerhalb dieses Eintrags', (faq.match(/registrierenHref\(/g) ?? []).length === 1 && faq.indexOf('registrierenHref(') > faq.indexOf("id: 'registrieren'") && !/onecall\.infraone\.ch/.test(faq));
 pruefe('FAQ: faqNachIds überspringt «registrieren» ohne Schalter, wirft sonst bei fehlenden IDs', /!REGISTRIERUNG_AKTIV && NUR_MIT_REGISTRIERUNG\.includes\(id\)\) return \[\]/.test(faq) && /throw new Error\(`FAQ fehlt: \$\{id\}`\)/.test(faq) && /NUR_MIT_REGISTRIERUNG = \['registrieren'\]/.test(faq));
 pruefe('FAQ: Hub-Auszug enthält «registrieren» nicht', !hubIdsRoh().includes('registrieren'));
 function hubIdsRoh() {
@@ -283,26 +290,26 @@ pruefe('Hub: alle FAQ-IDs existieren', hubIds.length > 0 && hubIds.every((id) =>
 const hub = lies('app/(website)/ki-telefonassistent/page.tsx');
 pruefe('Hub: KiDemo mit Prop turnstileSiteKey und Kindern', /<KiDemo turnstileSiteKey=\{turnstileSiteKey\} begruessungNachStimme=\{begruessungNachStimme\}>[\s\S]*?<\/KiDemo>/.test(hub));
 pruefe('Hub: Site-Key nur mit Secret (keine Umgehung durch Konfiguration)', /TURNSTILE_SITE_KEY && process\.env\.TURNSTILE_SECRET/.test(hub));
-pruefe('Hub: Schritt «Kostenlos registrieren» statt Firmenprüfung', /titel: 'Kostenlos registrieren'/.test(hub) && !/BadgeCheck/.test(hub));
+pruefe('Hub: Schritt «Konto eröffnen» statt Firmenprüfung', /titel: 'Konto eröffnen'/.test(hub) && !/BadgeCheck/.test(hub));
 const hubSchritte = hub.slice(hub.indexOf('const schritte = ['), hub.indexOf('const ohneMit'));
 // sechs Schritte je Modus (Raster 3 Spalten): fünf feste plus der Zweig Registrieren | Angebot anfragen = sieben Titel im Quelltext
 pruefe('Hub: sechs Schritte je Modus (fünf feste + ein Zweig je Modus)', (hubSchritte.match(/titel: '/g) ?? []).length === 7);
-pruefe('Hub: Schritt «Kostenlos registrieren» nur mit Schalter, sonst «Angebot anfragen»', /REGISTRIERUNG_AKTIV\s*\?\s*\{[^}]*titel: 'Kostenlos registrieren'[^}]*\}\s*:\s*\{[^}]*titel: 'Angebot anfragen'[^}]*\}/.test(hubSchritte));
-pruefe('Hub: Einleitung «Vom Testanruf zum eigenen Assistenten» je Modus (an: registrieren, aus: Angebot anfragen)', /REGISTRIERUNG_AKTIV \? \(\s*<p>[^<]*registrieren Sie sich kostenlos[^<]*<\/p>\s*\) : \(\s*<p>[^<]*fragen Sie ein Angebot an[^<]*<\/p>\s*\)/.test(hub));
+pruefe('Hub: Schritt «Konto eröffnen» nur mit Schalter, sonst «Angebot anfragen»', /REGISTRIERUNG_AKTIV\s*\?\s*\{[^}]*titel: 'Konto eröffnen'[^}]*\}\s*:\s*\{[^}]*titel: 'Angebot anfragen'[^}]*\}/.test(hubSchritte));
+pruefe('Hub: Einleitung «Vom Testanruf zum eigenen Assistenten» je Modus (an: Konto, aus: Angebot anfragen)', /REGISTRIERUNG_AKTIV \? \(\s*<p>[^<]*eröffnen Sie ein kostenloses Konto[^<]*<\/p>\s*\) : \(\s*<p>[^<]*fragen Sie ein Angebot an[^<]*<\/p>\s*\)/.test(hub));
 // ausserhalb der beiden Schalter-Zweige (Schritt, Einleitung) darf auf der Hub-Seite kein Registrier-/Konto-Claim stehen
 const hubOhneZweige = hub
     .replace(hubSchritte, '')
     .replace(/REGISTRIERUNG_AKTIV \? \(\s*<p>[\s\S]*?<\/p>\s*\) : \(/, '')
     .replace(/^import .*onecall-registrierung.*$/m, '');
 pruefe('Hub: Registrier-/Konto-Claims nur in den Schalter-Zweigen', !/registrier|\bKonto\b|Portal/i.test(ohneKommentare(hubOhneZweige).replace(/REGISTRIERUNG_AKTIV/g, '')), (ohneKommentare(hubOhneZweige).match(/.{0,30}(registrier|\bKonto\b|Portal).{0,30}/i) ?? [''])[0]);
-pruefe('Hub: Schalter importiert, kein process.env.NEXT_PUBLIC dort', /import \{ REGISTRIERUNG_AKTIV \} from '@\/lib\/onecall-registrierung';/.test(hub) && !/NEXT_PUBLIC_ONECALL/.test(ohneKommentare(hub)));
+pruefe('Hub: Schalter importiert, kein process.env.NEXT_PUBLIC dort', /import \{ REGISTRIERUNG_AKTIV, wennRegistrierung \} from '@\/lib\/onecall-registrierung';/.test(hub) && !/NEXT_PUBLIC_ONECALL/.test(ohneKommentare(hub)));
 pruefe('Hub: Anfrage bleibt Hauptweg im Aus-Modus (#anfrage, AbschlussCta, AnfrageFormular)', /anfrageHref="#anfrage"/.test(hub) && /<AnfrageFormular/.test(hub) && /href="#anfrage" data-anfrage-knopf=""/.test(hub));
 const so = lies('app/(website)/ki-telefonassistent/so-funktioniert-es/page.tsx');
-pruefe('So-funktioniert-es: Registrier-Link vorhanden', /href="https:\/\/ki\.infraone\.ch\/registrieren"/.test(so) && /Kostenlos registrieren/.test(so));
+pruefe('So-funktioniert-es: Konto-Link vorhanden', /href=\{registrierenHref\(\)\}/.test(so) && /Konto eröffnen/.test(so));
 pruefe('So-funktioniert-es: HowTo ohne Firmenprüfung', !/Firma bestätigen/.test(so));
-pruefe('So-funktioniert-es: Registrier-Link ohne Query/Hash und nur im Schalter-Zweig', !/ki\.infraone\.ch\/registrieren[?#]/.test(so) && (so.match(/ki\.infraone\.ch/g) ?? []).length === 1 && /REGISTRIERUNG_AKTIV\s*\?\s*\{\s*icon: UserPlus[\s\S]*?ki\.infraone\.ch\/registrieren[\s\S]*?\}\s*:\s*\{\s*icon: Mail,\s*titel: 'Angebot anfragen'/.test(so));
+pruefe('So-funktioniert-es: Konto-Link ohne Angaben und nur im Schalter-Zweig', (so.match(/registrierenHref\(/g) ?? []).length === 1 && /REGISTRIERUNG_AKTIV\s*\?\s*\{\s*icon: UserPlus[\s\S]*?registrierenHref\(\)[\s\S]*?\}\s*:\s*\{\s*icon: Mail,\s*titel: 'Angebot anfragen'/.test(so));
 pruefe('So-funktioniert-es: Aus-Modus verweist auf #anfrage der Hub-Seite', /href=\{`\$\{KI_BASIS\}#anfrage`\}/.test(so));
-pruefe('So-funktioniert-es: HowTo-Schritt «Registrieren» nur mit Schalter (sonst «Angebot anfragen»)', /REGISTRIERUNG_AKTIV\s*\?\s*\{ name: 'Kostenlos registrieren'[^}]*\}\s*:\s*\{ name: 'Angebot anfragen'/.test(so));
+pruefe('So-funktioniert-es: HowTo-Schritt «Konto eröffnen» nur mit Schalter (sonst «Angebot anfragen»)', /REGISTRIERUNG_AKTIV\s*\?\s*\{ name: 'Konto eröffnen'[^}]*\}\s*:\s*\{ name: 'Angebot anfragen'/.test(so));
 pruefe('So-funktioniert-es: HowTo und Metadaten ohne Registrierung ausserhalb des Schalter-Zweigs', !/BESCHREIBUNG =\s*'[^']*registrier/i.test(so) && !/TITEL = '[^']*registrier/i.test(so));
 const glossar = lies('app/(website)/ki-telefonassistent/glossar/page.tsx');
 pruefe('Glossar: Eintrag entfernt', !/id: 'handelsregister'/.test(glossar));
