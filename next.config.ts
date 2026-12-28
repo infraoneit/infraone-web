@@ -1,4 +1,12 @@
 import type { NextConfig } from "next";
+import { ONECALL_HOST } from "./src/lib/onecall-adressen";
+
+/**
+ * [28.12.2026] «Im Browser sprechen» (OneCall-Demo): nur mit dem Schalter NEXT_PUBLIC_ONECALL_BROWSER_STIMME=1 darf die Seite
+ * den Sprachdienst (Host: src/lib/onecall-adressen.ts) erreichen und das Mikrofon anfragen (eigene Seite, keine Rahmen). Ohne Schalter
+ * bleibt beides gesperrt wie bisher.
+ */
+const BROWSER_STIMME = process.env.NEXT_PUBLIC_ONECALL_BROWSER_STIMME === "1";
 
 /**
  * [01.11.2026] AUFTRAG-116 (P8): Sicherheits-Header fuer alle Seiten ausser Keystatic-Admin und API.
@@ -15,7 +23,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com",
+  `connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com${BROWSER_STIMME ? ` wss://${ONECALL_HOST}` : ""}`,
   "frame-src https://www.google.com https://maps.google.com https://challenges.cloudflare.com",
   "media-src 'self' blob:",
   "object-src 'none'",
@@ -34,7 +42,7 @@ const SICHERHEITS_HEADER = [
   { key: "Content-Security-Policy", value: CONTENT_SECURITY_POLICY },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Permissions-Policy", value: `camera=(), microphone=${BROWSER_STIMME ? "(self)" : "()"}, geolocation=(), payment=(), usb=()` },
 ];
 
 const nextConfig: NextConfig = {

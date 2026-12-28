@@ -40,11 +40,6 @@
     align-self: start;
 }
 
-/* Aktionskarte: feste Mindesthöhe über alle Anruf-Zustände (CLS 0 beim Polling) */
-.aktionKarte {
-    min-height: var(--aktion-min, 0px);
-}
-
 /*
  * [09.11.2026] Warum: AUFTRAG-121 — Kompaktmodus auf dem Handy (nur unter 1024 px; die Desktop-Blöcke unten bleiben
  * byte-gleich). Ersetzt die Scroll-Sprünge aus AUFTRAG-120 (scroll-margin-top) und die gemessene Mindesthöhe im
@@ -232,36 +227,6 @@
     .buehne[data-kompakt='true'] .aktionKarte[data-fuellen='true'] {
         min-height: var(--buehne-h);
     }
-    /* Ende im Füllmodus: Zusammenfassung ohne Zeilenbegrenzung, «Mehr anzeigen» entfällt; der Kasten (flex 0 1 auto) wächst bis
-       zur Haupthandlung — ist der Text kürzer, ist er so hoch wie der Text — und scrollt bei längerem Text allein */
-    .buehne[data-kompakt='true'] .aktionKarte[data-fuellen='true'] [data-ki-demo-zusammenfassung] {
-        display: block;
-        -webkit-line-clamp: none;
-        overflow: visible;
-    }
-    .buehne[data-kompakt='true'] .aktionKarte[data-fuellen='true'] [data-blatt-mehr] {
-        display: none;
-    }
-    /* Schattenrand unten am Kasten (wie .blattRest), solange Text unter dem Rand liegt (data-ueberlauf aus KiDemo.tsx, nur im
-       Füllmodus). Der Kasten hat 1rem Innenabstand: der Rand reicht bis an die Kanten; ohne Überlauf kein Platzbedarf (0 px). */
-    .zfKasten::after {
-        content: '';
-        position: sticky;
-        bottom: -1rem;
-        display: block;
-        height: 1.25rem;
-        margin: -1.25rem -1rem 0;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.2s ease;
-        background: linear-gradient(to bottom, transparent, rgba(10, 18, 10, 0.22));
-    }
-    :global(.dark) .zfKasten::after {
-        background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.7));
-    }
-    .zfKasten[data-ueberlauf='true']::after {
-        opacity: 1;
-    }
     /* K2/K4: mobil zeigt die Statuszeile nur noch den Stand (kein Sprung zum Telefon mehr) */
     .statuszeile[data-kompakt='true'] {
         cursor: default;
@@ -275,6 +240,33 @@
         .buehne[data-kompakt='true'] .aktionKarte {
             animation: none;
         }
+    }
+}
+/*
+ * [28.12.2026] Abschluss am Handy: drei Wege und ein Formular sind zu viel für ein Blatt mit eigenem Scrollbereich. Nach dem
+ * Gespräch steht darum nur die Karte unter der Kompaktzeile, als normale Seite.
+ */
+@media (max-width: 1023px) {
+    .buehne[data-ende='true'] {
+        grid-template-areas: 'kompakt' 'aktion';
+        row-gap: 12px;
+    }
+    .buehne[data-ende='true'] > .intro {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+    .buehne[data-ende='true'] > .konsole,
+    .buehne[data-ende='true'] > .telefonBereich {
+        display: none;
+    }
+    .buehne[data-ende='true'] > .aktion {
+        width: min(100%, 34rem);
+        justify-self: center;
     }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -955,13 +947,12 @@
     .buehne:not([data-demo-phase='eingabe']) { row-gap: 1rem; }
 }
 
-.fundMobil { margin: .1rem 0 .65rem; }
 @media (max-width:1023px) {
-    .buehne[data-kompakt='true'] { padding-top: .75rem; }
+    .buehne[data-kompakt='true'],
+    .buehne[data-ende='true'] { padding-top: .75rem; }
     .buehne[data-kompakt='true'] [data-ki-demo-formular] > h2 { font-size: clamp(1rem,5vw,1.35rem); }
 }
 @media (max-height:740px) and (max-width:1023px) {
-    .fundMobil {display:none}
     .buehne[data-kompakt='true'] .aktionKarte {padding: .9rem;}
 }
 @media (max-width:370px) {
@@ -985,4 +976,46 @@
     .buehne .aktionKarte form > :not(:last-child) {margin-block-end:.7rem;}
     .buehne .aktionKarte fieldset > :not(:last-child) {margin-block-end:.8rem;}
     .buehne .intro p[id='antwort'] {font-size:1rem;line-height:1.52;}
+}
+
+/* ------------------------------------------------------------------ */
+/* Gespräch im Browser                                                 */
+/* ------------------------------------------------------------------ */
+
+/* Mikrofon-Zeichen mit Ring in der Stärke des Pegels (--pegel 0 bis 1, gesetzt von useBrowserGespraech) */
+.pegel {
+    --pegel: 0;
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    isolation: isolate;
+}
+.pegel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    opacity: calc(0.12 + var(--pegel) * 0.28);
+    transform: scale(calc(1 + var(--pegel) * 0.5));
+    transition:
+        transform 90ms linear,
+        opacity 90ms linear;
+    z-index: -1;
+}
+.pegel[data-stand='verbindet'] {
+    background: var(--surface);
+    color: var(--text-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+    .pegel::before {
+        transform: none;
+        transition: none;
+    }
 }

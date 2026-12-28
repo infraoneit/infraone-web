@@ -15,8 +15,11 @@
  * die den Vollscan direkt liefert. Danach laufen /api/demo/profil und die Logo-Arbeit parallel und ohne künstliche Pausen.
  * Nummer, Sprache und Einwilligung sind schon während des Scans eingebbar. Der Anruf startet nur mit Nummer,
  * ausdrücklicher Einwilligung, frischem Turnstile «onecall_call» und fertigen Daten (ablauf.ts), nie allein durch die URL.
- * Mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1 führt nach dem Anruf (und im Konsolenbereich) «Kostenlos registrieren»
- * ohne Kundendaten im Link zum Portal; ohne Schalter (Standard) ist «Angebot anfragen» (#anfrage) die Haupthandlung.
+ *
+ * [28.12.2026] Selbstbedienung: Nach dem Scan wählt der Besucher «Was soll Ihr Assistent tun?» (AufgabenWahl, Schlüssel aus
+ * lib/demo/aufgaben.ts) und den Weg: «Anruf erhalten» oder, mit Schalter NEXT_PUBLIC_ONECALL_BROWSER_STIMME=1, «Im Browser
+ * sprechen» (Schein von POST /api/demo/stimme, useBrowserGespraech). Beide Wege nutzen denselben Zustandsautomaten und enden im
+ * selben Abschluss (Abschluss.tsx). Mit NEXT_PUBLIC_ONECALL_REGISTRATION=1 führt er ins Konto, sonst auf «Angebot anfragen».
  *
  * [09.11.2026] Warum: AUFTRAG-123 ruhige Bühne — auf dem Handy (Kompaktmodus) ein Gedanke pro Moment: das Telefon erzählt
  * gross; braucht es eine Handlung, liegt unten EIN Blatt (eine Frage, eine Haupthandlung) und das Telefon skaliert sich
@@ -32,26 +35,32 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Check, Clock, Globe, Languages, Loader2, Phone, PhoneCall, RotateCcw, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Check, Clock, Globe, Languages, Loader2, Mic, Phone, PhoneCall, RotateCcw, X } from 'lucide-react';
 import styles from './KiDemo.module.css';
-import { Telefon, SPRACH_WAHL, ANRUF_VON, fehlerGrundText, sprachName, zusammenfassungText, type KartenAnzeige, type SchrittAnzeige } from './ki-demo/Telefon';
+import { Telefon, SPRACH_WAHL, ANRUF_VON, fehlerGrundText, sprachName, type KartenAnzeige, type SchrittAnzeige } from './ki-demo/Telefon';
 import { useTurnstile } from './ki-demo/useTurnstile';
+import { STIMME_FEHLER, useBrowserGespraech } from './ki-demo/useBrowserGespraech';
+import { AufgabenWahl } from './ki-demo/AufgabenWahl';
+import { BrowserGespraech } from './ki-demo/BrowserGespraech';
+import { Abschluss } from './ki-demo/Abschluss';
 import {
     anrufErlaubt,
     anrufNutzlast,
     istSicherheitsFehler,
     KONTAKT_HREF,
     PROFIL_ZEIT_MS,
-    REGISTRIEREN_HREF,
-    REGISTRIEREN_TEXT,
     SCAN_ZEIT_MS,
     scanAnfrage,
     SICHERHEIT_TEXT,
+    stimmeNutzlast,
     TURNSTILE_AKTION,
 } from './ki-demo/ablauf';
-import { ANFRAGE_FIRMA_SCHLUESSEL, ANFRAGE_HREF, ANFRAGE_ID } from '@/lib/ki-anfrage';
+import { ANFRAGE_FIRMA_SCHLUESSEL, ANFRAGE_ID } from '@/lib/ki-anfrage';
 // Registrierung nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1; sonst bleibt «Angebot anfragen» (#anfrage) die Haupthandlung
 import { REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
+import { ANMELDEN_HREF, KONTO_TEXT, registrierenHref } from '@/lib/onecall-adressen';
+import { BROWSER_STIMME_AKTIV } from '@/lib/onecall-stimme';
+import { aufgabenZeilen, auswahlText, vorwahlAufgaben, type AufgabeId } from '@/lib/demo/aufgaben';
 import { bereinigeAdresse } from '@/lib/demo/eingabe';
 import {
     brauchtDunklenGrund,
@@ -69,7 +78,7 @@ import {
 } from '@/lib/demo/farben';
 import { bestimmeMarkenfarbe, FARB_GEWICHT_LOGO, type FarbSignal } from '@/lib/demo/markenfarbe';
 import { formatiereNummer, pruefeRueckrufNummer } from '@/lib/demo/nummer';
-import { begruessungFuer, kannZeilen, rollenZeile, standardAufEnglisch, STANDARD_FAEHIGKEITEN_EN } from '@/lib/demo/begruessung';
+import { begruessungFuer, rollenZeile } from '@/lib/demo/begruessung';
 import { bindeScan, istAktuell, LEERE_SITZUNG, logosDesScans, neueSitzung, profilPasst, type Sitzung } from '@/lib/demo/sitzung';
 import type { PrimaerButton } from '@/lib/demo/zustand';
 import {
@@ -95,9 +104,6 @@ import { type AuftragStatus, type Profil, type Sprache, type Stimme } from '@/li
 /* Texte                                                               */
 /* ------------------------------------------------------------------ */
 
-const NACH_GESPRAECH =
-    'Der kurze Scan ist ein erster Einblick. Fehlende Antworten ergänzen Sie im Kundenportal. Auf Wunsch passen wir Wissen und Gesprächsführung für Sie an.';
-
 /** Clientseitige Kurzmeldungen (Server liefert eigene Klartexte). */
 const HINWEIS = {
     url: 'Bitte geben Sie eine gültige Website-Adresse ein, z. B. muster-ag.ch.',
@@ -105,8 +111,10 @@ const HINWEIS = {
     nummer: 'Bitte geben Sie eine gültige Schweizer oder Liechtensteiner Telefonnummer ein.',
     sonderdienst: 'An Mehrwert- und Sondernummern können wir nicht anrufen.',
     einwilligung: 'Bitte bestätigen Sie, dass Sie den Testanruf erhalten möchten.',
+    einwilligungGespraech: 'Bitte bestätigen Sie, dass Sie das Testgespräch führen möchten.',
     sicherheit: 'Die Sicherheitsprüfung war nicht erfolgreich. Bitte versuchen Sie es nochmals.',
     wartetAufDaten: 'Wir rufen Sie an, sobald Ihr Assistent bereit ist.',
+    gespraechWartet: 'Das Gespräch startet, sobald Ihr Assistent bereit ist.',
 };
 
 const GRUEN_LEERLAUF = '#4CAF50';
@@ -114,17 +122,12 @@ const GRUEN_LEERLAUF = '#4CAF50';
 /** Statuszeile, solange der Anruf auf die fertigen Daten wartet */
 const BEREIT_ANRUF_FOLGT = 'Anruf startet, sobald Ihr Assistent bereit ist';
 
-/*
- * [08.11.2026] Warum: AUFTRAG-120 (Z2) — auf dem Handy «checkte niemand», was nach dem Scan zu tun ist. Die
- * Aktionskarte sagt mobil in einer Zeile über der Überschrift, wo der Besucher steht. Texte wortgleich aus dem Auftrag.
- * [09.11.2026] Warum: AUFTRAG-121 (K3/K4) — wortgleich K3.3/K3.4: «Testanruf läuft» / «Testanruf beendet» (ohne
- * «… im Telefon unten»: seit AUFTRAG-122 liegt das Telefon mobil als Bühne hinter der Karte, nicht darunter).
- */
-const SCHRITT_FUEHRUNG = {
-    nummer: 'Nummer eingeben, Testanruf starten',
-    laeuft: 'Testanruf läuft',
-    beendet: 'Testanruf beendet',
-};
+/** So testet der Besucher: Rückruf aufs Telefon oder Gespräch im Browser */
+type Weg = 'telefon' | 'browser';
+const WEGE: ReadonlyArray<{ wert: Weg; text: string; icon: typeof Phone }> = [
+    { wert: 'telefon', text: 'Anruf erhalten', icon: PhoneCall },
+    { wert: 'browser', text: 'Im Browser sprechen', icon: Mic },
+];
 
 /*
  * [09.11.2026] Warum: AUFTRAG-123 (Z5, Texte T4a/T4b/T5/T6 wortgleich vom Manager) — mobil zeigt «bereit» zuerst nur ein
@@ -133,6 +136,8 @@ const SCHRITT_FUEHRUNG = {
  */
 const BEREIT_TEXT = {
     formTitel: (name: string) => (name ? `Wohin darf ${name} anrufen?` : 'Wohin dürfen wir anrufen?'),
+    browserTitel: (name: string) => (name ? `Sprechen Sie mit ${name}` : 'Sprechen Sie mit Ihrem Assistenten'),
+    aufgabenTitel: (name: string) => `Was soll ${name || 'Ihr Assistent'} tun?`,
     erprobung: 'Schweizerdeutsch ist noch in Erprobung.',
 };
 
@@ -219,18 +224,14 @@ interface GeladenesLogo {
 interface Karte {
     scanId: string;
     profil: Profil;
-    /**
-     * AUFTRAG-098: die drei Fähigkeiten auf Englisch (Karte bei «English»). Standard-
-     * Fähigkeiten sofort, sonst null bis zur ersten Wahl von «English» (POST /api/demo/faehigkeiten).
-     */
-    faehigkeitenEn: string[] | null;
     stimme: Stimme;
     logo: GeladenesLogo | null;
     primaer: string;
 }
 
 interface Auftrag {
-    id: string;
+    /** Auftrag des Testanrufs (Statusabfrage); null beim Gespräch im Browser */
+    id: string | null;
     dauer_s: number | null;
     zusammenfassung: string | null;
     /** Gespräch beendet, die Zusammenfassung wird noch nachgereicht */
@@ -245,7 +246,7 @@ interface Chip {
     logoSrc?: string;
     /** Hintergrund der kleinen Logo-Plakette (wie auf der Karte) */
     logoGrund?: string;
-    icon?: 'telefon' | 'zeiten' | 'wissen';
+    icon?: 'telefon' | 'zeiten';
 }
 
 /* ------------------------------------------------------------------ */
@@ -394,6 +395,8 @@ function KnopfSymbol({ symbol }: { symbol: ReturnType<typeof primaerButton>['sym
                     <span />
                 </span>
             );
+        case 'mikrofon':
+            return <Mic className="w-5 h-5" aria-hidden="true" />;
         case 'neu':
             return <RotateCcw className="w-5 h-5" aria-hidden="true" />;
     }
@@ -431,7 +434,7 @@ function PrimaerKnopf({
     const deaktiviert = b.deaktiviert || gesperrt;
     const farbe =
         b.art === 'verbunden'
-            ? 'bg-[#1f7a35] text-white shadow-lg shadow-[#1f7a35]/30'
+            ? 'bg-primary text-white shadow-lg shadow-primary/25'
             : b.art === 'sekundaer'
               ? 'border-2 border-border bg-transparent text-text-primary hover:border-primary'
               : 'bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary-hover';
@@ -475,6 +478,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const [nummer, setNummer] = useState('');
     const [einwilligung, setEinwilligung] = useState(false);
     const [honigtopf, setHonigtopf] = useState('');
+    const [weg, setWeg] = useState<Weg>('telefon');
+    // «Was soll Ihr Assistent tun?»: Vorwahl je Branche, bis der Besucher selbst wählt
+    const [wahl, setWahl] = useState<{ ids: AufgabeId[]; eigen: boolean }>({ ids: vorwahlAufgaben(null), eigen: false });
     const [formFehler, setFormFehler] = useState<string | null>(null);
     const [auftrag, setAuftrag] = useState<Auftrag | null>(null);
     const [verbundenSeit, setVerbundenSeit] = useState<number | null>(null);
@@ -488,7 +494,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
      */
     const [scanAusstehend, setScanAusstehend] = useState(false);
     // Anruf angefordert (Nummer + Einwilligung geprüft); startet, sobald Daten und Token da sind
-    const [wunsch, setWunsch] = useState<{ e164: string } | null>(null);
+    const [wunsch, setWunsch] = useState<{ weg: Weg; e164: string } | null>(null);
+    // Der Browser fragt gerade nach dem Mikrofon
+    const [mikrofonFrage, setMikrofonFrage] = useState(false);
     const anrufInFlug = useRef(false);
     const karteRef = useRef<Karte | null>(null);
 
@@ -507,7 +515,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
      * (kleine Widget-Grösse mobil).
      */
     const istMobil = useSyncExternalStore(mobilAbonnieren, istMobilJetzt, () => false);
-    const kompakt = istMobil && zustand !== 'eingabe';
+    // Der Abschluss hat drei Wege und ein Formular: am Handy fliesst er als normale Seite statt im Blatt über dem Telefon
+    const mobilEnde = istMobil && zustand === 'beendet';
+    const kompakt = istMobil && zustand !== 'eingabe' && !mobilEnde;
     const sicherheitSchluessel = istMobil ? 'kompakt' : '';
     const scanSicherheit = useTurnstile(turnstileSiteKey, TURNSTILE_AKTION.scan, !!turnstileSiteKey && zustand === 'eingabe', sicherheitSchluessel);
     const anrufFormularDa = (zustand === 'scan' || zustand === 'bereit') && !anrufSperre;
@@ -515,6 +525,29 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
 
     const name = karte?.profil.assistent_name ?? '';
     karteRef.current = karte;
+
+    const stimme = useBrowserGespraech({
+        verbunden: () => {
+            const t = Date.now();
+            setVerbundenSeit((v) => v ?? t);
+            setJetzt(t);
+            setZustand((alt) => naechsterZustand(alt, 'verbunden'));
+        },
+        beendet: (e) => {
+            setZustand('beendet');
+            setAuftrag((a) => (a ? { ...a, dauer_s: e.dauer_s ?? a.dauer_s, zusammenfassung: e.zusammenfassung ?? a.zusammenfassung, zusammenfassungFolgt: e.folgt && !a.zusammenfassung } : a));
+        },
+        // zurück ins Formular, die Eingaben bleiben stehen
+        gescheitert: (text) => {
+            anrufInFlug.current = false;
+            setWunsch(null);
+            setAuftrag(null);
+            setVerbundenSeit(null);
+            setZustand('bereit');
+            setFormFehler(text || null);
+        },
+    });
+    const { probeAus, starte: starteGespraech } = stimme;
 
     /* ---------- Scan ---------- */
 
@@ -546,6 +579,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             setAuftrag(null);
             setFormFehler(null);
             setWunsch(null);
+            setWahl({ ids: vorwahlAufgaben(null), eigen: false });
             anrufInFlug.current = false;
             setHost(h);
             setWelleFarbe(GRUEN_LEERLAUF);
@@ -607,7 +641,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 { id: 'wissen', titel: 'Wissen wird aufgebaut …', status: 'laeuft' },
             ]);
             setChips([
-                ...(markeVorab ? [{ id: 'farbe', text: markeVorab, farbe: markeVorab }] : []),
+                ...(markeVorab ? [{ id: 'farbe', text: 'Farbe', farbe: markeVorab }] : []),
                 ...(tel ? [{ id: 'telefon', text: 'Telefon', icon: 'telefon' as const }] : []),
                 ...(zeiten ? [{ id: 'zeiten', text: 'Öffnungszeiten', icon: 'zeiten' as const }] : []),
             ]);
@@ -625,7 +659,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 if (!stand.profil) return null;
                 const p = stand.profil.profil;
                 const stimme: Stimme = p.stimme ?? (scan.assistent_weiblich ? 'weiblich' : 'maennlich');
-                return { scanId, profil: p, faehigkeitenEn: standardAufEnglisch(p.faehigkeiten), stimme, logo: stand.logo, primaer: farbeFinal() ?? NEUTRAL_PRIMAER };
+                return { scanId, profil: p, stimme, logo: stand.logo, primaer: farbeFinal() ?? NEUTRAL_PRIMAER };
             };
 
             const logoFertigMelden = () => {
@@ -641,7 +675,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 if (farbe) {
                     setWelleFarbe(farbe);
                     setzeSchritt({ id: 'farbe', titel: `Markenfarbe ${farbe}`, status: 'ok', farbe });
-                    setChips((c) => [...c.filter((x) => x.id !== 'farbe'), { id: 'farbe', text: farbe, farbe }]);
+                    setChips((c) => [...c.filter((x) => x.id !== 'farbe'), { id: 'farbe', text: 'Farbe', farbe }]);
                 } else {
                     setWelleFarbe(NEUTRAL_PRIMAER);
                     setzeSchritt({ id: 'farbe', titel: 'Keine Markenfarbe gefunden', detail: 'Die Karte nutzt ein neutrales Blau', status: 'leer' });
@@ -656,7 +690,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 const p = profil.profil;
                 const anzahl = p.wissen.length;
                 setzeSchritt({ id: 'wissen', titel: `${anzahl} Wissenseinträge`, detail: 'aus Ihrer Website', status: 'ok' });
-                setChips((c) => [...c.filter((x) => x.id !== 'wissen'), { id: 'wissen', text: `Wissen: ${anzahl} Einträge`, icon: 'wissen' }]);
                 // Die KI findet manchmal Telefon/Zeiten, die die Regeln verpasst haben
                 if (!tel && profil.funde?.telefon) {
                     setzeSchritt({ id: 'telefon', titel: `Telefon ${profil.funde.telefon}`, status: 'ok' });
@@ -668,6 +701,8 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 const k = baueKarte();
                 if (!k) return;
                 setzeSchritt({ id: 'assistent', titel: `${p.assistent_name} ist bereit`, status: 'ok' });
+                // Passende Vorwahl zur Branche; eine eigene Wahl während des Scans bleibt stehen
+                setWahl((w) => (w.eigen ? w : { ids: vorwahlAufgaben(p.branche), eigen: false }));
                 setKarte(k);
                 setZustand('bereit');
             };
@@ -733,21 +768,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         setScanAusstehend(false);
         if (t) void loslegen(t);
     }, [scanAusstehend, zustand, scanSicherheit, loslegen]);
-
-
-
-    // AUFTRAG-098: Fähigkeiten auf Englisch erst bei der ersten Wahl von «English» übersetzen (einmal je Scan)
-    const enAngefragt = useRef<string | null>(null);
-    const enScanId = sprache === 'englisch' && karte && karte.faehigkeitenEn === null ? karte.scanId : null;
-    useEffect(() => {
-        if (!enScanId || enAngefragt.current === enScanId) return;
-        enAngefragt.current = enScanId;
-        const setzen = (liste: string[]) => setKarte((k) => (k && k.scanId === enScanId ? { ...k, faehigkeitenEn: liste } : k));
-        fetch('/api/demo/faehigkeiten', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scan_id: enScanId }) })
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d) => setzen(Array.isArray(d?.faehigkeiten_en) && d.faehigkeiten_en.length === 3 ? d.faehigkeiten_en : [...STANDARD_FAEHIGKEITEN_EN]))
-            .catch(() => setzen([...STANDARD_FAEHIGKEITEN_EN]));
-    }, [enScanId]);
 
     /*
      * AUFTRAG-100: Mobil kein automatischer Sprung zum Telefon mehr. Ist das
@@ -817,21 +837,11 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         return () => ro.disconnect();
     }, [aktionSichtbar]);
 
-    /*
-     * AUFTRAG-121 (K3.4): «Mehr anzeigen» nur, wenn die Zusammenfassung mehr als acht Zeilen hat (gemessen am
-     * gekürzten Absatz). Neuer Anruf → wieder zu.
-     */
-    const [mehrOffen, setMehrOffen] = useState(false);
-    const [zfLang, setZfLang] = useState(false);
-    const zfRef = useRef<HTMLParagraphElement>(null);
-    // AUFTRAG-123c (N6): Kasten der Zusammenfassung (Schattenrand im Füllmodus)
-    const zfKastenRef = useRef<HTMLDivElement>(null);
-
     const andereWebsite = () => {
         // neuer Lauf: verspätete Antworten des bisherigen Scans werden verworfen
         sitzungRef.current = neueSitzung(sitzungRef.current);
+        stimme.abbrechen();
         setAktionMin(0);
-        setMehrOffen(false);
         setZustand('eingabe');
         setNummer('');
         setEinwilligung(false);
@@ -855,23 +865,30 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     /* ---------- Anruf ---------- */
 
     /*
-     * Klick auf «Jetzt KI-Anruf erhalten»: prüft Nummer und ausdrückliche Einwilligung und merkt den Wunsch vor. Der Anruf
-     * selbst startet im Effekt unten, sobald die Daten fertig sind UND ein frisches Token «onecall_call» da ist — schon
-     * während des Scans eingebbar, nie allein durch die URL-Eingabe.
+     * Klick auf «Jetzt KI-Anruf erhalten» bzw. «Jetzt sprechen»: prüft Nummer (nur beim Anruf) und ausdrückliche
+     * Einwilligung und merkt den Wunsch vor. Anruf und Gespräch starten im Effekt unten, sobald die Daten fertig sind UND ein
+     * frisches Token «onecall_call» da ist — schon während des Scans eingebbar, nie allein durch die URL-Eingabe.
      */
-    const starteAnruf = (e: FormEvent) => {
+    const starteAnruf = async (e: FormEvent) => {
         e.preventDefault();
-        if ((zustand !== 'scan' && zustand !== 'bereit') || anrufSperre || wunsch) return;
+        if ((zustand !== 'scan' && zustand !== 'bereit') || anrufSperre || wunsch || mikrofonFrage) return;
         setFormFehler(null);
-        const pruefung = pruefeRueckrufNummer(nummer, vorwahl);
-        if (!pruefung.ok) {
-            setFormFehler(pruefung.grund === 'sonderdienst' ? HINWEIS.sonderdienst : HINWEIS.nummer);
-            document.getElementById('ki-demo-nummer')?.focus();
-            return;
+        let e164 = '';
+        if (weg === 'telefon') {
+            const pruefung = pruefeRueckrufNummer(nummer, vorwahl);
+            if (!pruefung.ok) {
+                setFormFehler(pruefung.grund === 'sonderdienst' ? HINWEIS.sonderdienst : HINWEIS.nummer);
+                document.getElementById('ki-demo-nummer')?.focus();
+                return;
+            }
+            e164 = pruefung.e164;
         }
         if (!einwilligung) {
-            setFormFehler(HINWEIS.einwilligung);
-            document.getElementById('ki-demo-einwilligung')?.focus();
+            setFormFehler(weg === 'browser' ? HINWEIS.einwilligungGespraech : HINWEIS.einwilligung);
+            const feld = document.getElementById('ki-demo-einwilligung');
+            feld?.focus();
+            // Die Meldung nimmt dem Formular auf dem Handy Platz: Einwilligung danach ganz ins Bild holen
+            setTimeout(() => feld?.closest('label')?.scrollIntoView({ block: 'nearest' }), 0);
             return;
         }
         if (!turnstileSiteKey) {
@@ -879,22 +896,54 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             return;
         }
         if (anrufSicherheit.status === 'fehler') anrufSicherheit.neu();
-        setWunsch({ e164: pruefung.e164 });
+        if (weg === 'browser') {
+            // Mikrofon aus dem Klick heraus anfragen, bevor ein Testplatz belegt wird
+            const lauf = sitzungRef.current.lauf;
+            setMikrofonFrage(true);
+            const hindernis = await stimme.mikrofon();
+            setMikrofonFrage(false);
+            if (!istAktuell(sitzungRef.current, lauf)) {
+                stimme.probeAus();
+                return;
+            }
+            if (hindernis) {
+                setFormFehler(hindernis);
+                return;
+            }
+        }
+        setWunsch({ weg, e164 });
     };
 
     /** Wunsch zurücknehmen (solange der Anruf noch nicht angelegt ist) */
     const wunschAbbrechen = () => {
         setWunsch(null);
         anrufInFlug.current = false;
+        stimme.probeAus();
     };
 
     // Schlägt die Sicherheitsprüfung fehl, endet das Warten mit Hinweis (Wunsch wird zurückgenommen, «Erneut prüfen» im Formular)
     useEffect(() => {
         if (wunsch && anrufSicherheit.status === 'fehler') {
             setWunsch(null);
+            probeAus();
             setFormFehler(SICHERHEIT_TEXT.fehler);
         }
-    }, [wunsch, anrufSicherheit.status]);
+    }, [wunsch, anrufSicherheit.status, probeAus]);
+
+    /** Felder, die Testanruf und Browser-Gespräch gemeinsam haben */
+    const gespraechsEingabe = useCallback(
+        (k: Karte, token: string) => ({
+            scanId: k.scanId,
+            sprache,
+            honigtopf,
+            aufgaben: wahl.ids,
+            primaer: k.primaer,
+            sekundaer: k.profil.farben?.sekundaer ?? helligkeit(k.primaer, -0.18),
+            logoIndex: k.logo?.index ?? null,
+            token,
+        }),
+        [sprache, honigtopf, wahl.ids],
+    );
 
     const sendeAnruf = useCallback(
         async (k: Karte, e164: string) => {
@@ -917,18 +966,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 const res = await fetch('/api/demo/anruf', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(
-                        anrufNutzlast({
-                            scanId: k.scanId,
-                            e164,
-                            sprache,
-                            honigtopf,
-                            primaer: k.primaer,
-                            sekundaer: k.profil.farben?.sekundaer ?? helligkeit(k.primaer, -0.18),
-                            logoIndex: k.logo?.index ?? null,
-                            token,
-                        }),
-                    ),
+                    body: JSON.stringify(anrufNutzlast({ ...gespraechsEingabe(k, token), e164 })),
                 });
                 const daten = await res.json().catch(() => ({}));
                 if (res.status !== 201 || typeof daten.id !== 'string') {
@@ -944,14 +982,55 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 zurueck(HINWEIS.netz);
             }
         },
-        [anrufSicherheit, sprache, honigtopf],
+        [anrufSicherheit, gespraechsEingabe],
+    );
+
+    /** Gespräch im Browser: Schein holen (dieselben Schutzprüfungen wie beim Testanruf), dann verbinden */
+    const sendeStimme = useCallback(
+        async (k: Karte) => {
+            const token = anrufSicherheit.verbrauche();
+            if (!token) {
+                anrufInFlug.current = false;
+                return;
+            }
+            setZustand('wartend');
+            const zurueck = (text: string) => {
+                anrufInFlug.current = false;
+                probeAus();
+                setWunsch(null);
+                setZustand('bereit');
+                setFormFehler(text);
+            };
+            try {
+                const res = await fetch('/api/demo/stimme', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(stimmeNutzlast(gespraechsEingabe(k, token))),
+                });
+                const daten = await res.json().catch(() => ({}));
+                const schein = daten.schein;
+                if (res.status !== 201 || typeof schein?.daten !== 'string' || typeof schein?.sig !== 'string') {
+                    // Limit: Die Meldung des Servers spricht von Testanrufen, hier ging es um Gespräche
+                    const text = res.status === 429 ? STIMME_FEHLER.limit : typeof daten.fehler === 'string' ? daten.fehler : istSicherheitsFehler(res.status) ? HINWEIS.sicherheit : HINWEIS.netz;
+                    if (res.status === 429) setAnrufSperre(text);
+                    zurueck(text);
+                    return;
+                }
+                setWunsch(null);
+                setAuftrag({ id: null, dauer_s: null, zusammenfassung: null, zusammenfassungFolgt: false, grund: null });
+                void starteGespraech(schein);
+            } catch {
+                zurueck(HINWEIS.netz);
+            }
+        },
+        [anrufSicherheit, gespraechsEingabe, probeAus, starteGespraech],
     );
 
     // Start nur mit Nummer + Einwilligung (Wunsch), fertigen Daten (Karte, «bereit») und frischem Token
     useEffect(() => {
         if (!wunsch || !karte) return;
         const ok = anrufErlaubt({
-            nummerOk: !!wunsch.e164,
+            nummerOk: wunsch.weg === 'browser' || !!wunsch.e164,
             einwilligung,
             token: anrufSicherheit.token,
             datenBereit: zustand === 'bereit',
@@ -960,8 +1039,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         });
         if (!ok) return;
         anrufInFlug.current = true;
-        void sendeAnruf(karte, wunsch.e164);
-    }, [wunsch, karte, einwilligung, anrufSicherheit.token, zustand, anrufSperre, sendeAnruf]);
+        if (wunsch.weg === 'browser') void sendeStimme(karte);
+        else void sendeAnruf(karte, wunsch.e164);
+    }, [wunsch, karte, einwilligung, anrufSicherheit.token, zustand, anrufSperre, sendeAnruf, sendeStimme]);
 
     /*
      * Status-Polling (AUFTRAG-098, sparsam für Netlify Free): alle 4 s bis zum
@@ -1052,7 +1132,6 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     }, [zustand]);
 
     const nochmals = () => {
-        setMehrOffen(false);
         setAuftrag(null);
         setVerbundenSeit(null);
         setEinwilligung(false);
@@ -1081,8 +1160,8 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             lang: englisch ? ('en' as const) : ('de' as const),
             firma: sprech ?? (englisch ? 'Your company' : 'Ihre Firma'),
             website: p.website.replace(/^https?:\/\//, '').replace(/\/$/, ''),
-            // AUFTRAG-102: «Kennt Ansprechpersonen» nur, wenn auf der Website Personen gefunden wurden
-            kann: kannZeilen(englisch ? karte.faehigkeitenEn : p.faehigkeiten, p.personen?.length ?? 0, englisch),
+            // genau die gewählten Aufgaben: Die Karte verspricht nichts, was der Besucher abgewählt hat
+            kann: aufgabenZeilen(wahl.ids, englisch),
             logo: karte.logo ? { src: karte.logo.src, grund: karte.logo.plakette.art, farbe: karte.logo.plakette.art === 'marke' ? primaer : karte.logo.plakette.farbe, breite: karte.logo.breite, hoehe: karte.logo.hoehe } : null,
             primaer,
             tief: helligkeit(primaer, -0.16),
@@ -1091,7 +1170,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             akzentDunkel: lesbarAuf(primaer, '#0F1216', 3),
             begruessung: begruessungFuer(sprache, p.assistent_name, sprech ?? neutral, karte.stimme, begruessungNachStimme),
         };
-    }, [karte, sprache, begruessungNachStimme]);
+    }, [karte, sprache, begruessungNachStimme, wahl.ids]);
     const firma = kartenAnzeige?.firma ?? '';
 
     // Schritte im Telefon: genau der Stand des Scans (keine Wartezeilen)
@@ -1144,13 +1223,30 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
      * passiven Phase nicht gerendert: während des Anrufs zeigt allein das Telefon den Stand. Während des Scans liegt das
      * Formular schon da (Nummer früh eingebbar), darüber der Scan-Stand. Am Desktop immer gerendert (ab dem Scan).
      */
-    const karteDa = zustand !== 'eingabe' && !(kompakt && imAnruf);
+    // Das Gespräch im Browser läuft in der Karte (Mitlesetext, Stumm, Auflegen) und bleibt darum auch am Handy sichtbar.
+    const imBrowser = weg === 'browser' && imAnruf;
+    const karteDa = zustand !== 'eingabe' && !(kompakt && imAnruf && !imBrowser);
     useEffect(() => {
-        if (!kompakt || !karteDa || !fokusNachAnruf.current) return;
+        if (!istMobil || !karteDa || !fokusNachAnruf.current) return;
         fokusNachAnruf.current = false;
         const t = setTimeout(() => aktionRef.current?.focus({ preventScroll: true }), 0);
         return () => clearTimeout(t);
-    }, [kompakt, karteDa]);
+    }, [istMobil, karteDa]);
+
+    /*
+     * [28.12.2026] Am Desktop tauscht die Karte beim Start und am Ende ihren ganzen Inhalt. Der Knopf stand unten, das Neue
+     * beginnt oben: Karte unter den Header holen, falls ihre Oberkante nicht im Bild ist, und den Fokus mitnehmen.
+     */
+    const ansichtDesktop = istMobil || zustand === 'eingabe' || vorAnruf ? null : zustand === 'beendet' ? 'ende' : 'laeuft';
+    useEffect(() => {
+        const el = aktionRef.current;
+        if (!ansichtDesktop || !el) return;
+        el.focus({ preventScroll: true });
+        const oben = el.getBoundingClientRect().top;
+        if (oben >= 96 && oben < window.innerHeight * 0.5) return;
+        const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: window.scrollY + oben - 106, behavior: ruhig ? 'auto' : 'smooth' });
+    }, [ansichtDesktop]);
 
     /*
      * [09.11.2026] Warum: AUFTRAG-123 (Z2) — das Telefon wird nie vom Blatt angeschnitten. Mobil (Kompaktmodus) skaliert es
@@ -1298,12 +1394,10 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     useEffect(() => {
         const vorher = zustandVorher.current;
         zustandVorher.current = zustand;
-        if (!kompakt || (vorher === 'scan' && zustand === 'bereit')) return;
+        if ((!kompakt && !mobilEnde) || (vorher === 'scan' && zustand === 'bereit')) return;
         window.scrollTo({ top: 0, behavior: 'instant' });
-    }, [kompakt, zustand]);
+    }, [kompakt, mobilEnde, zustand]);
 
-    // Letzter Fund des Scans (Statuszeile und Scan-Stand im mobilen Formular)
-    const letzterFund = [...schritteAnzeige].reverse().find((s) => s.status !== 'laeuft')?.titel ?? null;
     /* AUFTRAG-100: Statuszeile mobil — oben der Schritt, darunter der letzte Fund bzw. der Anrufstand */
     // AUFTRAG-121 (K2): `fortschritt` («3/8») steht mobil rechts in der Statuszeile statt «Zum Telefon»
     const statusZeile: { kopf: string; text: string; zeichen: 'scan' | 'farbe' | 'puls' | 'welle' | 'ok' | 'fehler'; farbe?: string; fortschritt?: string } | null = (() => {
@@ -1327,14 +1421,13 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
             case 'bereit':
                 return { kopf: 'Scan abgeschlossen', text: wunsch ? BEREIT_ANRUF_FOLGT : `${assistent} ist bereit`, zeichen: 'farbe', farbe: kartenAnzeige?.primaer, fortschritt: `${SCAN_SCHRITTE}/${SCAN_SCHRITTE}` };
             case 'wartend':
-                return { kopf: 'Testanruf', text: 'Wir rufen Sie gleich an …', zeichen: 'puls' };
+                return imBrowser ? { kopf: 'Testgespräch', text: 'Verbindung wird aufgebaut …', zeichen: 'puls' } : { kopf: 'Testanruf', text: 'Wir rufen Sie gleich an …', zeichen: 'puls' };
             case 'waehlt':
                 return { kopf: 'Testanruf', text: 'Ihr Telefon klingelt …', zeichen: 'puls' };
             case 'verbunden':
                 return { kopf: `Verbunden – ${dauerAnzeige(dauerSek)}`, text: `Sie sprechen mit ${assistent}`, zeichen: 'welle' };
             case 'beendet':
-                // AUFTRAG-121 (K4): «Testanruf beendet» (die Statuszeile gibt es nur mobil)
-                return { kopf: 'Testanruf beendet', text: 'Gespräch beendet', zeichen: 'ok' };
+                return { kopf: 'Test beendet', text: 'Gespräch beendet', zeichen: 'ok' };
             case 'fehler':
                 return { kopf: 'Testanruf', text: fehlerTitel(auftrag?.grund), zeichen: 'fehler' };
         }
@@ -1344,27 +1437,14 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     // wenn das Telefon nicht im Bild ist (Besucher scrollt während Scan/Anruf weiter); solange es im Bild ist, erzählt das
     // Telefon. Ganz ausserhalb der Demo bleibt sie weg wie bisher (sicht.buehne). Die Messung muss zum Modus passen
     // (sicht.kompakt, siehe oben). Live-Region unverändert.
-    const statusSichtbar = !!statusZeile && sicht.buehne && !sicht.telefon && sicht.kompakt === kompakt;
+    const statusSichtbar = !!statusZeile && !mobilEnde && !imBrowser && sicht.buehne && !sicht.telefon && sicht.kompakt === kompakt;
 
-    /*
-     * [08.11.2026] Warum: AUFTRAG-120 (Z2) — Schrittführung in der Aktionskarte (nur Desktop, lg:hidden-Zeile entfällt mobil).
-     */
-    const schrittText = vorAnruf ? SCHRITT_FUEHRUNG.nummer : imAnruf ? SCHRITT_FUEHRUNG.laeuft : zustand === 'beendet' || zustand === 'fehler' ? SCHRITT_FUEHRUNG.beendet : null;
     // Art des Blatts (nur mobil, data-blatt)
-    const blattArt = !kompakt ? undefined : zustand === 'beendet' ? 'ende' : zustand === 'fehler' ? 'fehler' : 'formular';
-
-    const schrittZeile = (text: string) => (
-        <p data-ki-demo-schritt="" className="lg:hidden mb-2.5 flex items-start gap-2 text-sm leading-5 font-medium text-text-secondary">
-            <span className="mt-1.5 w-2 h-2 flex-shrink-0 rounded-full bg-primary" aria-hidden="true" />
-            {text}
-        </p>
-    );
-
+    const blattArt = !kompakt ? undefined : zustand === 'fehler' ? 'fehler' : imBrowser ? 'gespraech' : 'formular';
 
     /*
      * [09.11.2026] Warum: AUFTRAG-121 (K3.3) — die Ablauf-Liste («Auftrag angenommen · Ihr Telefon klingelt …») als
-     * eine Funktion. AUFTRAG-122 (S3): nur noch am Desktop unter dem Formular; mobil zeigt während des Anrufs das Telefon
-     * den Stand (die A-121-Ansicht «Anruf läuft» ist entfallen).
+     * eine Funktion. Nur am Desktop und nur während des Testanrufs; mobil zeigt das Telefon den Stand.
      */
     const ablaufListe = () => (
         <ol className="mt-6 space-y-3.5" aria-label="Ablauf des Testanrufs">
@@ -1431,173 +1511,259 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         );
 
     /** Knopf des Formulars: «Jetzt KI-Anruf erhalten»; mit Wunsch wartet er sichtbar auf die Daten (mit «Abbrechen» darunter) */
-    const anrufKnopfUeberschreibung: Partial<PrimaerButton> | undefined = wunsch && vorAnruf ? { text: 'Anruf startet gleich …', symbol: 'spinner', deaktiviert: true } : undefined;
+    const anrufKnopfUeberschreibung: Partial<PrimaerButton> | undefined = !vorAnruf
+        ? undefined
+        : mikrofonFrage
+          ? { text: 'Mikrofon erlauben …', symbol: 'spinner', deaktiviert: true }
+          : wunsch
+            ? { text: wunsch.weg === 'browser' ? 'Gespräch startet gleich …' : 'Anruf startet gleich …', symbol: 'spinner', deaktiviert: true }
+            : weg === 'browser'
+              ? { text: 'Jetzt sprechen', symbol: 'mikrofon' }
+              : undefined;
     const anrufKnopfZustand: Zustand = vorAnruf ? 'bereit' : zustand;
 
-    /** Formular des Testanrufs (Desktop): schon während des Scans bedienbar. */
-    const erkannteAngaben = karte ? [
-        karte.profil.telefon?.trim() && 'Telefon', karte.profil.oeffnungszeiten_text?.trim() && 'Öffnungszeiten',
-        karte.profil.email?.trim() && 'E-Mail', karte.profil.adresse?.trim() && 'Adresse',
-    ].filter(Boolean) : [];
-    const wissensblick = karte && zustand === 'bereit' && !wunsch ? (
-        <Wissensblick profil={karte.profil} />
-    ) : null;
-    const anrufFormular = () => {
-        const gesperrtFeld = !vorAnruf || !!anrufSperre || !!wunsch;
-        const inhalt = (
-            <>
-                                    <h2 id="ki-demo-anruf-titel" className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-                                        {zustand === 'fehler' ? fehlerTitel(auftrag?.grund) : `${kartenAnzeige?.name ?? 'Ihr Assistent'} ruft Sie an`}
-                                    </h2>
-                                    <form onSubmit={starteAnruf} noValidate className="mt-4 space-y-4">
-                    {wissensblick}
-                                        <fieldset disabled={gesperrtFeld} className="min-w-0 space-y-5 disabled:opacity-80">
-                                            <div role="radiogroup" aria-labelledby="ki-demo-sprache-titel">
-                                                <p id="ki-demo-sprache-titel" className="text-sm font-medium text-text-primary mb-2">
-                                                    Sprache
-                                                </p>
-                                                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.45fr)] gap-1 rounded-xl bg-surface p-1 border border-border">
-                                                    {SPRACH_WAHL.map((s) => {
-                                                        const aktiv = sprache === s.wert;
-                                                        return (
-                                                            <label
-                                                                key={s.wert}
-                                                                htmlFor={`ki-demo-sprache-${s.wert}`}
-                                                                className={`flex flex-col items-center justify-center min-h-12 rounded-lg px-1 sm:px-2 text-[0.8125rem] sm:text-sm font-semibold leading-tight whitespace-nowrap transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
-                                                                    aktiv ? 'bg-card text-text-primary shadow-sm ring-1 ring-border' : 'text-text-secondary hover:text-text-primary'
-                                                                } ${!gesperrtFeld ? 'cursor-pointer' : 'cursor-default'}`}
-                                                            >
-                                                                <input
-                                                                    id={`ki-demo-sprache-${s.wert}`}
-                                                                    type="radio"
-                                                                    name="ki-demo-sprache-wahl"
-                                                                    value={s.wert}
-                                                                    checked={aktiv}
-                                                                    onChange={() => setSprache(s.wert)}
-                                                                    aria-label={sprachName(s)}
-                                                                    className="sr-only"
-                                                                />
-                                                                {s.text}
-                                                                {s.zusatz && <span className="text-[0.6875rem] sm:text-xs font-medium text-text-secondary">{s.zusatz}</span>}
-                                                            </label>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-    
-                                            <div>
-                                                <label htmlFor="ki-demo-nummer" className="block text-sm font-medium text-text-primary mb-2">
-                                                    Ihre Telefonnummer
-                                                </label>
-                                                <div className={`${styles.feld} flex rounded-xl border border-border bg-background overflow-hidden`}>
-                                                    <label htmlFor="ki-demo-vorwahl" className="sr-only">
-                                                        Vorwahl
-                                                    </label>
-                                                    <select
-                                                        id="ki-demo-vorwahl"
-                                                        value={vorwahl}
-                                                        onChange={(e) => { setVorwahl(e.target.value as '+41' | '+423'); setEinwilligung(false); }}
-                                                        className="h-12 pl-3 pr-1 bg-surface text-text-primary border-r border-border text-base focus:outline-none"
-                                                    >
-                                                        <option value="+41">+41</option>
-                                                        <option value="+423">+423</option>
-                                                    </select>
-                                                    <input
-                                                        id="ki-demo-nummer"
-                                                        type="tel"
-                                                        inputMode="tel"
-                                                        autoComplete="tel-national"
-                                                        value={nummer}
-                                                        onChange={(e) => { setNummer(e.target.value); setEinwilligung(false); }}
-                                                        placeholder="79 123 45 67"
-                                                        aria-describedby="ki-demo-nummer-hinweis"
-                                                        className="flex-1 min-w-0 h-12 px-3 bg-transparent text-text-primary text-base placeholder:text-text-secondary/70 focus:outline-none"
-                                                    />
-                                                </div>
-                                                <p id="ki-demo-nummer-hinweis" className="mt-2 text-xs text-text-secondary">
-                                                    Der Anruf kommt von {ANRUF_VON}.
-                                                </p>
-                                            </div>
-    
-                                            {/* Honigtopf: für Menschen unsichtbar */}
-                                            <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                                                <label htmlFor="ki-demo-web">Website-Kontakt</label>
-                                                <input id="ki-demo-web" type="text" tabIndex={-1} autoComplete="off" value={honigtopf} onChange={(e) => setHonigtopf(e.target.value)} />
-                                            </div>
-    
-                                            <label htmlFor="ki-demo-einwilligung" className="flex items-start gap-3 text-sm text-text-secondary cursor-pointer">
-                                                <input
-                                                    id="ki-demo-einwilligung"
-                                                    type="checkbox"
-                                                    aria-labelledby="ki-demo-einwilligung-text"
-                                                    checked={einwilligung}
-                                                    onChange={(e) => setEinwilligung(e.target.checked)}
-                                                    className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[var(--primary)]"
-                                                />
-                                                <span id="ki-demo-einwilligung-text">
-                                                    Das ist meine Nummer. Ich stimme dem Testanruf mit Transkript und Zusammenfassung zu.{' '}
-                                                    <Link href="/datenschutz#testanruf-ki-telefonassistent" className="underline underline-offset-2 text-text-primary hover:no-underline" target="_blank">
-                                                        Datenschutzhinweise
-                                                    </Link>.
-                                                </span>
-                                            </label>
-                                        </fieldset>
-    
-                                        {vorAnruf && !anrufSperre && anrufSicherheitsBlock()}
-
-                                        {(anrufSperre ?? formFehler) && vorAnruf && (
-                                            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-300">
-                                                {anrufSperre ?? formFehler}
-                                            </p>
-                                        )}
-                                        {zustand === 'fehler' && (
-                                            <p role="alert" className="rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-200">
-                                                {fehlerMeldung(auftrag?.grund).text}{' '}
-                                                <a href="tel:+41522221818" className="font-semibold underline whitespace-nowrap">
-                                                    052 222 18 18
-                                                </a>
-                                                .
-                                            </p>
-                                        )}
-    
-                                        {/* Derselbe Button wechselt Text, Symbol und Farbe je Zustand */}
-                                        {wunsch && vorAnruf && (
-                                            <p role="status" className="text-sm text-text-secondary">
-                                                {HINWEIS.wartetAufDaten}{' '}
-                                                <button type="button" onClick={wunschAbbrechen} className="font-semibold text-text-primary underline underline-offset-2 hover:no-underline">
-                                                    Abbrechen
-                                                </button>
-                                            </p>
-                                        )}
-                                        <PrimaerKnopf
-                                            zustand={anrufKnopfZustand}
-                                            name={kartenAnzeige?.name ?? 'Ihr Assistent'}
-                                            type={vorAnruf ? 'submit' : 'button'}
-                                            onClick={zustand === 'fehler' ? nochmals : undefined}
-                                            id="ki-demo-anruf-knopf"
-                                            zweizeilig
-                                            gesperrt={vorAnruf && !!anrufSperre}
-                                            ueberschreibung={anrufKnopfUeberschreibung}
-                                        />
-                                    </form>
-    
-                                    {/* AUFTRAG-121 (K3.2)/AUFTRAG-122 (S3): die Ablauf-Liste steht nur am Desktop (mobil zeigt das Telefon den Anruf) */}
-                                    {ablaufListe()}
-                                    {zustand === 'verbunden' && (
-                                        <span className="sr-only" aria-label={`Gesprächsdauer ${dauerAnzeige(dauerSek)}`}>
-                                            {dauerAnzeige(dauerSek)}
-                                        </span>
-                                    )}
-                                </>
+    /** «Wissen prüfen», während des Scans am selben Platz der Fortschritt (gleiche Höhe, kein Sprung) */
+    const wissenZeile = () =>
+        karte ? (
+            <Wissensblick profil={karte.profil} />
+        ) : (
+            <div data-ki-demo-scanstand="" className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm">
+                <Loader2 className="size-5 shrink-0 text-primary motion-safe:animate-spin" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate font-semibold text-text-primary">Website wird gelesen …</span>
+                <span className="shrink-0 text-xs text-text-secondary tabular-nums">{statusZeile?.fortschritt}</span>
+            </div>
         );
-        return inhalt;
-    };
 
-    /*
-     * [09.11.2026] Warum: AUFTRAG-121 (K3) — Ansicht «Ende» der Aktionskarte im Kompaktmodus (nur Handy).
-     * AUFTRAG-122 (S3): die A-121-Ansichten «Vorbereitung» (Vollscan) und «Anruf läuft» sind entfallen — in diesen
-     * passiven Phasen ist mobil keine Karte gerendert, das Telefon (Bühne) zeigt Scan-Schritte bzw. den Anruf.
-     */
+    const feldGesperrt = !vorAnruf || !!anrufSperre || !!wunsch || mikrofonFrage;
+
+    /** «Anruf erhalten» oder «Im Browser sprechen» (nur mit Schalter; ohne ihn gibt es allein den Testanruf) */
+    const wegWahl = () =>
+        BROWSER_STIMME_AKTIV ? (
+            <div role="radiogroup" aria-label="So testen Sie" data-ki-demo-weg={weg} className="flex gap-1 rounded-xl bg-surface p-1 ring-1 ring-inset ring-border">
+                {WEGE.map(({ wert, text, icon: Icon }) => (
+                    <label
+                        key={wert}
+                        className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1.5 text-[0.8125rem] font-semibold leading-tight transition-colors min-[400px]:text-sm lg:flex-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+                            weg === wert ? 'bg-card text-text-primary shadow-sm ring-1 ring-border' : 'text-text-secondary hover:text-text-primary'
+                        } ${feldGesperrt ? 'cursor-default' : 'cursor-pointer'}`}
+                    >
+                        <input
+                            type="radio"
+                            name="ki-demo-weg"
+                            value={wert}
+                            checked={weg === wert}
+                            onChange={() => {
+                                setWeg(wert);
+                                // Die Einwilligung gilt für genau einen Weg
+                                setEinwilligung(false);
+                                setFormFehler(null);
+                            }}
+                            className="sr-only"
+                        />
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                        {text}
+                    </label>
+                ))}
+            </div>
+        ) : null;
+
+    /** Beim Gespräch im Browser am Platz der Telefonnummer (gleiche Höhe) */
+    const mikrofonHinweis = (
+        <div data-ki-demo-mikrofon="">
+            <div className="flex h-[50px] items-center gap-2.5 rounded-xl border border-border bg-surface px-3 text-sm font-medium text-text-primary">
+                <Mic className="size-5 shrink-0 text-primary-hover dark:text-primary" aria-hidden="true" />
+                Ihr Browser fragt nach dem Mikrofon.
+            </div>
+            <p className="mt-2 text-xs text-text-secondary">Kopfhörer verhindern ein Echo.</p>
+        </div>
+    );
+
+    const einwilligungsText =
+        weg === 'browser' ? 'Ich stimme dem Testgespräch mit Transkript und Zusammenfassung zu.' : 'Das ist meine Nummer. Ich stimme dem Testanruf mit Transkript und Zusammenfassung zu.';
+    const einwilligungsFeld = (klasse = '') => (
+        <label htmlFor="ki-demo-einwilligung" className={`flex cursor-pointer items-start gap-3 text-sm text-text-secondary ${klasse}`}>
+            <input
+                id="ki-demo-einwilligung"
+                type="checkbox"
+                aria-labelledby="ki-demo-einwilligung-text"
+                checked={einwilligung}
+                onChange={(e) => {
+                    setEinwilligung(e.target.checked);
+                    setFormFehler(null);
+                }}
+                className="mt-0.5 h-5 w-5 flex-shrink-0 rounded accent-[var(--primary)]"
+            />
+            {/* zwei Zeilen Platz: der Knopf darunter bleibt beim Wechsel des Wegs stehen */}
+            <span id="ki-demo-einwilligung-text" className="lg:min-h-10">
+                {einwilligungsText}{' '}
+                <Link href="/datenschutz#testanruf-ki-telefonassistent" className="text-text-primary underline underline-offset-2 hover:no-underline" target="_blank">
+                    Datenschutzhinweise
+                </Link>.
+            </span>
+        </label>
+    );
+
+    /** Honigtopf: für Menschen unsichtbar */
+    const honigtopfFeld = (
+        <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label htmlFor="ki-demo-web">Website-Kontakt</label>
+            <input id="ki-demo-web" type="text" tabIndex={-1} autoComplete="off" value={honigtopf} onChange={(e) => setHonigtopf(e.target.value)} />
+        </div>
+    );
+
+    const wartetHinweis = (klasse: string) =>
+        wunsch && vorAnruf ? (
+            <p role="status" className={`text-sm text-text-secondary ${klasse}`}>
+                {wunsch.weg === 'browser' ? HINWEIS.gespraechWartet : HINWEIS.wartetAufDaten}{' '}
+                <button type="button" onClick={wunschAbbrechen} className="inline-flex min-h-[44px] items-center font-semibold text-text-primary underline underline-offset-2 hover:no-underline lg:min-h-0">
+                    Abbrechen
+                </button>
+            </p>
+        ) : null;
+
+    const nummerFeld = (hinweisKlasse: string) => (
+        <>
+            <div className={`${styles.feld} flex overflow-hidden rounded-xl border border-border bg-background`}>
+                <label htmlFor="ki-demo-vorwahl" className="sr-only">
+                    Vorwahl
+                </label>
+                <select
+                    id="ki-demo-vorwahl"
+                    value={vorwahl}
+                    onChange={(e) => { setVorwahl(e.target.value as '+41' | '+423'); setEinwilligung(false); }}
+                    className="h-[48px] border-r border-border bg-surface pl-3 pr-1 text-base text-text-primary focus:outline-none"
+                >
+                    <option value="+41">+41</option>
+                    <option value="+423">+423</option>
+                </select>
+                <input
+                    id="ki-demo-nummer"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    value={nummer}
+                    onChange={(e) => { setNummer(e.target.value); setEinwilligung(false); }}
+                    placeholder="79 123 45 67"
+                    aria-describedby="ki-demo-nummer-hinweis"
+                    className="h-[48px] min-w-0 flex-1 bg-transparent px-3 text-base text-text-primary placeholder:text-text-secondary/70 focus:outline-none"
+                />
+            </div>
+            <p id="ki-demo-nummer-hinweis" data-blatt-hilfe="" className={`text-text-secondary ${hinweisKlasse}`}>
+                Der Anruf kommt von {ANRUF_VON}.
+            </p>
+        </>
+    );
+
+    /** Aufgaben, Wissen und Test in einer Karte (Desktop): schon während des Scans bedienbar. */
+    const anrufFormular = () => (
+        <form onSubmit={starteAnruf} noValidate>
+            <div className="flex items-baseline justify-between gap-4">
+                <h2 id="ki-demo-anruf-titel" className="text-2xl font-bold tracking-tight text-text-primary">
+                    {BEREIT_TEXT.aufgabenTitel(kartenAnzeige?.name ?? '')}
+                </h2>
+                <span className="flex-shrink-0 text-sm text-text-secondary tabular-nums">{auswahlText(wahl.ids.length)}</span>
+            </div>
+            <div className="mt-4">
+                <AufgabenWahl art="karten" titel={BEREIT_TEXT.aufgabenTitel(kartenAnzeige?.name ?? '')} gewaehlt={wahl.ids} onWahl={(ids) => setWahl({ ids, eigen: true })} gesperrt={feldGesperrt} />
+            </div>
+            <div className="mt-2">{wissenZeile()}</div>
+
+            <h3 className="mt-7 border-t border-border pt-6 text-xl font-bold tracking-tight text-text-primary">Jetzt testen</h3>
+            <fieldset disabled={feldGesperrt} className="mt-4 min-w-0 space-y-5 disabled:opacity-80">
+                {wegWahl()}
+                <div className="grid gap-5 xl:grid-cols-2">
+                    <div>
+                        {weg === 'telefon' ? (
+                            <>
+                                <label htmlFor="ki-demo-nummer" className="mb-2 block text-sm font-medium text-text-primary">
+                                    Ihre Telefonnummer
+                                </label>
+                                {nummerFeld('mt-2 text-xs')}
+                            </>
+                        ) : (
+                            <>
+                                <p className="mb-2 text-sm font-medium text-text-primary">Ihr Mikrofon</p>
+                                {mikrofonHinweis}
+                            </>
+                        )}
+                    </div>
+                    <div role="radiogroup" aria-labelledby="ki-demo-sprache-titel">
+                        <p id="ki-demo-sprache-titel" className="mb-2 text-sm font-medium text-text-primary">
+                            Sprache
+                        </p>
+                        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)] gap-1 rounded-xl border border-border bg-surface p-1">
+                            {SPRACH_WAHL.map((s) => {
+                                const aktiv = sprache === s.wert;
+                                return (
+                                    <label
+                                        key={s.wert}
+                                        htmlFor={`ki-demo-sprache-${s.wert}`}
+                                        className={`flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-lg px-1 text-[0.8125rem] font-semibold leading-tight transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+                                            aktiv ? 'bg-card text-text-primary shadow-sm ring-1 ring-border' : 'text-text-secondary hover:text-text-primary'
+                                        } ${!feldGesperrt ? 'cursor-pointer' : 'cursor-default'}`}
+                                    >
+                                        <input
+                                            id={`ki-demo-sprache-${s.wert}`}
+                                            type="radio"
+                                            name="ki-demo-sprache-wahl"
+                                            value={s.wert}
+                                            checked={aktiv}
+                                            onChange={() => setSprache(s.wert)}
+                                            aria-label={sprachName(s)}
+                                            className="sr-only"
+                                        />
+                                        {s.text}
+                                        {s.zusatz && <span className="text-[0.6875rem] font-medium text-text-secondary">{s.zusatz}</span>}
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+                {honigtopfFeld}
+                {einwilligungsFeld()}
+            </fieldset>
+
+            {!anrufSperre && anrufSicherheitsBlock('mt-3 empty:mt-0')}
+            {(anrufSperre ?? formFehler) && (
+                <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">
+                    {anrufSperre ?? formFehler}
+                </p>
+            )}
+            {wartetHinweis('mt-3')}
+            <div className="mt-5">
+                <PrimaerKnopf zustand={anrufKnopfZustand} name={kartenAnzeige?.name ?? 'Ihr Assistent'} type="submit" id="ki-demo-anruf-knopf" gesperrt={!!anrufSperre} ueberschreibung={anrufKnopfUeberschreibung} />
+            </div>
+        </form>
+    );
+
+    /** Testanruf läuft oder kam nicht zustande (Desktop): nur der Stand, ohne die Eingaben von vorher */
+    const anrufStand = () => (
+        <>
+            <h2 id="ki-demo-anruf-titel" className="text-2xl font-bold tracking-tight text-text-primary">
+                {zustand === 'fehler' ? fehlerTitel(auftrag?.grund) : `${kartenAnzeige?.name ?? 'Ihr Assistent'} ruft Sie an`}
+            </h2>
+            {ablaufListe()}
+            {zustand === 'fehler' && (
+                <p role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+                    {fehlerMeldung(auftrag?.grund).text}{' '}
+                    <a href="tel:+41522221818" className="whitespace-nowrap font-semibold underline">
+                        052 222 18 18
+                    </a>
+                    .
+                </p>
+            )}
+            <div className="mt-6">
+                <PrimaerKnopf zustand={zustand} name={kartenAnzeige?.name ?? 'Ihr Assistent'} type="button" onClick={zustand === 'fehler' ? nochmals : undefined} id="ki-demo-anruf-knopf" />
+            </div>
+            {zustand === 'verbunden' && (
+                <span className="sr-only" aria-label={`Gesprächsdauer ${dauerAnzeige(dauerSek)}`}>
+                    {dauerAnzeige(dauerSek)}
+                </span>
+            )}
+        </>
+    );
+
     /*
      * Formular (mobil), schon während des Scans bedienbar. Reihenfolge: Titel T5, Nummer mit «Der Anruf kommt von …» (Hilfszeile), Sprachwahl
      * einzeilig (nur «Deutsch | English | Schweizerdeutsch», bei Schweizerdeutsch darunter T6), Einwilligung (wortgleich),
@@ -1607,65 +1773,26 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const kompaktFormular = () => (
         <form onSubmit={starteAnruf} noValidate data-ki-demo-formular="" className="flex min-h-0 flex-1 flex-col">
             <h2 id="ki-demo-anruf-titel" tabIndex={-1} className={`flex-shrink-0 ${BLATT_TITEL}`}>
-                {BEREIT_TEXT.formTitel(kartenAnzeige?.name ?? '')}
+                {weg === 'browser' ? BEREIT_TEXT.browserTitel(kartenAnzeige?.name ?? '') : BEREIT_TEXT.formTitel(kartenAnzeige?.name ?? '')}
             </h2>
             <div data-blatt-scroll="" className="-mx-1 mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
-                {wissensblick && <div className="mb-3">
-                    <div className={styles.fundMobil}>
-                        <p className="truncate font-semibold text-text-primary">{firma}</p>
-                        <p className="mt-0.5 text-sm leading-snug text-text-secondary">{erkannteAngaben.length ? 'Erkannt: ' + erkannteAngaben.join(' · ') : 'Die Angaben zum Betrieb können Sie ergänzen.'}</p>
-                    </div>
-                    {wissensblick}
-                </div>}
-                {/* Scan-Stand am Platz der späteren Angaben (gleiche Höhe): beim Wechsel auf «bereit» bleiben die Felder stehen */}
-                {zustand === 'scan' && statusZeile && (
-                    <div data-ki-demo-scanstand="" className="mb-3">
-                        <div className={styles.fundMobil}>
-                            <p className="truncate font-semibold text-text-primary">{host || eingabe}</p>
-                            <p className="mt-0.5 truncate text-sm leading-snug text-text-secondary">{letzterFund ?? 'Ihre Nummer können Sie schon eingeben.'}</p>
-                        </div>
-                        <div className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm">
-                            <Loader2 className="size-5 shrink-0 text-primary motion-safe:animate-spin" aria-hidden="true" />
-                            <span className="min-w-0 flex-1 truncate font-semibold text-text-primary">Website wird gelesen …</span>
-                            <span className="shrink-0 text-xs text-text-secondary tabular-nums">{statusZeile.fortschritt}</span>
-                        </div>
-                    </div>
-                )}
-                <fieldset disabled={!vorAnruf || !!anrufSperre || !!wunsch} className="min-w-0 disabled:opacity-80">
-                    <div>
-                        <label htmlFor="ki-demo-nummer" className="sr-only">
-                            Ihre Telefonnummer
-                        </label>
-                        <div className={`${styles.feld} flex rounded-xl border border-border bg-background overflow-hidden`}>
-                            <label htmlFor="ki-demo-vorwahl" className="sr-only">
-                                Vorwahl
+                <div className="space-y-2">
+                    {wissenZeile()}
+                    <AufgabenWahl art="zeile" titel={BEREIT_TEXT.aufgabenTitel(kartenAnzeige?.name ?? '')} gewaehlt={wahl.ids} onWahl={(ids) => setWahl({ ids, eigen: true })} gesperrt={feldGesperrt} />
+                </div>
+                <fieldset disabled={feldGesperrt} className="mt-3 min-w-0 space-y-3 disabled:opacity-80">
+                    {wegWahl()}
+                    {weg === 'telefon' ? (
+                        <div>
+                            <label htmlFor="ki-demo-nummer" className="sr-only">
+                                Ihre Telefonnummer
                             </label>
-                            <select
-                                id="ki-demo-vorwahl"
-                                value={vorwahl}
-                                onChange={(e) => { setVorwahl(e.target.value as '+41' | '+423'); setEinwilligung(false); }}
-                                className="h-[48px] pl-3 pr-1 bg-surface text-text-primary border-r border-border text-base focus:outline-none"
-                            >
-                                <option value="+41">+41</option>
-                                <option value="+423">+423</option>
-                            </select>
-                            <input
-                                id="ki-demo-nummer"
-                                type="tel"
-                                inputMode="tel"
-                                autoComplete="tel-national"
-                                value={nummer}
-                                onChange={(e) => { setNummer(e.target.value); setEinwilligung(false); }}
-                                placeholder="79 123 45 67"
-                                aria-describedby="ki-demo-nummer-hinweis"
-                                className="flex-1 min-w-0 h-[48px] px-3 bg-transparent text-text-primary text-base placeholder:text-text-secondary/70 focus:outline-none"
-                            />
+                            {nummerFeld('mt-1 text-sm')}
                         </div>
-                        <p id="ki-demo-nummer-hinweis" data-blatt-hilfe="" className="mt-1 text-sm text-text-secondary">
-                            Der Anruf kommt von {ANRUF_VON}.
-                        </p>
-                    </div>
-                    <div role="radiogroup" aria-labelledby="ki-demo-sprache-titel" className="mt-4">
+                    ) : (
+                        mikrofonHinweis
+                    )}
+                    <div role="radiogroup" aria-labelledby="ki-demo-sprache-titel">
                         <p id="ki-demo-sprache-titel" className="sr-only">
                             Sprache
                         </p>
@@ -1708,208 +1835,65 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                             </p>
                         )}
                     </div>
-                    {/* Honigtopf: für Menschen unsichtbar */}
-                    <div className="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                        <label htmlFor="ki-demo-web">Website-Kontakt</label>
-                        <input id="ki-demo-web" type="text" tabIndex={-1} autoComplete="off" value={honigtopf} onChange={(e) => setHonigtopf(e.target.value)} />
-                    </div>
-                    <label htmlFor="ki-demo-einwilligung" className="mt-3 flex cursor-pointer items-start gap-3 text-sm text-text-secondary">
-                        <input
-                            id="ki-demo-einwilligung"
-                            type="checkbox"
-                            aria-labelledby="ki-demo-einwilligung-text"
-                            checked={einwilligung}
-                            onChange={(e) => setEinwilligung(e.target.checked)}
-                            className="mt-0.5 w-5 h-5 flex-shrink-0 rounded accent-[var(--primary)]"
-                        />
-                        <span id="ki-demo-einwilligung-text">
-                            Das ist meine Nummer. Ich stimme dem Testanruf mit Transkript und Zusammenfassung zu.{' '}
-                            <Link href="/datenschutz#testanruf-ki-telefonassistent" className="underline underline-offset-2 text-text-primary hover:no-underline" target="_blank">
-                                Datenschutzhinweise
-                            </Link>.
-                        </span>
-                    </label>
+                    {honigtopfFeld}
+                    {einwilligungsFeld()}
                 </fieldset>
-                {vorAnruf && !anrufSperre && anrufSicherheitsBlock('mt-2')}
+                {!anrufSperre && anrufSicherheitsBlock('mt-2 empty:mt-0')}
             </div>
-            {(anrufSperre ?? formFehler) && vorAnruf && (
+            {(anrufSperre ?? formFehler) && (
                 <p role="alert" className="mt-2 flex-shrink-0 text-sm font-medium text-red-700 dark:text-red-300">
                     {anrufSperre ?? formFehler}
                 </p>
             )}
-            {wunsch && vorAnruf && (
-                <p role="status" className="mt-2 flex-shrink-0 text-sm text-text-secondary">
-                    {HINWEIS.wartetAufDaten}{' '}
-                    <button type="button" onClick={wunschAbbrechen} className="inline-flex min-h-[44px] items-center font-semibold text-text-primary underline underline-offset-2 hover:no-underline">
-                        Abbrechen
-                    </button>
-                </p>
-            )}
-            <div className="mt-4 flex-shrink-0">
+            {wartetHinweis('mt-2 flex-shrink-0')}
+            <div className="mt-3 flex-shrink-0">
                 <PrimaerKnopf
                     zustand={anrufKnopfZustand}
                     name={kartenAnzeige?.name ?? 'Ihr Assistent'}
                     type="submit"
                     id="ki-demo-anruf-knopf"
                     haupt
-                    gesperrt={vorAnruf && !!anrufSperre}
+                    gesperrt={!!anrufSperre}
                     ueberschreibung={anrufKnopfUeberschreibung}
                 />
             </div>
         </form>
     );
 
-    /** K3.4: Anruf beendet — Zusammenfassung (acht Zeilen, «Mehr anzeigen»), Nochmals testen + Angebot anfragen; Fehlerfall */
-    const kompaktEnde = () => {
-        const gescheitert = zustand === 'fehler';
-        /*
-         * [09.11.2026] Warum: AUFTRAG-123b (N4) — Z3-Regel «eine Haupthandlung, höchstens ein Textlink», untereinander. Vorher
-         * standen zwei gleich gewichtete Knöpfe nebeneinander und brachen bei 360–390 px zweizeilig um (A-123 O7). Ende:
-         * «Angebot anfragen» (Dunkelgrün #1f7a35 wie Bestand, ≥ 4,5:1 hell und dunkel) + Textlink «Nochmals testen»; Fehler:
-         * «Nochmals versuchen» (Markengrün wie die übrigen Haupthandlungen) + Textlink «Angebot anfragen». IDs, Hash-Link als
-         * natives <a>, sessionStorage-Vorbelegung und Handler unverändert.
-         */
-        const anfrageVorbelegen = () => {
-            anfrageFirmaMerken(karte?.profil.firma);
-        };
-        return (
-            <div data-ki-demo-ende={gescheitert ? 'fehler' : 'beendet'} className="flex min-h-0 flex-1 flex-col">
-                {/* [09.11.2026] Warum: AUFTRAG-123 (Z7) — Dauer rechts in der Titelzeile statt als eigene Zeile; Abstände nach Z3 */}
-                <div className="flex flex-shrink-0 items-baseline justify-between gap-3">
-                    <h2 id="ki-demo-anruf-titel" className={BLATT_TITEL}>
-                        {gescheitert ? 'Der Anruf hat nicht geklappt' : 'Ihre Zusammenfassung'}
-                    </h2>
-                    {!gescheitert && auftrag?.dauer_s !== null && auftrag?.dauer_s !== undefined && (
-                        <span data-ki-demo-dauer="" className="flex-shrink-0 text-sm text-text-secondary tabular-nums">
-                            {dauerAnzeige(auftrag.dauer_s)} Min.
-                        </span>
-                    )}
-                </div>
-                {gescheitert ? (
-                    <p data-blatt-hilfe="" className="mt-1 flex-shrink-0 text-sm text-text-secondary">
-                        {fehlerGrundText(auftrag?.grund)}
-                    </p>
-                ) : (
-                    // AUFTRAG-123 (Z7): höchstens sechs Zeilen; nach «Mehr anzeigen» scrollt nur dieser Kasten, die Knöpfe bleiben im Bild.
-                    // [09.11.2026] Warum: AUFTRAG-123c (N6) — im Füllmodus (Telefon aus) ohne Zeilenbegrenzung und ohne «Mehr anzeigen» (CSS
-                    // an data-fuellen): der Kasten nimmt den freien Platz bis zur Haupthandlung (nicht darüber hinaus, ist der Text kürzer,
-                    // ist er so hoch wie der Text) und scrollt bei längerem Text allein, mit Schattenrand unten (zfKastenRef, data-ueberlauf)
-                    <div ref={zfKastenRef} data-blatt-scroll="" data-ki-demo-zf-kasten="" className={`${styles.zfKasten} mt-4 min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-border p-4`}>
-                        <p ref={zfRef} data-ki-demo-zusammenfassung="" className={`text-[0.9375rem] text-text-primary leading-relaxed ${mehrOffen ? '' : 'line-clamp-6'}`}>
-                            {zusammenfassungText(auftrag?.zusammenfassung, !!auftrag?.zusammenfassungFolgt)}
-                        </p>
-                        {zfLang && !mehrOffen && (
-                            <button
-                                type="button"
-                                id="ki-demo-mehr"
-                                data-blatt-mehr=""
-                                onClick={() => setMehrOffen(true)}
-                                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-text-primary underline underline-offset-2 hover:no-underline"
-                            >
-                                Mehr anzeigen
-                            </button>
-                        )}
-                        <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-text-secondary">{NACH_GESPRAECH}</p>
-                    </div>
-                )}
-                {gescheitert ? (
-                    <div className="mt-auto flex-shrink-0 pt-4">
-                        <button
-                            type="button"
-                            id="ki-demo-nochmals-testen"
-                            data-blatt-haupt=""
-                            onClick={nochmals}
-                            className={`${styles.knopf} ${KNOPF_BASIS} bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary-hover`}
-                        >
-                            <RotateCcw className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                            Nochmals versuchen
-                        </button>
-                        {/* natives <a> wegen des Hashs; Firma wie beim Desktop-Link (AUFTRAG-114) im Formular vorbelegt */}
-                        <a href={`#${ANFRAGE_ID}`} onClick={anfrageVorbelegen} data-ki-demo-anfrage="" data-blatt-link="" className={BLATT_LINK}>
-                            Angebot anfragen
-                        </a>
-                    </div>
-                ) : (
-                    <div className="mt-auto flex-shrink-0 pt-4">
-                        {/* Haupthandlung: «Kostenlos registrieren» (Portal, ohne Kundendaten im Link). Dunkelgrün wie der
-                            Knopf «verbunden» (Bestand): Weiss auf bg-primary erreicht nur 3,7:1 (hell) bzw. 2,8:1 (dunkel), hier ≥ 4.5:1 */}
-                        {REGISTRIERUNG_AKTIV ? (
-                            <a
-                                href={REGISTRIEREN_HREF}
-                                data-ki-demo-registrieren=""
-                                data-blatt-haupt=""
-                                className={`${styles.knopf} ${KNOPF_BASIS} bg-[#1f7a35] text-white shadow-lg shadow-[#1f7a35]/30 hover:bg-[#1a6a2e]`}
-                            >
-                                {REGISTRIEREN_TEXT}
-                                <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                            </a>
-                        ) : (
-                            /* Schalter aus: «Angebot anfragen» (#anfrage) ist die Haupthandlung, nie doppelt als Textlink */
-                            <a
-                                href={`#${ANFRAGE_ID}`}
-                                onClick={anfrageVorbelegen}
-                                data-ki-demo-anfrage=""
-                                data-blatt-haupt=""
-                                className={`${styles.knopf} ${KNOPF_BASIS} bg-[#1f7a35] text-white shadow-lg shadow-[#1f7a35]/30 hover:bg-[#1a6a2e]`}
-                            >
-                                Angebot anfragen
-                                <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                            </a>
-                        )}
-                        <div className="flex flex-wrap items-center justify-center gap-x-2">
-                            {REGISTRIERUNG_AKTIV && (
-                                /* natives <a> wegen des Hashs; Firma wie beim Desktop-Link (AUFTRAG-114) im Formular vorbelegt */
-                                <a href={`#${ANFRAGE_ID}`} onClick={anfrageVorbelegen} data-ki-demo-anfrage="" data-blatt-link="" className={BLATT_LINK}>
-                                    Angebot anfragen
-                                </a>
-                            )}
-                            <button type="button" id="ki-demo-nochmals-testen" data-blatt-link="" onClick={andereWebsite} className={BLATT_LINK}>
-                                Nochmals testen
-                            </button>
-                        </div>
-                    </div>
-                )}
+    /** Blatt, wenn der Testanruf nicht zustande kam (mobil): eine Haupthandlung, ein Textlink */
+    const kompaktFehler = () => (
+        <div data-ki-demo-ende="fehler" className="flex min-h-0 flex-1 flex-col">
+            <h2 id="ki-demo-anruf-titel" className={`flex-shrink-0 ${BLATT_TITEL}`}>
+                Der Anruf hat nicht geklappt
+            </h2>
+            <p data-blatt-hilfe="" className="mt-1 flex-shrink-0 text-sm text-text-secondary">
+                {fehlerGrundText(auftrag?.grund)}
+            </p>
+            <div className="mt-auto flex-shrink-0 pt-4">
+                <button
+                    type="button"
+                    id="ki-demo-nochmals-testen"
+                    data-blatt-haupt=""
+                    onClick={nochmals}
+                    className={`${styles.knopf} ${KNOPF_BASIS} bg-primary text-white shadow-lg shadow-primary/25 hover:bg-primary-hover`}
+                >
+                    <RotateCcw className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                    Nochmals versuchen
+                </button>
+                {/* natives <a> wegen des Hashs; Firma wird im Formular vorbelegt */}
+                <a href={`#${ANFRAGE_ID}`} onClick={() => anfrageFirmaMerken(karte?.profil.firma)} data-ki-demo-anfrage="" data-blatt-link="" className={BLATT_LINK}>
+                    Angebot anfragen
+                </a>
             </div>
-        );
-    };
-    // K3.4: gemessen, ob der gekürzte Absatz mehr Zeilen hätte («Mehr anzeigen» nur dann; AUFTRAG-123 Z7: sechs statt acht)
-    const zfText = kompakt && zustand === 'beendet' ? (auftrag?.zusammenfassung ?? '') : null;
-    useLayoutEffect(() => {
-        const el = zfRef.current;
-        if (zfText === null || !el || mehrOffen) return;
-        // [09.11.2026] Warum: AUFTRAG-123c (N6) — an sechs Zeilenhöhen gemessen statt an der gekürzten Höhe: im Füllmodus ist die
-        // Zeilenbegrenzung aus (CSS), das Ergebnis muss trotzdem dasselbe sein (natürliche Blatthöhe mit «Mehr anzeigen», s. N6)
-        const zeile = parseFloat(getComputedStyle(el).lineHeight);
-        setZfLang(el.scrollHeight > (Number.isFinite(zeile) ? zeile * 6 : el.clientHeight) + 1);
-    }, [zfText, mehrOffen]);
-    /*
-     * [09.11.2026] Warum: AUFTRAG-123c (N6) — Schattenrand unten am Zusammenfassungs-Kasten (wie Trefferliste/.blattRest), genau
-     * dann, wenn im Füllmodus noch Text unter dem Rand liegt (und nicht ans Ende gescrollt). Ohne Füllung (Tablet) wie bisher ohne.
-     */
-    useEffect(() => {
-        const el = zfKastenRef.current;
-        if (!kompakt || zustand !== 'beendet' || !el) return;
-        const pruefen = () => {
-            const fuellt = aktionRef.current?.getAttribute('data-fuellen') === 'true';
-            el.setAttribute('data-ueberlauf', fuellt && el.scrollHeight - el.clientHeight - el.scrollTop > 2 ? 'true' : 'false');
-        };
-        pruefen();
-        el.addEventListener('scroll', pruefen, { passive: true });
-        const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(pruefen);
-        ro?.observe(el);
-        if (el.firstElementChild) ro?.observe(el.firstElementChild);
-        return () => {
-            el.removeEventListener('scroll', pruefen);
-            ro?.disconnect();
-        };
-    }, [kompakt, zustand]);
+        </div>
+    );
 
     return (
-        <div className={styles.buehne} data-demo-phase={zustand} data-wissen="faq-3" data-sprachweg="ia" ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined}>
+        <div className={styles.buehne} data-demo-phase={zustand} data-wissen="faq-3" data-sprachweg="ia" ref={buehneRef} data-kompakt={kompakt ? 'true' : undefined} data-ende={mobilEnde ? 'true' : undefined}>
             <div className={styles.intro}>{children}</div>
 
             {/* AUFTRAG-121 (K1): mobil ab dem Scan statt Hero und Konsole eine Zeile (44 px): Website und «Ändern» */}
-            {kompakt && (
+            {(kompakt || mobilEnde) && (
                 <div className={`${styles.kompaktZeile} flex items-center gap-2.5 rounded-2xl bg-card pl-4 pr-1 ring-1 ring-border shadow-sm`} data-ki-demo-kompakt="">
                     <Globe className="w-4 h-4 flex-shrink-0 text-text-secondary" aria-hidden="true" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary" data-host="">
@@ -2018,12 +2002,17 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 <p id="ki-demo-vertrauen" className="mt-4 text-sm text-text-secondary">
                     Kostenlos · Ohne Anmeldung · Keine Werbeanrufe
                 </p>
-                {/* Direkter Weg ins Portal, von der Demo aus immer sichtbar (ohne Kundendaten im Link); nur mit Build-Schalter */}
+                {/* Direkter Weg ins Konto, von der Demo aus immer sichtbar (ohne Kundendaten im Link); nur mit Build-Schalter */}
                 {REGISTRIERUNG_AKTIV && (
-                    <p className="mt-1 text-sm text-text-secondary">
-                        Schon überzeugt?{' '}
-                        <a href={REGISTRIEREN_HREF} data-ki-demo-registrieren="" className="font-semibold text-text-primary underline underline-offset-2 hover:no-underline">
-                            {REGISTRIEREN_TEXT}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-text-secondary">
+                        <span>
+                            Schon überzeugt?{' '}
+                            <a href={registrierenHref()} data-ki-demo-registrieren="" className="inline-flex min-h-11 items-center font-semibold text-text-primary underline underline-offset-2 hover:no-underline sm:min-h-0">
+                                {KONTO_TEXT.eroeffnen}
+                            </a>
+                        </span>
+                        <a href={ANMELDEN_HREF} data-ki-demo-anmelden="" className="inline-flex min-h-11 items-center font-semibold text-text-primary underline underline-offset-2 hover:no-underline sm:min-h-0">
+                            {KONTO_TEXT.anmelden}
                         </a>
                     </p>
                 )}
@@ -2061,10 +2050,10 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                         <span className="w-6 h-6 rounded-full ring-1 ring-black/10" style={{ background: c.farbe }} aria-hidden="true" />
                                     ) : (
                                         <span className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center" aria-hidden="true">
-                                            {c.icon === 'telefon' ? <Phone className="w-3.5 h-3.5" /> : c.icon === 'zeiten' ? <Clock className="w-3.5 h-3.5" /> : <BookOpen className="w-3.5 h-3.5" />}
+                                            {c.icon === 'telefon' ? <Phone className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                                         </span>
                                     )}
-                                    {c.id === 'farbe' ? <span className="tabular-nums">{c.text}</span> : c.text}
+                                    {c.text}
                                 </li>
                             ))}
                         </ul>
@@ -2093,91 +2082,57 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     zusammenfassung={auftrag?.zusammenfassung ?? null}
                     zusammenfassungFolgt={!!auftrag?.zusammenfassungFolgt}
                     fehlerGrund={auftrag?.grund ?? null}
+                    imBrowser={weg === 'browser'}
+                    onAuflegen={imBrowser ? stimme.auflegen : undefined}
                 />
             </div>
 
             {/* Aktion: Testanruf. Ab dem Scan ist der Platz reserviert (Platzhalter), danach bleibt
                 das Formular stehen und nur der Button wechselt — keine Layout-Sprünge beim Polling.
                 AUFTRAG-122 (S3): mobil in den passiven Phasen nicht gerendert (karteDa). */}
-            <div className={styles.aktion}>
+            <div className={styles.aktion} style={aktionMin && !istMobil ? { minHeight: aktionMin } : undefined}>
                 {karteDa && (
                     <section
                         ref={aktionRef}
                         aria-labelledby="ki-demo-anruf-titel"
-                        // AUFTRAG-120/121: mobil fokussierbar (Fokus nach dem Anruf-Knopf, K7), am Desktop unverändert
-                        tabIndex={istMobil ? -1 : undefined}
+                        // fokussierbar: nach dem Start und am Ende springt der Fokus auf den neuen Inhalt
+                        tabIndex={-1}
                         // [09.11.2026] Warum: AUFTRAG-123 (Z3) — mobil ein Blatt: Höhe = Inhalt (höchstens Bühne), Innenabstand 20 px,
                         // Schatten nach oben; data-blatt = Art (bei «pruefen» unsichtbar). Die feste Firmen-Höhe aus A-122 entfällt.
                         data-blatt={blattArt}
-                        className={`${styles.einblenden} ${styles.aktionKarte} rounded-[1.75rem] border border-border bg-card ${kompakt ? 'p-5' : 'p-5 sm:p-7'} ${kompakt ? BLATT_SCHATTEN : 'shadow-[0_30px_60px_-40px_rgba(10,18,10,0.45)]'} focus:outline-none`}
-                        // AUFTRAG-121 (K3): mobil Höhe aus dem CSS, dort keine Mindesthöhe
-                        style={aktionMin && !kompakt ? { minHeight: aktionMin } : undefined}
+                        className={`${styles.einblenden} ${styles.aktionKarte} relative rounded-[1.75rem] border border-border bg-card ${kompakt ? 'p-5' : 'p-5 sm:p-7'} ${kompakt ? BLATT_SCHATTEN : 'shadow-[0_30px_60px_-40px_rgba(10,18,10,0.45)]'} focus:outline-none`}
                     >
-                        {/* [09.11.2026] Warum: AUFTRAG-123 (Z3) — mobil keine Schrittzeile mehr (ein Gedanke pro Blatt; der Fortschritt steht im Telefon) */}
-                        {schrittText && !kompakt && schrittZeile(schrittText)}
-                        {kompakt && (zustand === 'beendet' || zustand === 'fehler') ? (
-                            kompaktEnde()
-                        ) : kompakt && vorAnruf ? (
+                        {zustand === 'beendet' ? (
+                            <Abschluss
+                                name={kartenAnzeige?.name ?? 'Ihren Assistenten'}
+                                website={host}
+                                telefon={nummer.trim() ? nummerAnzeige : ''}
+                                dauerSek={auftrag?.dauer_s ?? (verbundenSeit ? dauerSek : null)}
+                                zusammenfassung={auftrag?.zusammenfassung ?? null}
+                                zusammenfassungFolgt={!!auftrag?.zusammenfassungFolgt}
+                                onNochmals={nochmals}
+                                onAndereWebsite={andereWebsite}
+                                onAnfrage={() => anfrageFirmaMerken(karte?.profil.firma)}
+                            />
+                        ) : imBrowser ? (
+                            <BrowserGespraech
+                                name={kartenAnzeige?.name ?? 'Ihrem Assistenten'}
+                                stand={zustand === 'verbunden' ? stimme.stand : 'verbindet'}
+                                dauerSek={dauerSek}
+                                zeilen={stimme.zeilen}
+                                stumm={stimme.stumm}
+                                pegelRef={stimme.pegelRef}
+                                onStumm={stimme.stummSchalten}
+                                onAuflegen={stimme.auflegen}
+                                titelKlasse={kompakt ? BLATT_TITEL : 'text-xl font-bold tracking-tight text-text-primary sm:text-2xl'}
+                            />
+                        ) : vorAnruf ? (
                             // mobil: Eingabe schon während des Scans. Beim Wählen bleibt das Telefon frei.
-                            kompaktFormular()
-                        ) : zustand === 'beendet' && karte && kartenAnzeige ? (
-                            <>
-                                <h2 id="ki-demo-anruf-titel" className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-                                    Ihre Zusammenfassung
-                                </h2>
-                                <div className="mt-4 space-y-5">
-                                    <div className="rounded-2xl bg-surface border border-border p-4 sm:p-5">
-                                        <p className="text-text-primary leading-relaxed">{zusammenfassungText(auftrag?.zusammenfassung, !!auftrag?.zusammenfassungFolgt)}</p>
-                                        {auftrag?.dauer_s !== null && auftrag?.dauer_s !== undefined && (
-                                            <p className="mt-2 text-sm text-text-secondary tabular-nums">Dauer: {dauerAnzeige(auftrag.dauer_s)} Min.</p>
-                                        )}
-                                    </div>
-                                    <PrimaerKnopf zustand={zustand} name={kartenAnzeige.name} type="button" onClick={nochmals} id="ki-demo-anruf-knopf" />
-                                    <div className="pt-1">
-                                        <p className="text-text-secondary leading-relaxed">{NACH_GESPRAECH}</p>
-                                        {/*
-                                         * [31.10.2026] AUFTRAG-114: führt auf das Formular «Assistent anfragen» dieser Seite
-                                         * (#anfrage) statt auf /kontakt; natives <a> wegen des Hashs. Die getestete Firma
-                                         * (Name aus dem Scan) steht dort im Feld «Firma» vor —
-                                         * per sessionStorage, das Formular löscht den Schlüssel nach dem Lesen.
-                                         */}
-                                        {REGISTRIERUNG_AKTIV ? (
-                                            <>
-                                                {/* Direkter Weg ins Portal: kostenlos, Konto startet als Entwurf; keine Kundendaten im Link */}
-                                                <a
-                                                    href={REGISTRIEREN_HREF}
-                                                    data-ki-demo-registrieren=""
-                                                    className={`${styles.knopf} ${KNOPF_BASIS} mt-4 bg-[#1f7a35] text-white shadow-lg shadow-[#1f7a35]/30 hover:bg-[#1a6a2e]`}
-                                                >
-                                                    {REGISTRIEREN_TEXT}
-                                                    <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                                                </a>
-                                                <a
-                                                    href={ANFRAGE_HREF}
-                                                    onClick={() => anfrageFirmaMerken(karte.profil.firma)}
-                                                    data-ki-demo-anfrage=""
-                                                    className="mt-3 flex min-h-[44px] items-center justify-center text-sm font-semibold text-text-primary underline underline-offset-2 hover:no-underline"
-                                                >
-                                                    So bekommt Ihre Firma diesen Assistenten
-                                                </a>
-                                            </>
-                                        ) : (
-                                            /* Schalter aus: der Anfrage-Weg (#anfrage, Firma vorbelegt) ist die Haupthandlung, ohne zweiten Knopf */
-                                            <a
-                                                href={ANFRAGE_HREF}
-                                                onClick={() => anfrageFirmaMerken(karte.profil.firma)}
-                                                data-ki-demo-anfrage=""
-                                                className={`${styles.knopf} ${KNOPF_BASIS} mt-4 bg-[#1f7a35] text-white shadow-lg shadow-[#1f7a35]/30 hover:bg-[#1a6a2e]`}
-                                            >
-                                                Angebot anfragen
-                                                <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                                            </a>
-                                        )}
-                                    </div>
-                                </div>
-                            </>
+                            kompakt ? kompaktFormular() : anrufFormular()
+                        ) : kompakt ? (
+                            kompaktFehler()
                         ) : (
-                            anrufFormular()
+                            anrufStand()
                         )}
                     </section>
                 )}
@@ -2245,8 +2200,14 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                 {zustand === 'fehler'
                     ? `${fehlerMeldung(auftrag?.grund).text.replace(/:$/, '')}: 052 222 18 18.`
                     : wunsch && vorAnruf
-                  ? `${HINWEIS.wartetAufDaten} Das Telefon klingelt gleich.`
-                  : ansage(zustand, name, firma)}
+                      ? wunsch.weg === 'browser'
+                          ? HINWEIS.gespraechWartet
+                          : `${HINWEIS.wartetAufDaten} Das Telefon klingelt gleich.`
+                      : imBrowser
+                        ? zustand === 'verbunden'
+                            ? `Verbunden. Sie sprechen mit ${name}.`
+                            : 'Die Verbindung wird aufgebaut.'
+                        : ansage(zustand, name, firma)}
             </p>
         </div>
     );

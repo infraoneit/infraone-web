@@ -312,6 +312,7 @@ export const MELDUNG = {
     nummerLand: 'Der Testanruf ist nur an Schweizer und Liechtensteiner Nummern möglich.',
     nummerSonderdienst: 'An Mehrwert- und Sondernummern können wir nicht anrufen.',
     einwilligung: 'Bitte bestätigen Sie, dass Sie den Testanruf erhalten möchten.',
+    einwilligungGespraech: 'Bitte bestätigen Sie, dass Sie das Testgespräch führen möchten.',
     turnstile: 'Die Sicherheitsprüfung hat nicht geklappt. Bitte laden Sie die Seite neu.',
     turnstileFehlt: 'Bitte bestätigen Sie zuerst die Sicherheitsprüfung.',
     turnstileVerwendet: 'Diese Sicherheitsprüfung wurde bereits verwendet. Bitte warten Sie einen Moment und bestätigen Sie sie nochmals.',

@@ -1,9 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { getrennterEmpfang } from '@/lib/demo/api';
-import { gespraechsProfil } from '@/lib/demo/gespraech';
 /**
  * POST /api/demo/anruf
- * Body {scan_id, nummer, sprache, einwilligung: true, honigtopf: "", farben?, logo_index?, turnstile}
+ * Body {scan_id, nummer, sprache, einwilligung: true, honigtopf: "", aufgaben?, farben?, logo_index?, turnstile}
  * → 201 {id} oder 4xx {fehler}
  *
  * Legt einen Rückruf-Auftrag in die Warteschlange und stösst die Anlage an
@@ -44,9 +43,9 @@ import { scanFreigegeben } from '@/lib/demo/sperrliste';
 import { auftraegeBereinigen, erstelleAuftrag, NEBENBEI_WARTE_MS, nimmAnrufAn } from '@/lib/demo/auftraege';
 import { geraetAusAnfrage, mitGeraetCookie } from '@/lib/demo/geraet';
 import { aufraeumenGelegentlich } from '@/lib/demo/speicher';
-import { SPRACHEN, type Farben, type Sprache } from '@/lib/demo/typen';
-import { gueltigeLogos, logoUrlFuerAuftrag } from '@/lib/demo/logo';
-import { stimmeFuer } from '@/lib/demo/namen';
+import { SPRACHEN, type Sprache } from '@/lib/demo/typen';
+import { pruefeAufgaben } from '@/lib/demo/aufgaben';
+import { sitzungsProfil } from '@/lib/demo/sitzungsprofil';
 import { anstossUrl, stosseAn } from '@/lib/demo/anstoss';
 import { bindungAbgewiesen, pruefeBindung } from '@/lib/demo/scanbindung';
 import { pruefeTurnstileToken, TURNSTILE_AKTION_ANRUF, turnstileAntwort } from '@/lib/demo/turnstile';
@@ -55,8 +54,6 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 // Anstoss höchstens 4 s + 1 s + 4 s; die Route bleibt damit unter 10 s
 export const maxDuration = 15;
-
-const HEX_RE = /^#[0-9A-F]{6}$/i;
 
 export async function POST(req: Request) {
     // AUFTRAG-103: fehlt das Cookie (oder ist es ungültig), setzt diese Antwort eine neue Kennung
@@ -74,6 +71,10 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
 
     const sprache = body.sprache as Sprache;
     if (!SPRACHEN.includes(sprache)) return fehler(MELDUNG.allgemein, 400);
+
+    // «Was soll Ihr Assistent tun?»: nur bekannte Schlüssel; fehlt das Feld (ältere Seite im Cache), gilt der Scan
+    const aufgaben = pruefeAufgaben(body.aufgaben);
+    if (aufgaben === null) return fehler(MELDUNG.allgemein, 400);
 
     const nummerRoh = typeof body.nummer === 'string' ? body.nummer.slice(0, 40) : '';
     const pruefung = pruefeRueckrufNummer(nummerRoh);
@@ -111,23 +112,8 @@ async function anruf(req: Request, geraetHash: string): Promise<Response> {
 
     const p = pseudonyme({ ip, geraetHash, nummer: pruefung.e164 });
 
-    // Endgültige Primärfarbe bestimmt der Browser aus dem Logo (optional)
-    // Auch ältere Clients dürfen den Gesprächsinhalt nicht per Vorauswahl verschieben.
-    const profil = process.env.ONECALL_KOMPAKT === '0' ? { ...scan.profil } : gespraechsProfil(scan.profil);
-    const f = body.farben as Partial<Farben> | undefined;
-    if (f && typeof f === 'object' && HEX_RE.test(String(f.primaer)) && HEX_RE.test(String(f.sekundaer))) {
-        profil.farben = { primaer: String(f.primaer).toUpperCase(), sekundaer: String(f.sekundaer).toUpperCase() };
-    }
-    // Logo, das im Browser tatsächlich geladen werden konnte (Index in den geprüften Scan-Kandidaten)
-    // AUFTRAG-096: Der Orchestrator verlangt http(s) — Original-URL bzw. Proxy-Link nur mit öffentlichem Ursprung, sonst null
-    const idx = body.logo_index;
-    const gewaehlt =
-        typeof idx === 'number' && Number.isInteger(idx) && idx >= 0 && scan.extrakt.logo_kandidaten[idx]?.gueltig
-            ? { k: scan.extrakt.logo_kandidaten[idx], index: idx }
-            : (gueltigeLogos(scan.extrakt.logo_kandidaten)[0] ?? null);
-    profil.logo_url = logoUrlFuerAuftrag(gewaehlt?.k ?? null, gewaehlt?.index ?? 0, scan.id, new URL(req.url).origin);
-    // Stimme passt immer zum Vornamen (AUFTRAG-095; auch für ältere Scans ohne Feld)
-    profil.stimme = stimmeFuer(profil.assistent_name);
+    // Inhalt nur aus dem gebundenen Scan; aus der Anfrage kommen geprüfte Aufgaben, Farben und der Logo-Index
+    const profil = sitzungsProfil({ scan, farben: body.farben, logoIndex: body.logo_index, aufgaben, ursprung: new URL(req.url).origin });
 
     // Limit-Platz atomar reservieren (gesamt → Gerät → Adresse → Nummer) VOR dem Anlegen des bezahlten
     // Auftrags: gleichzeitige Anfragen können keine Grenze mehr überholen. Der Platz zählt sofort und wird

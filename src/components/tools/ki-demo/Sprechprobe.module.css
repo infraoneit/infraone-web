@@ -1,23 +1,23 @@
-/* Sprechprobe: Schweizer Hörraum. Weisses Papier, Tinte, Teal, Limette nur sparsam auf Tinte. */
+/* Sprechprobe: nur Markenfarben aus globals.css, hell und dunkel. */
 .wurzel {
-    --tinte: #102d35;
-    --teal: #006454;
-    --limette: #cbf581;
-    --nebel: #eef7f4;
-    --rand: rgba(16, 45, 53, 0.18);
-    --feld: #6b8288;
+    --gruen-text: #1f7a35;
+    --fehler: var(--color-red-700);
     max-width: 1000px;
     margin: 0 auto;
     padding: 10px 12px 16px;
-    color: var(--tinte);
+    color: var(--text-primary);
     scroll-margin-top: 60px;
+}
+:global(.dark) .wurzel {
+    --gruen-text: var(--primary);
+    --fehler: var(--color-red-300);
 }
 
 .tafel {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    background: #fff;
-    border: 1px solid var(--rand);
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
 }
@@ -28,8 +28,8 @@
     gap: 10px;
     align-content: start;
     padding: 14px 16px;
-    background: var(--tinte);
-    color: #fff;
+    background: var(--surface);
+    color: var(--text-primary);
 }
 .markeKopf {
     display: flex;
@@ -55,14 +55,14 @@
     margin: 2px 0 0;
     font-size: 0.8125rem;
     line-height: 1.3;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--text-secondary);
     overflow-wrap: anywhere;
 }
 .lead {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.4;
-    color: rgba(255, 255, 255, 0.85);
+    color: var(--text-secondary);
 }
 .aendern {
     flex: none;
@@ -71,17 +71,17 @@
     gap: 6px;
     min-height: 36px;
     padding: 0 10px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid var(--border);
     border-radius: 999px;
     background: transparent;
-    color: #fff;
+    color: var(--text-primary);
     font: inherit;
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
 }
 .aendern:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--muted);
 }
 .aendern:disabled {
     opacity: 0.5;
@@ -105,7 +105,7 @@
 }
 .rolle {
     font-size: 0.8125rem;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--text-secondary);
 }
 
 /* Signatur: statische, handgeformte Klangbalken; Bewegung nur bei aktivem Ton */
@@ -121,11 +121,10 @@
     width: 3px;
     height: calc(var(--h) * 1%);
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.62);
+    background: var(--primary);
     transform-origin: center;
 }
 .wellen[data-aktiv='true'] .balken {
-    background: var(--limette);
     animation: atmen var(--d) ease-in-out var(--v) infinite;
 }
 @keyframes atmen {
@@ -164,10 +163,10 @@
     width: 100%;
     min-height: 44px;
     padding: 0 12px;
-    border: 1px solid var(--feld);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    background: #fff;
-    color: var(--tinte);
+    background: var(--card);
+    color: var(--text-primary);
     font: inherit;
     font-size: 1rem;
 }
@@ -177,20 +176,20 @@
 .aendern:focus-visible,
 .einw input:focus-visible,
 .link:focus-visible {
-    outline: 3px solid var(--teal);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
 .marke .aendern:focus-visible {
-    outline-color: var(--limette);
+    outline-color: var(--primary);
 }
 .feld[aria-invalid='true'] {
-    border-color: #a32020;
+    border-color: var(--fehler);
 }
 .hinweis {
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.35;
-    color: #3d5a61;
+    color: var(--text-secondary);
 }
 
 /* Rückrufnummer: Vorwahl-Auswahl und Nummernfeld in einer Zeile */
@@ -200,8 +199,8 @@
     gap: 8px;
 }
 .feld:disabled {
-    background: #f3f6f5;
-    color: #4b6268;
+    background: var(--muted);
+    color: var(--text-secondary);
 }
 .zeile2 {
     display: grid;
@@ -217,7 +216,7 @@
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.35;
-    color: #a32020;
+    color: var(--fehler);
 }
 .dauer {
     font-variant-numeric: tabular-nums;
@@ -246,10 +245,10 @@
     width: 20px;
     height: 20px;
     margin: 0;
-    accent-color: var(--teal);
+    accent-color: var(--primary);
 }
 .link {
-    color: var(--teal);
+    color: var(--gruen-text);
     text-decoration: underline;
     text-underline-offset: 2px;
 }
@@ -272,24 +271,24 @@
 }
 .cta {
     border: 0;
-    background: var(--teal);
+    background: var(--primary);
     color: #fff;
 }
 .cta:hover:not(:disabled) {
-    background: #00503f;
+    background: var(--primary-hover);
 }
 .cta:disabled {
-    background: #c9d8d4;
-    color: #38535a;
+    background: var(--muted);
+    color: var(--text-secondary);
     cursor: default;
 }
 .zweit {
-    border: 1px solid var(--tinte);
-    background: #fff;
-    color: var(--tinte);
+    border: 1px solid var(--text-primary);
+    background: var(--card);
+    color: var(--text-primary);
 }
 .zweit:hover:not(:disabled) {
-    background: var(--nebel);
+    background: var(--surface);
 }
 .zweit:disabled {
     opacity: 0.55;
@@ -301,7 +300,7 @@
     gap: 10px;
     padding: 12px;
     border-radius: 12px;
-    background: var(--nebel);
+    background: var(--surface);
 }
 .status {
     display: flex;
@@ -315,9 +314,9 @@
 .fehler {
     margin: 0;
     padding: 8px 10px;
-    border-left: 3px solid #a32020;
-    background: #fdf1f0;
-    color: #7a1616;
+    border-left: 3px solid var(--fehler);
+    background: var(--card);
+    color: var(--fehler);
     font-size: 0.875rem;
     line-height: 1.4;
 }
@@ -353,7 +352,7 @@
     gap: 8px;
 }
 .schritte [data-offen='true'] {
-    color: #4b6268;
+    color: var(--text-secondary);
 }
 
 .wurzel :where(svg) {
@@ -448,23 +447,22 @@
     }
 }
 
-.wurzel{scroll-margin-top:96px;outline:none; color-scheme:light}
+.wurzel{scroll-margin-top:96px;outline:none}
 .wurzel h1,.wurzel h2,.wurzel p {color:inherit}
-.wurzel .domain,.wurzel .rolle{color:#c4ddd9}
-.wurzel .assistentName{color:var(--limette)}
-.wurzel .fehler{color:#923724}
-.wurzel .hinweis,.wurzel .sicher{color:#446362}
+.wurzel .domain,.wurzel .rolle{color:var(--text-secondary)}
+.wurzel .assistentName{color:var(--gruen-text)}
+.wurzel .fehler{color:var(--fehler)}
+.wurzel .hinweis,.wurzel .sicher{color:var(--text-secondary)}
 .wurzel .sicher{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
-.wurzel .auftakt{font-size:clamp(21px,2.1vw,30px);line-height:1.16;font-weight:660;letter-spacing:-.03em;color:var(--tinte)}
+.wurzel .auftakt{font-size:clamp(21px,2.1vw,30px);line-height:1.16;font-weight:660;letter-spacing:-.03em;color:var(--text-primary)}
 .felder{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.wurzel .tafel{box-shadow:0 12px 44px #1036390c}
+.wurzel .tafel{box-shadow:0 12px 44px rgb(0 0 0 / .05)}
 .wurzel .sicherheit:has(>div[data-sichtbar="false"]){position:absolute;width:min(310px,82%);height:0}
-.wurzel .balken{background:var(--limette)}
-.wurzel :is(input,select){background:#fff;color:#102d35}
-.wurzel input::placeholder{color:#56706e}
-.wurzel .cta{opacity:1;background:#006454;color:white}
-.wurzel .cta:disabled{background:#dfece8;color:#375853;cursor:not-allowed}
-.wurzel .cta:hover:not(:disabled){background:#00453e}
+.wurzel :is(input,select){background:var(--background);color:var(--text-primary)}
+.wurzel input::placeholder{color:var(--text-secondary)}
+.wurzel .cta{opacity:1;background:var(--primary);color:#fff}
+.wurzel .cta:disabled{background:var(--muted);color:var(--text-secondary);cursor:not-allowed}
+.wurzel .cta:hover:not(:disabled){background:var(--primary-hover)}
 @media(max-width:899px){
 .wurzel{scroll-margin-top:80px}
 .wurzel .marke .titel{font-size:1.85rem}
@@ -490,9 +488,8 @@
 .wurzel .wellen{min-width:0;flex:1;max-width:245px}
 .wurzel .wellen .balken{flex:1;max-width:5px}
 .wurzel .cta:focus-visible{outline-offset:3px}
-.wurzel .marke .aendern{color:#fff}
 .wurzel .feldname{font-size:14px}
-.wurzel .einw:has(input:focus-visible){outline:2px solid #188571;outline-offset:2px}
+.wurzel .einw:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:2px}
 .wurzel .sicherheit:has(>div[data-sichtbar="false"]){pointer-events:none}
 @media(min-width:900px){
  .wurzel .tafel{min-height:470px}

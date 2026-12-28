@@ -1,7 +1,7 @@
 /**
  * Schalter «Registrierung im OneCall-Portal» (reine Logik, ohne React, offline testbar: scripts/onecall-ui-test.mjs).
  *
- * Das Portal (ki.infraone.ch/registrieren) ist erst mit NEXT_PUBLIC_ONECALL_REGISTRATION=1 öffentlich bekannt zu machen.
+ * Das Konto (Adresse: lib/onecall-adressen.ts) ist erst mit NEXT_PUBLIC_ONECALL_REGISTRATION=1 öffentlich bekannt zu machen.
  * Ohne den Schalter bleibt der bisherige Weg «Angebot anfragen» (#anfrage) die Haupthandlung, und weder Seite noch
  * strukturierte Daten, FAQ oder Datenschutzerklärung sprechen von einer Registrierung.
  *

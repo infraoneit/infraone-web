@@ -58,7 +58,7 @@ export function naechsterZustand(aktuell: Zustand, neu: Zustand): Zustand {
 export interface PrimaerButton {
     text: string;
     /** Symbol links im Button */
-    symbol: 'pfeil' | 'spinner' | 'telefon' | 'puls' | 'klingeln' | 'welle' | 'neu';
+    symbol: 'pfeil' | 'spinner' | 'telefon' | 'mikrofon' | 'puls' | 'klingeln' | 'welle' | 'neu';
     deaktiviert: boolean;
     /** Darstellung: primär (Marken-Grün), verbunden (Grün mit Wellenform), sekundär (Umriss) */
     art: 'primaer' | 'verbunden' | 'sekundaer';

@@ -6,8 +6,6 @@
  * → Anruf nur mit Nummer, ausdrücklicher Einwilligung, frischem Turnstile «onecall_call» und fertigen Daten.
  */
 
-export const REGISTRIEREN_HREF = 'https://ki.infraone.ch/registrieren';
-export const REGISTRIEREN_TEXT = 'Kostenlos registrieren';
 export const KONTAKT_HREF = `/kontakt?subject=${encodeURIComponent('KI-Telefonassistent')}`;
 
 export const TURNSTILE_SCRIPT_ID = 'ki-demo-turnstile-skript';
@@ -64,29 +62,39 @@ export function scanAnfrage(url: string, turnstile: string): { url: string; turn
     return { url, turnstile };
 }
 
-export interface AnrufEingabe {
+/** Gemeinsame Eingaben von Testanruf und Browser-Gespräch */
+export interface GespraechsEingabe {
     scanId: string;
-    e164: string;
     sprache: string;
     honigtopf: string;
+    /** gewählte Aufgaben (nur Schlüssel, der Server übersetzt sie) */
+    aufgaben?: readonly string[];
     primaer: string;
     sekundaer: string;
     logoIndex?: number | null;
     token: string;
 }
 
-/** Nur Eingaben zum Rückruf. Der Gesprächsinhalt ergibt sich aus Scan und Anruferfrage. */
-export function anrufNutzlast(e: AnrufEingabe): Record<string, unknown> {
+export interface AnrufEingabe extends GespraechsEingabe {
+    e164: string;
+}
+
+/** Nur Eingaben zum Gespräch. Der Inhalt ergibt sich aus Scan, gewählten Aufgaben und Anruferfrage. */
+export function stimmeNutzlast(e: GespraechsEingabe): Record<string, unknown> {
     return {
         scan_id: e.scanId,
-        nummer: e.e164,
         sprache: e.sprache,
         einwilligung: true,
         honigtopf: e.honigtopf,
+        ...(e.aufgaben ? { aufgaben: [...e.aufgaben] } : {}),
         farben: { primaer: e.primaer, sekundaer: e.sekundaer },
         ...(typeof e.logoIndex === 'number' ? { logo_index: e.logoIndex } : {}),
         turnstile: e.token,
     };
+}
+
+export function anrufNutzlast(e: AnrufEingabe): Record<string, unknown> {
+    return { ...stimmeNutzlast(e), nummer: e.e164 };
 }
 
 export interface AnrufVoraussetzung {
