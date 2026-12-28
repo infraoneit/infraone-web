@@ -402,7 +402,7 @@ export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, o
                                     </p>
                                 </div>
                                 <div className="mt-5 rounded-2xl bg-white dark:bg-[#1a1f26] p-4 shadow-sm ring-1 ring-black/5 dark:ring-white/5">
-                                    <p className="text-[0.74rem] font-semibold" style={{ color: 'var(--kunde-akzent)' }}>
+                                    <p className="text-[0.74rem] font-semibold text-[#5b6472] dark:text-[#9aa3af]">
                                         Gesprächsnotiz
                                     </p>
                                     <p className="mt-1.5 text-[0.8rem] leading-relaxed line-clamp-[9]">{zusammenfassungText(zusammenfassung, zusammenfassungFolgt)}</p>
