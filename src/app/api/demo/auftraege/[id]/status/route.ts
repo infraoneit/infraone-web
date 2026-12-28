@@ -5,6 +5,7 @@
  *
  * Status nur vorwärts; Endzustände (beendet/fehler) bleiben stehen —
  * spätere Meldungen werden mit 200 und `uebernommen: false` quittiert.
+ * Ausnahme: «beendet» mit Zusammenfassung, wenn sie bisher fehlte (einmalig nachgereicht).
  */
 import { antwort, fehler, leseJson, pruefeBearer } from '@/lib/demo/api';
 import { setzeStatus } from '@/lib/demo/auftraege';

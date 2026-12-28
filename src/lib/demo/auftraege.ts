@@ -292,10 +292,19 @@ export interface StatusMeldung {
     zeit: string | null;
 }
 
-/** Statusmeldung des Orchestrators übernehmen (nur vorwärts, Endzustände bleiben). */
+/**
+ * Statusmeldung des Orchestrators übernehmen (nur vorwärts, Endzustände bleiben).
+ * Einzige Ausnahme: Nach «beendet» ohne Zusammenfassung darf eine weitere «beendet»-Meldung genau diese
+ * einmal nachreichen (die Nachbereitung dauert manchmal länger als das Gesprächsende). Alles andere bleibt stehen.
+ */
 export async function setzeStatus(id: string, m: StatusMeldung): Promise<{ auftrag: AuftragGespeichert; uebernommen: boolean } | null> {
     const a = await leseAuftrag(id);
     if (!a) return null;
+    if (a.status === 'beendet' && m.status === 'beendet' && !a.zusammenfassung && m.zusammenfassung) {
+        a.zusammenfassung = m.zusammenfassung;
+        await speichere(a);
+        return { auftrag: a, uebernommen: true };
+    }
     if (ENDZUSTAND(a.status) || RANG[m.status] < RANG[a.status]) return { auftrag: a, uebernommen: false };
     a.status = m.status;
     a.zeit = m.zeit ?? isoZuerich();

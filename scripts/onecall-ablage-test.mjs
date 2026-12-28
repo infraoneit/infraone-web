@@ -10,6 +10,7 @@
  * - beide Stores strong, je Aufruf neu gebaut (kein Singleton)
  * - Fehler im Auftrags-Store: kein Rückfall auf demo; Netlify ohne Store: fail-closed
  * - lokaler Datei-Rückfall unverändert
+ * - Zusammenfassung nach «beendet» einmalig nachreichen, sonst bleiben Endzustände stehen
  *
  *   node scripts/onecall-ablage-test.mjs
  */
@@ -342,6 +343,32 @@ try {
         const env = mockUmgebung({ orderFehlt: true });
         const s2 = sp.speicher();
         pruefe('Lokal, Auftrags-Store fehlt: Datei-Speicher, demo-Mock ungenutzt', s2.art === 'datei' && (!env.stores.demo || env.stores.demo.aufrufe.length === 0));
+    }
+
+    /* ---------------- Zusammenfassung nachreichen ---------------- */
+    {
+        mockUmgebung();
+        const au = await import('../src/lib/demo/auftraege.ts');
+        const neu = () => au.erstelleAuftrag({ scan_id: 's-1234567890abcdef', nummer: '+41790000000', sprache: 'deutsch', profil: { firma: 'Muster AG' }, profil_bis: Date.now() + 1e6 });
+        const meldung = (status, mehr = {}) => ({ status, grund: null, dauer_s: null, zusammenfassung: null, zeit: null, ...mehr });
+        const a = await neu();
+        await au.setzeStatus(a.id, meldung('beendet', { dauer_s: 83 }));
+        const leer = await au.setzeStatus(a.id, meldung('beendet'));
+        pruefe('Nachreichen: «beendet» ohne Zusammenfassung ändert nichts', leer.uebernommen === false && leer.auftrag.zusammenfassung === null);
+        const nach = await au.setzeStatus(a.id, meldung('beendet', { zusammenfassung: 'Rückruf gewünscht.', dauer_s: 999, grund: 'x' }));
+        const gelesen = await au.leseAuftrag(a.id);
+        pruefe('Nachreichen: Zusammenfassung übernommen und gespeichert', nach.uebernommen === true && gelesen.zusammenfassung === 'Rückruf gewünscht.');
+        pruefe('Nachreichen: Dauer, Grund, Nummer und Profil bleiben unverändert', gelesen.dauer_s === 83 && gelesen.grund === null && gelesen.nummer === null && gelesen.profil === null && gelesen.status === 'beendet');
+        const zweite = await au.setzeStatus(a.id, meldung('beendet', { zusammenfassung: 'Anderer Text' }));
+        pruefe('Nachreichen: nur einmal, kein Überschreiben', zweite.uebernommen === false && (await au.leseAuftrag(a.id)).zusammenfassung === 'Rückruf gewünscht.');
+        const b = await neu();
+        await au.setzeStatus(b.id, meldung('fehler', { grund: 'besetzt' }));
+        const nachFehler = await au.setzeStatus(b.id, meldung('beendet', { zusammenfassung: 'Text' }));
+        pruefe('Nachreichen: nach «fehler» nicht möglich', nachFehler.uebernommen === false && nachFehler.auftrag.status === 'fehler' && nachFehler.auftrag.zusammenfassung === null);
+        const c = await neu();
+        await au.setzeStatus(c.id, meldung('beendet', { zusammenfassung: 'Text' }));
+        const zurueck = await au.setzeStatus(c.id, meldung('verbunden', { zusammenfassung: 'Neu' }));
+        pruefe('Nachreichen: kein Rückschritt aus «beendet»', zurueck.uebernommen === false && zurueck.auftrag.status === 'beendet' && zurueck.auftrag.zusammenfassung === 'Text');
     }
 } finally {
     console.error = stummFehler;

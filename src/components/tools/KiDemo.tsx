@@ -34,7 +34,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUp, BookOpen, Check, Clock, Globe, Languages, Loader2, Phone, PhoneCall, RotateCcw, X } from 'lucide-react';
 import styles from './KiDemo.module.css';
-import { Telefon, SPRACH_WAHL, ANRUF_VON, fehlerGrundText, sprachName, ZUSAMMENFASSUNG_FOLGT, type KartenAnzeige, type SchrittAnzeige } from './ki-demo/Telefon';
+import { Telefon, SPRACH_WAHL, ANRUF_VON, fehlerGrundText, sprachName, zusammenfassungText, type KartenAnzeige, type SchrittAnzeige } from './ki-demo/Telefon';
 import { useTurnstile } from './ki-demo/useTurnstile';
 import {
     anrufErlaubt,
@@ -78,7 +78,9 @@ import {
     fehlerMeldung,
     fehlerTitel,
     GRUND_KEINE_RUECKMELDUNG,
+    abfrageFertig,
     istEndStatus,
+    NACHREICHEN_MAX_MS,
     naechsterZustand,
     primaerButton,
     STATUS_MAX_MS,
@@ -231,6 +233,8 @@ interface Auftrag {
     id: string;
     dauer_s: number | null;
     zusammenfassung: string | null;
+    /** Gespräch beendet, die Zusammenfassung wird noch nachgereicht */
+    zusammenfassungFolgt: boolean;
     grund: string | null;
 }
 
@@ -506,7 +510,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     const kompakt = istMobil && zustand !== 'eingabe';
     const sicherheitSchluessel = istMobil ? 'kompakt' : '';
     const scanSicherheit = useTurnstile(turnstileSiteKey, TURNSTILE_AKTION.scan, !!turnstileSiteKey && zustand === 'eingabe', sicherheitSchluessel);
-    const anrufFormularDa = ((!kompakt && zustand === 'scan') || zustand === 'bereit') && !anrufSperre;
+    const anrufFormularDa = (zustand === 'scan' || zustand === 'bereit') && !anrufSperre;
     const anrufSicherheit = useTurnstile(turnstileSiteKey, TURNSTILE_AKTION.anruf, !!turnstileSiteKey && anrufFormularDa, sicherheitSchluessel);
 
     const name = karte?.profil.assistent_name ?? '';
@@ -935,7 +939,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     return;
                 }
                 setWunsch(null);
-                setAuftrag({ id: daten.id, dauer_s: null, zusammenfassung: null, grund: null });
+                setAuftrag({ id: daten.id, dauer_s: null, zusammenfassung: null, zusammenfassungFolgt: false, grund: null });
             } catch {
                 zurueck(HINWEIS.netz);
             }
@@ -961,7 +965,8 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
 
     /*
      * Status-Polling (AUFTRAG-098, sparsam für Netlify Free): alle 4 s bis zum
-     * Endzustand, danach keine Abfrage mehr. Bei verdecktem Tab (Besucher am
+     * Endzustand, danach keine Abfrage mehr (fehlt nach «beendet» noch die
+     * Zusammenfassung: höchstens 90 s weiter, siehe abfrageFertig). Bei verdecktem Tab (Besucher am
      * Telefon, anderer Tab) Pause; beim Zurückkommen sofort eine Abfrage. Nach
      * 20 Minuten ohne Endzustand Schluss: Hinweis «Keine Rückmeldung» mit
      * «Nochmals versuchen» (kein totes Ende).
@@ -973,6 +978,8 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
         let fertig = false;
         let laeuft = false;
         const start = Date.now();
+        // erstes «beendet» in diesem Browser (Frist für eine nachgereichte Zusammenfassung)
+        let endeSeit: number | null = null;
         let timer: ReturnType<typeof setTimeout> | undefined;
         const verdeckt = () => document.visibilityState === 'hidden';
         const planen = () => {
@@ -996,16 +1003,23 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                         setVerbundenSeit((v) => v ?? t);
                         setJetzt(t);
                     }
+                    if (istEndStatus(d.status)) endeSeit ??= Date.now();
+                    fertig = abfrageFertig(d.status, d.zusammenfassung, endeSeit === null ? 0 : Date.now() - endeSeit);
+                    const folgt = endeSeit !== null && !fertig;
                     setZustand((alt) => naechsterZustand(alt, neu));
-                    setAuftrag((a) => (a && a.id === d.id ? { ...a, dauer_s: d.dauer_s, zusammenfassung: d.zusammenfassung, grund: d.grund ?? null } : a));
-                    if (istEndStatus(d.status)) fertig = true;
+                    setAuftrag((a) => (a && a.id === d.id ? { ...a, dauer_s: d.dauer_s, zusammenfassung: d.zusammenfassung, zusammenfassungFolgt: folgt, grund: d.grund ?? null } : a));
                 }
             } catch {
                 /* nächster Versuch */
             } finally {
                 laeuft = false;
             }
-            if (aktiv && !fertig && Date.now() - start > STATUS_MAX_MS) {
+            // Netz weg nach dem Ende: auch dann nicht länger als die Frist auf die Zusammenfassung warten
+            if (aktiv && !fertig && endeSeit !== null && Date.now() - endeSeit >= NACHREICHEN_MAX_MS) {
+                fertig = true;
+                setAuftrag((a) => (a && a.id === auftragId ? { ...a, zusammenfassungFolgt: false } : a));
+            }
+            if (aktiv && !fertig && endeSeit === null && Date.now() - start > STATUS_MAX_MS) {
                 fertig = true;
                 setAuftrag((a) => (a && a.id === auftragId ? { ...a, grund: GRUND_KEINE_RUECKMELDUNG } : a));
                 setZustand('fehler');
@@ -1128,9 +1142,9 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
     /*
      * [09.11.2026] Warum: AUFTRAG-122 Telefon als Bühne, Karte darüber (S3) — mobil ist die Handlungskarte in den
      * passiven Phase nicht gerendert: während des Anrufs zeigt allein das Telefon den Stand. Während des Scans liegt das
-     * Formular schon da (Nummer früh eingebbar). Am Desktop immer gerendert (ab dem Scan).
+     * Formular schon da (Nummer früh eingebbar), darüber der Scan-Stand. Am Desktop immer gerendert (ab dem Scan).
      */
-    const karteDa = zustand !== 'eingabe' && !(kompakt && (imAnruf || zustand === 'scan'));
+    const karteDa = zustand !== 'eingabe' && !(kompakt && imAnruf);
     useEffect(() => {
         if (!kompakt || !karteDa || !fokusNachAnruf.current) return;
         fokusNachAnruf.current = false;
@@ -1277,13 +1291,19 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
      * Kompaktmodus (Scan-Start, Formular, Anruf, Ende) ohne Animation nach oben — kein Sprung innerhalb des Inhalts wie in
      * A-120, sondern die Ausgangslage der Bühne. Am Desktop (kompakt false) passiert nichts. 'instant' statt 'auto': 'auto'
      * folgt der CSS-Eigenschaft scroll-behavior (Seite: smooth) — das wäre eine sichtbare Fahrt nach oben und bleibt in
-     * einem Hintergrund-Tab ganz aus.
+     * einem Hintergrund-Tab ganz aus. Ausnahme «scan» → «bereit»: das Formular steht schon, der Besucher tippt vielleicht
+     * gerade seine Nummer; ein Sprung würde das Feld unter die Bildschirmtastatur schieben.
      */
+    const zustandVorher = useRef(zustand);
     useEffect(() => {
-        if (!kompakt) return;
+        const vorher = zustandVorher.current;
+        zustandVorher.current = zustand;
+        if (!kompakt || (vorher === 'scan' && zustand === 'bereit')) return;
         window.scrollTo({ top: 0, behavior: 'instant' });
     }, [kompakt, zustand]);
 
+    // Letzter Fund des Scans (Statuszeile und Scan-Stand im mobilen Formular)
+    const letzterFund = [...schritteAnzeige].reverse().find((s) => s.status !== 'laeuft')?.titel ?? null;
     /* AUFTRAG-100: Statuszeile mobil — oben der Schritt, darunter der letzte Fund bzw. der Anrufstand */
     // AUFTRAG-121 (K2): `fortschritt` («3/8») steht mobil rechts in der Statuszeile statt «Zum Telefon»
     const statusZeile: { kopf: string; text: string; zeichen: 'scan' | 'farbe' | 'puls' | 'welle' | 'ok' | 'fehler'; farbe?: string; fortschritt?: string } | null = (() => {
@@ -1597,6 +1617,20 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     </div>
                     {wissensblick}
                 </div>}
+                {/* Scan-Stand am Platz der späteren Angaben (gleiche Höhe): beim Wechsel auf «bereit» bleiben die Felder stehen */}
+                {zustand === 'scan' && statusZeile && (
+                    <div data-ki-demo-scanstand="" className="mb-3">
+                        <div className={styles.fundMobil}>
+                            <p className="truncate font-semibold text-text-primary">{host || eingabe}</p>
+                            <p className="mt-0.5 truncate text-sm leading-snug text-text-secondary">{letzterFund ?? 'Ihre Nummer können Sie schon eingeben.'}</p>
+                        </div>
+                        <div className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm">
+                            <Loader2 className="size-5 shrink-0 text-primary motion-safe:animate-spin" aria-hidden="true" />
+                            <span className="min-w-0 flex-1 truncate font-semibold text-text-primary">Website wird gelesen …</span>
+                            <span className="shrink-0 text-xs text-text-secondary tabular-nums">{statusZeile.fortschritt}</span>
+                        </div>
+                    </div>
+                )}
                 <fieldset disabled={!vorAnruf || !!anrufSperre || !!wunsch} className="min-w-0 disabled:opacity-80">
                     <div>
                         <label htmlFor="ki-demo-nummer" className="sr-only">
@@ -1762,7 +1796,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     // ist er so hoch wie der Text) und scrollt bei längerem Text allein, mit Schattenrand unten (zfKastenRef, data-ueberlauf)
                     <div ref={zfKastenRef} data-blatt-scroll="" data-ki-demo-zf-kasten="" className={`${styles.zfKasten} mt-4 min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-border p-4`}>
                         <p ref={zfRef} data-ki-demo-zusammenfassung="" className={`text-[0.9375rem] text-text-primary leading-relaxed ${mehrOffen ? '' : 'line-clamp-6'}`}>
-                            {auftrag?.zusammenfassung ?? ZUSAMMENFASSUNG_FOLGT}
+                            {zusammenfassungText(auftrag?.zusammenfassung, !!auftrag?.zusammenfassungFolgt)}
                         </p>
                         {zfLang && !mehrOffen && (
                             <button
@@ -2057,6 +2091,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                     onSprache={setSprache}
                     dauerSek={dauerSek}
                     zusammenfassung={auftrag?.zusammenfassung ?? null}
+                    zusammenfassungFolgt={!!auftrag?.zusammenfassungFolgt}
                     fehlerGrund={auftrag?.grund ?? null}
                 />
             </div>
@@ -2083,7 +2118,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                         {kompakt && (zustand === 'beendet' || zustand === 'fehler') ? (
                             kompaktEnde()
                         ) : kompakt && vorAnruf ? (
-                            // mobil: Nach dem vollständigen Scan folgt die Eingabe. Beim Wählen bleibt das Telefon frei.
+                            // mobil: Eingabe schon während des Scans. Beim Wählen bleibt das Telefon frei.
                             kompaktFormular()
                         ) : zustand === 'beendet' && karte && kartenAnzeige ? (
                             <>
@@ -2092,7 +2127,7 @@ export function KiDemo({ children, turnstileSiteKey, begruessungNachStimme = fal
                                 </h2>
                                 <div className="mt-4 space-y-5">
                                     <div className="rounded-2xl bg-surface border border-border p-4 sm:p-5">
-                                        <p className="text-text-primary leading-relaxed">{auftrag?.zusammenfassung || ZUSAMMENFASSUNG_FOLGT}</p>
+                                        <p className="text-text-primary leading-relaxed">{zusammenfassungText(auftrag?.zusammenfassung, !!auftrag?.zusammenfassungFolgt)}</p>
                                         {auftrag?.dauer_s !== null && auftrag?.dauer_s !== undefined && (
                                             <p className="mt-2 text-sm text-text-secondary tabular-nums">Dauer: {dauerAnzeige(auftrag.dauer_s)} Min.</p>
                                         )}

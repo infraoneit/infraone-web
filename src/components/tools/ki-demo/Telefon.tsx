@@ -35,8 +35,12 @@ export function fehlerGrundText(grund: string | null | undefined): string {
     return grund === 'limit' ? 'Heute keine weiteren Testanrufe an diese Nummer.' : grund === GRUND_KEINE_RUECKMELDUNG ? 'Die Statusanzeige ist stehen geblieben.' : 'Versuchen Sie es gleich nochmals.';
 }
 
-/** AUFTRAG-121 (K3.4): Platzhalter der Zusammenfassung (Telefon und mobile Aktionskarte) */
-export const ZUSAMMENFASSUNG_FOLGT = 'Für diesen Anruf liegt keine Zusammenfassung vor.';
+/** Text der Zusammenfassung (Telefon und Aktionskarte): Inhalt, noch in Arbeit oder endgültig keine */
+export const ZUSAMMENFASSUNG_FOLGT = 'Die Zusammenfassung wird noch erstellt\u00a0…';
+export const ZUSAMMENFASSUNG_FEHLT = 'Für diesen Anruf liegt keine Zusammenfassung vor.';
+export function zusammenfassungText(text: string | null | undefined, folgt: boolean): string {
+    return text || (folgt ? ZUSAMMENFASSUNG_FOLGT : ZUSAMMENFASSUNG_FEHLT);
+}
 
 /** AUFTRAG-112: `fehler` = Vollscan nach der Bestätigung gescheitert (Titel = Text des Servers) */
 export type SchrittStatus = 'laeuft' | 'ok' | 'leer' | 'fehler';
@@ -101,6 +105,8 @@ interface Props {
     onSprache: (s: Sprache) => void;
     dauerSek: number;
     zusammenfassung: string | null;
+    /** beendet, Zusammenfassung wird noch nachgereicht */
+    zusammenfassungFolgt: boolean;
     /** Grund bei «fehler» (z. B. limit) */
     fehlerGrund?: string | null;
 }
@@ -154,7 +160,7 @@ function LogoOderInitiale({ karte, gross = false, aufMarke = true }: { karte: Ka
     );
 }
 
-export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, onSprache, dauerSek, zusammenfassung, fehlerGrund = null }: Props) {
+export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, onSprache, dauerSek, zusammenfassung, zusammenfassungFolgt, fehlerGrund = null }: Props) {
     const kundenStil = karte
         ? ({
               '--kunde': karte.primaer,
@@ -387,7 +393,7 @@ export function Telefon({ zustand, host, welleFarbe, schritte, karte, sprache, o
                                     <p className="text-[0.74rem] font-semibold" style={{ color: 'var(--kunde-akzent)' }}>
                                         Gesprächsnotiz
                                     </p>
-                                    <p className="mt-1.5 text-[0.8rem] leading-relaxed line-clamp-[9]">{zusammenfassung ?? ZUSAMMENFASSUNG_FOLGT}</p>
+                                    <p className="mt-1.5 text-[0.8rem] leading-relaxed line-clamp-[9]">{zusammenfassungText(zusammenfassung, zusammenfassungFolgt)}</p>
                                 </div>
                             </Ansicht>
 

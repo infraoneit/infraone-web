@@ -13,7 +13,7 @@ export type Zustand = 'eingabe' | 'scan' | 'bereit' | 'wartend' | 'waehlt' | 've
 
 /*
  * Statusabfrage sparsam (AUFTRAG-098, Netlify Free): alle 4 s statt 1,5 s,
- * nach «beendet»/«fehler» keine weitere Abfrage, bei verdecktem Tab Pause
+ * nach «beendet» mit Zusammenfassung bzw. «fehler» keine weitere Abfrage, bei verdecktem Tab Pause
  * (beim Zurückkommen sofort eine Abfrage), nach 20 Minuten ohne Endzustand
  * Schluss mit Hinweis (Grund «keine_rueckmeldung»).
  */
@@ -22,9 +22,21 @@ export const STATUS_MAX_MS = 20 * 60 * 1000;
 /** Grund im Widget, wenn die Abfrage nach STATUS_MAX_MS ohne Endzustand aufhört. */
 export const GRUND_KEINE_RUECKMELDUNG = 'keine_rueckmeldung';
 
-/** Endzustand des Auftrags: danach keine Statusabfrage mehr. */
+/** Endzustand des Auftrags: der Status ändert sich nicht mehr. */
 export function istEndStatus(status: AuftragStatus): boolean {
     return status === 'beendet' || status === 'fehler';
+}
+
+/** So lange fragt die Seite nach «beendet» noch nach einer fehlenden Zusammenfassung. */
+export const NACHREICHEN_MAX_MS = 90_000;
+
+/**
+ * Hört die Statusabfrage auf? Bei «fehler» sofort, bei «beendet» mit der Zusammenfassung. Fehlt sie noch,
+ * fragt die Seite höchstens NACHREICHEN_MAX_MS weiter (`seitEndeMs` ab dem ersten «beendet» im Browser).
+ */
+export function abfrageFertig(status: AuftragStatus, zusammenfassung: string | null | undefined, seitEndeMs: number): boolean {
+    if (!istEndStatus(status)) return false;
+    return status === 'fehler' || !!zusammenfassung || seitEndeMs >= NACHREICHEN_MAX_MS;
 }
 
 export const ZUSTAENDE: readonly Zustand[] = ['eingabe', 'scan', 'bereit', 'wartend', 'waehlt', 'verbunden', 'beendet', 'fehler'];

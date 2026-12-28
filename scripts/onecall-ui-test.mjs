@@ -194,6 +194,14 @@ pruefe('KiDemo: Sprachwahl und Logos erhalten', /SPRACH_WAHL\.map/.test(demo) &&
 pruefe('KiDemo: Kontakt-CTA erhalten', /KONTAKT_HREF/.test(demo) && /ANFRAGE_ID/.test(demo) && /ANFRAGE_HREF/.test(demo));
 pruefe('KiDemo: Honigtopf erhalten', /id="ki-demo-web"/.test(demo));
 
+// Zusammenfassung nach dem Ende und Formular am Handy während des Scans
+const Zu = await import(pathToFileURL(SRC('lib/demo/zustand.ts')).href);
+pruefe('Abfrage: läuft weiter, solange der Anruf nicht beendet ist', ['wartend', 'angenommen', 'waehlt', 'verbunden'].every((s) => !Zu.abfrageFertig(s, null, 0)));
+pruefe('Abfrage: Ende mit Zusammenfassung bzw. bei Fehler sofort', Zu.abfrageFertig('beendet', 'Text', 0) && Zu.abfrageFertig('fehler', null, 0));
+pruefe('Abfrage: fehlende Zusammenfassung begrenzt weiter abfragen', !Zu.abfrageFertig('beendet', null, 0) && !Zu.abfrageFertig('beendet', '', Zu.NACHREICHEN_MAX_MS - 1) && Zu.abfrageFertig('beendet', null, Zu.NACHREICHEN_MAX_MS) && Zu.NACHREICHEN_MAX_MS <= 120_000);
+pruefe('KiDemo: Handy-Formular schon während des Scans', /const karteDa = zustand !== 'eingabe' && !\(kompakt && imAnruf\);/.test(demo) && /const anrufFormularDa = \(zustand === 'scan' \|\| zustand === 'bereit'\) && !anrufSperre;/.test(demo));
+pruefe('KiDemo: Handy-Formular zeigt den Scan-Stand', /zustand === 'scan' && statusZeile && \(\s*<div data-ki-demo-scanstand=""/.test(demo));
+
 // Registrierung
 const regLinks = [...demoRoh.matchAll(/href=\{REGISTRIEREN_HREF\}/g)].length;
 pruefe('KiDemo: «Kostenlos registrieren» an drei Stellen (Konsole, Ende Desktop, Ende Handy)', regLinks >= 3, String(regLinks));
