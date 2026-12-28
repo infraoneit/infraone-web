@@ -1,5 +1,5 @@
 {
-  "erzeugt": "2026-12-17T22:39:29.234Z",
+  "erzeugt": "2026-12-28T21:46:23.051Z",
   "quelle": "git",
   "seiten": {
     "/": {
@@ -39,7 +39,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/ki-telefonassistent": {
-      "geaendert": "2026-12-17T23:39:24+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-10-22T18:26:35+02:00"
     },
     "/digital-signage": {
@@ -87,7 +87,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/so-funktioniert-es": {
-      "geaendert": "2026-12-17T17:05:36+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/schweizerdeutsch": {
@@ -95,7 +95,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/preise": {
-      "geaendert": "2026-12-17T21:57:19+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/anwendungen": {
@@ -155,7 +155,7 @@
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/faq": {
-      "geaendert": "2026-12-17T17:05:36+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-10-30T02:18:36+01:00"
     },
     "/ki-telefonassistent/vergleich": {
@@ -307,7 +307,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/datenschutz": {
-      "geaendert": "2026-12-17T17:05:36+01:00",
+      "geaendert": "2026-12-28T22:46:10+01:00",
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/agb": {
@@ -315,7 +315,7 @@
       "erstellt": "2026-01-21T11:18:10+01:00"
     },
     "/produkte": {
-      "geaendert": "2026-12-12T17:14:03+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-12-11T01:03:09+01:00"
     },
     "/referenzen": {
@@ -323,7 +323,7 @@
       "erstellt": "2026-12-11T01:03:09+01:00"
     },
     "/ai-information": {
-      "geaendert": "2026-12-12T17:14:03+01:00",
+      "geaendert": "2026-12-28T22:46:09+01:00",
       "erstellt": "2026-12-11T01:03:09+01:00"
     }
   }
