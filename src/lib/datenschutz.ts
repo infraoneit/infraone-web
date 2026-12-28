@@ -12,6 +12,8 @@
  * weil diese Datei bewusst ohne Imports bleibt). Aus = Standard: kein Satz zur Registrierung.
  */
 const REGISTRIERUNG_AKTIV = process.env.NEXT_PUBLIC_ONECALL_REGISTRATION === '1';
+/** Build-Schalter «Im Browser sprechen» (wie in lib/onecall-stimme.ts) */
+const BROWSER_STIMME_AKTIV = process.env.NEXT_PUBLIC_ONECALL_BROWSER_STIMME === '1';
 
 export const DS_META = {
     titel: 'Datenschutzerklärung | InfraOne IT Solutions',
@@ -105,6 +107,15 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             p(
                 'Geben Sie Ihre Telefonnummer ein und bestätigen den Testanruf, ruft unser Server Sie an. Der Server steht bei Infomaniak in der Schweiz, die Telefonie läuft über den Schweizer Anbieter peoplefone. Im Gespräch hören und sprechen wir über das Sprachmodell Gemini von Google in der bezahlten Stufe; Google verwendet die Gesprächsdaten nicht zum Training. Die Zusammenfassung des Gesprächs erstellt ein Textmodell von OpenAI. Es gibt keine Tonaufnahme: Das Gesprochene wird in Echtzeit in Text umgewandelt. Der Assistent sagt zu Beginn, dass er ein digitaler Assistent ist. Ein Testgespräch dauert höchstens drei Minuten; die Zahl der Testanrufe begrenzen wir je Gerät (siehe Ziffer 8).',
             ),
+            // Nur mit Build-Schalter NEXT_PUBLIC_ONECALL_BROWSER_STIMME=1
+            ...(BROWSER_STIMME_AKTIV
+                ? [
+                      h3('Gespräch im Browser'),
+                      p(
+                          'Statt am Telefon können Sie direkt im Browser mit dem Assistenten sprechen, ohne Telefonnummer. Ihr Browser fragt dafür nach dem Mikrofon; ohne Ihre Zustimmung wird kein Ton übertragen. Während des Gesprächs geht der Ton verschlüsselt an unseren Server bei Infomaniak in der Schweiz und von dort an das Sprachmodell Gemini von Google, wie beim Testanruf. Wir speichern keinen Ton. Das Gesprochene erscheint als Text auf der Seite, damit Sie mitlesen können. Mit dem Auflegen endet der Zugriff auf das Mikrofon. Für Transkript, Zusammenfassung, Dauer und Zahl der Tests gilt dasselbe wie beim Testanruf.',
+                      ),
+                  ]
+                : []),
             h3('Was wir behalten'),
             p(
                 'Nach dem Gespräch erhält InfraOne eine Gesprächsnotiz per E-Mail: Ihre Telefonnummer, die getestete Firma, eine Zusammenfassung und das Transkript. Wir nutzen sie, um Rückfragen zu beantworten, die Qualität des Assistenten zu verbessern und Ihr Interesse nachzufassen. Wir bewahren diese Notiz längstens zwölf Monate auf; stellen Sie eine Anfrage oder schliessen einen Vertrag ab, gilt Ziffer 4. Auf dem Server bleiben Gesprächsdaten höchstens zwei Stunden, der Anrufauftrag auf der Website höchstens 24 Stunden.',
@@ -113,7 +124,7 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             p('Nennen Sie im Testgespräch keine besonders schützenswerten Daten, etwa zu Gesundheit oder Finanzen. Der Assistent kennt nur die öffentlichen Angaben Ihrer Website.'),
             // Nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1; ohne Schalter gibt es keinen Registrierungs-Link
             ...(REGISTRIERUNG_AKTIV
-                ? [p('Der Link zur Registrierung führt auf ki.infraone.ch; Kontakt- oder Anrufdaten hängen wir dem Link nicht als URL-Parameter an.')]
+                ? [p('Die Links zum OneCall-Konto führen auf onecall.infraone.ch. Sie enthalten höchstens das gewählte Paket, das Abo und die Adresse der getesteten Website, nie Ihren Namen, Ihre Telefonnummer oder Inhalte aus dem Gespräch.')]
                 : []),
         ],
     },
@@ -127,6 +138,19 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             p(
                 'So läuft die Verarbeitung: Der Assistent nimmt Anrufe auf dem Server von InfraOne bei Infomaniak in der Schweiz entgegen; die Telefonie läuft über Schweizer Anbieter. Hören und Sprechen übernimmt das Sprachmodell Gemini von Google in der bezahlten Stufe, Zusammenfassungen und Textaufgaben ein Textmodell von OpenAI; beide verwenden die Daten nicht zum Training. Gespräche werden nicht aufgezeichnet. Der Kunde erhält nach jedem Anruf eine Notiz per E-Mail mit Name, Firma, Anliegen, Rückrufnummer, Zusammenfassung und Transkript. SMS-Bestätigungen an Anrufende versenden wir nur, wenn der Kunde diese Funktion aktiviert hat, über die SMS-Schnittstelle von peoplefone. Anrufende hören zu Beginn, dass ein digitaler Assistent spricht. Die Aufbewahrungsdauer der Gesprächsnotizen legt der Kunde fest. Jeder Kunde ist technisch strikt von anderen Kunden getrennt. Anrufende wenden sich für Auskunft oder Löschung an den angerufenen Betrieb; wir unterstützen ihn dabei.',
             ),
+            // Konto und Kalender gibt es öffentlich nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1
+            ...(REGISTRIERUNG_AKTIV
+                ? [
+                      h3('OneCall-Konto'),
+                      p(
+                          'Für Ihr Konto auf onecall.infraone.ch speichern wir Name, Firma, E-Mail-Adresse und Passwort (nur als Prüfwert, nicht lesbar), die Angaben zu Ihrem Assistenten sowie bei einer Bestellung Paket, Abo und Rechnungsadresse. Diese Daten liegen auf unserem Server bei Infomaniak in der Schweiz. Sie bezahlen auf Rechnung; Kartendaten fragen wir nicht ab. Konten ohne bestätigte E-Mail-Adresse löschen wir nach sieben Tagen. Ihr Konto können Sie selbst löschen, solange kein Abo läuft. Für Rechnungen gelten die gesetzlichen Aufbewahrungspflichten (zehn Jahre).',
+                      ),
+                      h3('Beratungstermin und Rückruf'),
+                      p(
+                          'Buchen Sie eine Beratung, speichern wir Name, Firma, E-Mail-Adresse, Telefonnummer, Thema und Zeitpunkt und bestätigen den Termin per E-Mail. Auf dem Server löschen wir diese Angaben 180 Tage nach dem Termin. Für einen Rückruf genügen Name und Telefonnummer; wir verwenden sie nur dafür.',
+                      ),
+                  ]
+                : []),
         ],
     },
     {
@@ -146,6 +170,9 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
             p(
                 'Wir setzen nur technisch notwendige Cookies, darum braucht es kein Cookie-Banner. Beim Testanruf des KI-Telefonassistenten setzen wir das Cookie «demo_geraet» mit einer zufälligen, signierten Gerätekennung (Laufzeit 400 Tage). Es begrenzt die Zahl der Testanrufe und Website-Prüfungen je Gerät, enthält keine persönlichen Daten und dient nicht der Nachverfolgung über andere Websites. Zusätzlich setzt OneCall das notwendige Cookie «onecall_scan_bind» (Laufzeit 2 Stunden); es verbindet die Website-Prüfung mit Ihrem Browser. Ihre Wahl zwischen heller und dunkler Darstellung speichert der Browser lokal; sie wird nicht übertragen.',
             ),
+            ...(REGISTRIERUNG_AKTIV
+                ? [p('Im OneCall-Konto auf onecall.infraone.ch hält das notwendige Cookie «onecall_konto» Ihre Anmeldung (Laufzeit 30 Tage). Bis Sie Ihre E-Mail-Adresse bestätigt haben, setzen wir dort zusätzlich «onecall_warten» (Laufzeit 1 Tag).')]
+                : []),
         ],
     },
     {
@@ -173,4 +200,5 @@ export const DS_ABSCHNITTE: DsAbschnitt[] = [
     },
 ];
 
-export const DS_STAND = 'Stand: 31. Oktober 2026';
+/** Mit Konto oder Browser-Gespräch kommen die Absätze vom 28.12.2026 dazu, sonst gilt die Fassung vom 31.10.2026 */
+export const DS_STAND = REGISTRIERUNG_AKTIV || BROWSER_STIMME_AKTIV ? 'Stand: 28. Dezember 2026' : 'Stand: 31. Oktober 2026';
