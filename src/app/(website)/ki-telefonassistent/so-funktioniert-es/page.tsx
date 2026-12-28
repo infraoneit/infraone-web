@@ -24,7 +24,10 @@ import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { inEntwicklung } from '@/lib/in-entwicklung';
 import { AnrufAblauf } from '@/components/ki-telefonassistent/AnrufAblauf';
 import { PRODUKT } from '@/lib/ki-produkt';
-import { REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
+import { REGISTRIERUNG_AKTIV, wennRegistrierung } from '@/lib/onecall-registrierung';
+import { registrierenHref } from '@/lib/onecall-adressen';
+import { BROWSER_STIMME_AKTIV } from '@/lib/onecall-stimme';
+import { Beratung } from '@/components/ki-telefonassistent/Beratung';
 // [11.12.2026] S2027-D2 Los 1: Handy-Ansicht verdichten (ab 768 px unverändert)
 import { Abschnittsleiste, type AbschnittsEintrag } from '@/components/mobil/Abschnittsleiste';
 import mobil from '@/components/mobil/mobil.module.css';
@@ -47,20 +50,23 @@ export const metadata = kiMetadata({ pfad: PFAD, titel: TITEL, beschreibung: BES
 
 const testSchritte: Schritt[] = [
     { icon: Globe, titel: 'Website eingeben', text: 'Auf der Seite KI-Telefonassistent geben Sie Ihre Website-Adresse ein. Wir lesen die öffentlichen Seiten: Leistungen, Kontakt, Öffnungszeiten, Logo und Farben.' },
-    { icon: PhoneCall, titel: 'Nummer und Sprache', text: 'Sie geben Ihre Telefonnummer ein, wählen die Sprache des Gesprächs und bestätigen, dass Sie den Testanruf erhalten möchten. Das geht schon, während die Website gelesen wird.' },
-    { icon: MessageSquareText, titel: 'Der Assistent ruft an', text: 'Er stellt Ihre Firma vor, beantwortet Fragen und nimmt ein Anliegen auf. Kostenlos, ohne Anmeldung, zwei Testanrufe pro Gerät und Tag.' },
+    { icon: PhoneCall, titel: 'Aufgaben wählen', text: 'Sie tippen an, was der Assistent tun soll, zum Beispiel Fragen beantworten oder Termine aufnehmen. Dazu Sprache und Telefonnummer. Das geht schon, während die Website gelesen wird.' },
+    {
+        icon: MessageSquareText,
+        titel: BROWSER_STIMME_AKTIV ? 'Mit ihm sprechen' : 'Der Assistent ruft an',
+        text: `${BROWSER_STIMME_AKTIV ? 'Er ruft Sie an, oder Sie sprechen direkt im Browser mit ihm. ' : ''}Er stellt Ihre Firma vor, beantwortet Fragen und nimmt ein Anliegen auf. Kostenlos, ohne Anmeldung, zwei Tests pro Gerät und Tag.`,
+    },
     // Registrierung nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1; sonst bleibt der Weg über das Anfrageformular (#anfrage)
     REGISTRIERUNG_AKTIV
         ? {
               icon: UserPlus,
-              titel: 'Kostenlos registrieren',
+              titel: 'Konto eröffnen',
               text: (
                   <>
-                      Gefällt Ihnen der Assistent, legen Sie im Portal ein{' '}
-                      <a href="https://ki.infraone.ch/registrieren" className="text-text-primary underline underline-offset-4 decoration-primary">
+                      Gefällt Ihnen der Assistent, eröffnen Sie ein{' '}
+                      <a href={registrierenHref()} className="text-text-primary underline underline-offset-4 decoration-primary">
                           kostenloses Konto
-                      </a>{' '}
-                      an. Es startet als Entwurf.
+                      </a>. Ihre Website ist der Anfang, den Rest passen Sie selbst an.
                   </>
               ),
           }
@@ -113,7 +119,7 @@ export default function SoFunktioniertEsSeite() {
         { name: 'Website scannen', text: 'Auf der Seite KI-Telefonassistent die eigene Website eingeben; aus Leistungen, Kontakt, Öffnungszeiten, Logo und Farben entsteht der Testassistent.', anker: 'live-testen' },
         { name: 'Testanruf', text: 'Telefonnummer eingeben und Sprache wählen; der Assistent ruft an, stellt die Firma vor, beantwortet Fragen und nimmt ein Anliegen auf.', anker: 'live-testen' },
         REGISTRIERUNG_AKTIV
-            ? { name: 'Kostenlos registrieren', text: 'Im Portal ein kostenloses Konto anlegen; es startet als Entwurf.', anker: 'live-testen' }
+            ? { name: 'Konto eröffnen', text: 'Ein kostenloses OneCall-Konto eröffnen und den Assistenten dort selbst anpassen.', anker: 'live-testen' }
             : { name: 'Angebot anfragen', text: 'Über das Anfrageformular auf der Seite KI-Telefonassistent ein Angebot anfragen; InfraOne meldet sich für das Erstgespräch.', anker: 'live-testen' },
         ...einrichtung.map((s) => ({ name: `Einrichtung: ${s.titel}`, text: String(s.text), anker: s.id })),
         { name: 'Im Alltag nutzen', text: 'Nach jedem Gespräch eine Notiz per E-Mail; Wissen und Regeln werden angepasst, wenn sich etwas ändert.', anker: 'betrieb' },
@@ -131,7 +137,7 @@ export default function SoFunktioniertEsSeite() {
                 titel="Vom Testanruf zum eigenen KI-Telefonassistenten"
                 lead={
                     <p>
-                        In drei Phasen kommen Sie zu Ihrem KI-Telefonassistenten: Sie testen ihn live mit Ihrer Website, wir richten ihn gemeinsam mit Ihnen ein, und danach nimmt er im Alltag Anrufe für Sie an. Diese Seite zeigt jeden Schritt und was Sie dafür bereithalten.
+                        In drei Phasen kommen Sie zu Ihrem KI-Telefonassistenten: Sie testen ihn live mit Ihrer Website, {wennRegistrierung('Sie richten ihn im Konto ein', 'wir richten ihn gemeinsam mit Ihnen ein')}, und danach nimmt er im Alltag Anrufe für Sie an. Diese Seite zeigt jeden Schritt und was Sie dafür bereithalten.
                     </p>
                 }
                 unterLead={
@@ -159,7 +165,7 @@ export default function SoFunktioniertEsSeite() {
                 titel="Phase 1: Live testen"
                 intro={
                     <p>
-                        Bevor Sie mit uns sprechen, hören Sie, wie Ihr eigener Assistent klingt. Die Demo baut ihn aus Ihrer Website und ruft Sie an, ohne Anmeldung und ohne Kosten.
+                        Hören Sie zuerst, wie Ihr eigener Assistent klingt. Die Demo baut ihn aus Ihrer Website, ohne Anmeldung und ohne Kosten.
                     </p>
                 }
                 hintergrund="surface"
@@ -178,7 +184,7 @@ export default function SoFunktioniertEsSeite() {
                 titel="Phase 2: Einrichten"
                 intro={
                     <p>
-                        Aus dem Testassistenten wird Ihr Assistent: mit geprüftem Wissen, Ihrer Begrüssung, Ihren Regeln und Ihrer Nummer. Wir führen durch jeden Schritt, Sie entscheiden.
+                        Aus dem Testassistenten wird Ihr Assistent: mit geprüftem Wissen, Ihrer Begrüssung, Ihren Regeln und Ihrer Nummer. {wennRegistrierung('Sie machen das im Konto selbst oder lassen es sich von uns zeigen. Bezahlt wird auf Rechnung, die Rufnummer schaltet InfraOne nach der Bestellung frei.', 'Wir führen durch jeden Schritt, Sie entscheiden.')}
                     </p>
                 }
                 sprungziel
@@ -206,6 +212,7 @@ export default function SoFunktioniertEsSeite() {
                         </li>
                     ))}
                 </ol>
+                <Beratung anlass="Seite So funktioniert es" className="mt-8 max-md:mt-5" />
             </Abschnitt>
 
             <Abschnitt id="betrieb" titel="Phase 3: Betrieb" intro={<p>Im Alltag merken Sie vom Assistenten vor allem eines: die Notizen in Ihrem Postfach. Er bleibt aber nicht stehen.</p>} hintergrund="surface" sprungziel>

@@ -9,6 +9,7 @@ import {
     abPreis,
     chf,
     EINRICHTUNG_EINMALIG,
+    JAHR_RABATT_PROZENT,
     LAUFZEIT_HINWEIS,
     MWST_HINWEIS,
     PREIS_ZUSATZMINUTE,
@@ -16,6 +17,8 @@ import {
 } from '@/lib/ki-telefonassistent-preise';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
 import { KI_ANBIETER_SATZ } from '@/lib/ki-anbieter';
+import { registrierenHref } from '@/lib/onecall-adressen';
+import { BROWSER_STIMME_AKTIV } from '@/lib/onecall-stimme';
 import { nurMitRegistrierung, REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
 
 /** Einträge, die es nur mit Registrierung gibt: ohne Schalter fehlen sie (faqNachIds überspringt sie, statt zu werfen). */
@@ -24,11 +27,11 @@ const NUR_MIT_REGISTRIERUNG = ['registrieren'];
 const B = '/ki-telefonassistent';
 
 const kostenAntwort = PREISE_FREIGEGEBEN
-    ? `Die Pakete beginnen bei CHF ${chf(abPreis())} pro Monat, dazu kommt eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Alle Preise verstehen sich ${MWST_HINWEIS} Welche Gesprächsminuten und Funktionen in welchem Paket stecken, sehen Sie auf der Preisseite.`
+    ? `Die Pakete beginnen bei CHF ${chf(abPreis())} pro Monat, dazu kommt eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Im Jahresabo sind die Pakete ${JAHR_RABATT_PROZENT} % günstiger. Alle Preise verstehen sich ${MWST_HINWEIS} Welche Gesprächsminuten und Funktionen in welchem Paket stecken, sehen Sie auf der Preisseite.`
     : `Die Preise sind noch nicht freigegeben. Der aktuelle Entwurf beginnt bei CHF ${chf(abPreis())} pro Monat, ${MWST_HINWEIS}, plus eine einmalige Einrichtung von CHF ${chf(EINRICHTUNG_EINMALIG)}. Bis zur Freigabe kann sich das ändern; verbindlich ist Ihre Offerte.`;
 
 const laufzeitAntwort = PREISE_FREIGEGEBEN
-    ? `Die Pakete sind ${LAUFZEIT_HINWEIS}. Sie gehen keine lange Bindung ein und können den Assistenten wieder abschalten, indem Sie die Rufumleitung aufheben.`
+    ? `Das Monatsabo ist ${LAUFZEIT_HINWEIS}. Das Jahresabo läuft zwölf Monate, wird im Voraus verrechnet und kostet ${JAHR_RABATT_PROZENT} % weniger. Abschalten können Sie den Assistenten jederzeit selbst, indem Sie die Rufumleitung aufheben.`
     : `Im aktuellen Preisentwurf sind die Pakete ${LAUFZEIT_HINWEIS}. Die definitiven Bedingungen folgen mit der Freigabe der Preise. Technisch ist der Ausstieg einfach: Sie heben die Rufumleitung auf, und Ihre Nummer klingelt wieder wie vorher.`;
 
 const minutenAntwort = PREISE_FREIGEGEBEN
@@ -224,24 +227,24 @@ export const FAQ_KATEGORIEN: FaqKategorie[] = [
                 id: 'wer-testanruf',
                 frage: 'Wer kann den Testanruf nutzen?',
                 antwort:
-                    'Alle, die eine öffentlich erreichbare Website haben. Sie geben die Adresse und Ihre Schweizer oder Liechtensteiner Telefonnummer ein und bestätigen, dass Sie den Testanruf erhalten möchten. Mehr braucht es nicht.',
+                    `Alle, die eine öffentlich erreichbare Website haben. Sie geben die Adresse und Ihre Schweizer oder Liechtensteiner Telefonnummer ein und bestätigen, dass Sie den Testanruf erhalten möchten. Mehr braucht es nicht.${BROWSER_STIMME_AKTIV ? ' Ohne Telefonnummer geht es auch: Sprechen Sie im Browser mit dem Assistenten.' : ''}`,
                 link: { text: 'Jetzt live testen', href: B },
             },
             {
                 id: 'testanruf-kosten',
                 frage: 'Was kostet der Testanruf, und wie oft kann ich testen?',
                 antwort:
-                    'Der Testanruf ist kostenlos und ohne Anmeldung. Sie geben Ihre Website ein, wir bauen daraus einen Assistenten und rufen Sie an. Pro Gerät sind zwei Testanrufe am Tag möglich, damit der Dienst für alle verfügbar bleibt.',
+                    'Der Testanruf ist kostenlos und ohne Anmeldung. Sie geben Ihre Website ein, wir bauen daraus einen Assistenten und rufen Sie an. Pro Gerät sind zwei Tests am Tag möglich, damit der Dienst für alle verfügbar bleibt.',
                 link: { text: 'Jetzt live testen', href: B },
             },
             // Nur mit Build-Schalter NEXT_PUBLIC_ONECALL_REGISTRATION=1 (sonst weder Seite noch FAQPage-Schema)
             ...nurMitRegistrierung<FaqEintrag>([
                 {
                     id: 'registrieren',
-                    frage: 'Was passiert, wenn ich mich nach dem Testanruf registriere?',
+                    frage: 'Was passiert, wenn ich ein Konto eröffne?',
                     antwort:
-                        'Die Registrierung ist kostenlos. Ihr Konto im Portal startet als Entwurf und wird nicht automatisch aktiviert.',
-                    link: { text: 'Kostenlos registrieren', href: 'https://ki.infraone.ch/registrieren' },
+                        'Das Konto ist kostenlos. Sie richten den Assistenten dort selbst ein und testen ihn. Kosten entstehen erst, wenn Sie ein Paket bestellen: Sie bezahlen auf Rechnung, und InfraOne schaltet danach die Rufnummer frei.',
+                    link: { text: 'Konto eröffnen', href: registrierenHref() },
                 },
             ]),
         ],

@@ -31,8 +31,8 @@ export interface ReiterEintrag {
     label: string;
     /** Symbol (z. B. <AngebotIcon …/>), wird dekorativ gezeigt */
     symbol?: ReactNode;
-    /** kleine zweite Zeile, z. B. Gattungsbegriff */
-    zusatz?: string;
+    /** kleine zweite Zeile, z. B. Gattungsbegriff oder Preis */
+    zusatz?: ReactNode;
     /** kleines Badge, z. B. «Neu» */
     badge?: string;
 }

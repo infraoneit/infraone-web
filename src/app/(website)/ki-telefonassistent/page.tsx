@@ -37,9 +37,11 @@ import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
 import { Abschnitt, AbschlussCta, FaqListe, IconKachel, IconZeilen, OhneMit, Prosa, Querverweise, Schrittfolge } from '@/components/ki-telefonassistent/Bausteine';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
-import { REGISTRIERUNG_AKTIV } from '@/lib/onecall-registrierung';
+import { REGISTRIERUNG_AKTIV, wennRegistrierung } from '@/lib/onecall-registrierung';
+import { BROWSER_STIMME_AKTIV } from '@/lib/onecall-stimme';
 import { KiAnbieterSatz } from '@/components/ki-telefonassistent/KiAnbieter';
 import { PreisTeaser } from '@/components/ki-telefonassistent/Preise';
+import { Beratung } from '@/components/ki-telefonassistent/Beratung';
 import { AnfrageFormular } from '@/components/ki-telefonassistent/AnfrageFormular';
 import { Gespraech } from '@/components/ki-telefonassistent/Gespraech';
 import { faqFuerSchema, faqNachIds, HUB_FAQ_IDS } from '@/components/ki-telefonassistent/inhalte/faq';
@@ -111,14 +113,16 @@ const schritte = [
     {
         icon: PhoneIncoming,
         titel: 'Testanruf',
-        text: 'Der Assistent ruft Sie an: Sie hören, wie er Ihre Firma vorstellt, Fragen beantwortet und ein Anliegen aufnimmt.',
+        text: BROWSER_STIMME_AKTIV
+            ? 'Sie wählen, was er tun soll, und sprechen mit ihm: am Telefon oder direkt im Browser.'
+            : 'Sie wählen, was er tun soll, und er ruft Sie an. Sie hören, wie er Ihre Firma vorstellt und ein Anliegen aufnimmt.',
     },
     // Registrierung nur mit Build-Schalter; sonst bleibt der Weg über «Angebot anfragen» (sechs Schritte für das Raster bleiben)
     REGISTRIERUNG_AKTIV
         ? {
               icon: UserPlus,
-              titel: 'Kostenlos registrieren',
-              text: 'Wenn Sie weitermachen möchten, legen Sie im Portal ein kostenloses Konto an. Es startet als Entwurf.',
+              titel: 'Konto eröffnen',
+              text: 'Das Konto ist kostenlos. Wissen, Aufgaben und Begrüssung passen Sie dort selbst an.',
           }
         : {
               icon: Mail,
@@ -128,12 +132,18 @@ const schritte = [
     {
         icon: ClipboardList,
         titel: 'Einrichten',
-        text: 'Wir übernehmen das Wissen aus Ihrer Website, prüfen es mit Ihnen und legen Begrüssung, Öffnungszeiten und Regeln fest.',
+        text: wennRegistrierung(
+            'Sie prüfen, was der Assistent weiss, und testen ihn, bis alles stimmt. Auf Wunsch helfen wir persönlich.',
+            'Wir übernehmen das Wissen aus Ihrer Website, prüfen es mit Ihnen und legen Begrüssung, Öffnungszeiten und Regeln fest.',
+        ),
     },
     {
         icon: PhoneCall,
         titel: 'Aufschalten',
-        text: 'Sie leiten Ihre bestehende Nummer um, immer oder nur in bestimmten Fällen. Oder Sie erhalten eine neue Nummer.',
+        text: wennRegistrierung(
+            'Sie bestellen ein Paket auf Rechnung, InfraOne schaltet die Rufnummer frei. Ihre bestehende Nummer leiten Sie einfach um.',
+            'Sie leiten Ihre bestehende Nummer um, immer oder nur in bestimmten Fällen. Oder Sie erhalten eine neue Nummer.',
+        ),
     },
     {
         icon: MessageSquareText,
@@ -389,10 +399,11 @@ export default function KiTelefonassistentPage() {
             <Abschnitt
                 id="preise"
                 titel="Preise"
-                intro={<p>Monatliche Pakete nach Gesprächsminuten und Funktionen, dazu eine einmalige Einrichtung. Der Testanruf ist kostenlos.</p>}
+                intro={<p>Pakete nach Gesprächsminuten und Funktionen, monatlich oder im Jahresabo. Der Testanruf ist kostenlos.</p>}
                 sprungziel
             >
                 <PreisTeaser />
+                <Beratung anlass="Seite KI-Telefonassistent" className="mt-6 max-md:mt-4" />
             </Abschnitt>
 
             {/* [31.10.2026] AUFTRAG-114: direkte Anfrage ohne vorherigen Testanruf (nach dem Preis-Teaser) */}
@@ -468,7 +479,7 @@ export default function KiTelefonassistentPage() {
                 titel="Vom Testanruf zum eigenen Assistenten"
                 intro={
                     REGISTRIERUNG_AKTIV ? (
-                        <p>Die ersten zwei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Anruf annehmen. Danach registrieren Sie sich kostenlos, und wir richten den Assistenten mit Ihnen für Ihren Betrieb ein.</p>
+                        <p>Die ersten zwei Schritte machen Sie oben auf dieser Seite. Danach eröffnen Sie ein kostenloses Konto und richten den Assistenten für Ihren Betrieb ein.</p>
                     ) : (
                         <p>Die ersten zwei Schritte machen Sie oben auf dieser Seite selbst: Website eingeben, Anruf annehmen. Danach fragen Sie ein Angebot an, und wir richten den Assistenten mit Ihnen für Ihren Betrieb ein.</p>
                     )

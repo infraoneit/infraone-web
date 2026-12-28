@@ -32,9 +32,12 @@ import {
     ANFRAGE_WEITERLEITUNG_MS,
     anfrageKontaktHref,
     anfrageNachricht,
+    hatJahresabo,
+    jahrAusHash,
     paketAusHash,
     type AnfragePaket,
 } from '@/lib/ki-anfrage';
+import { JAHR_RABATT_PROZENT } from '@/lib/ki-telefonassistent-preise';
 
 type Status = 'bereit' | 'sendet' | 'gesendet' | 'fehler';
 
@@ -59,6 +62,7 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
     const [email, setEmail] = useState('');
     const [telefon, setTelefon] = useState('');
     const [paket, setPaket] = useState<AnfragePaket>(ANFRAGE_PAKET_VORGABE);
+    const [jahr, setJahr] = useState(false);
     const [website, setWebsite] = useState('');
     const [nachricht, setNachricht] = useState('');
     const weiterTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -67,7 +71,10 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
     useEffect(() => {
         const uebernehmen = () => {
             const ausHash = paketAusHash(window.location.hash);
-            if (ausHash) setPaket(ausHash);
+            if (ausHash) {
+                setPaket(ausHash);
+                setJahr(jahrAusHash(window.location.hash));
+            }
             try {
                 const ausTest = window.sessionStorage.getItem(ANFRAGE_FIRMA_SCHLUESSEL);
                 if (ausTest !== null) {
@@ -90,6 +97,7 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
         e.preventDefault();
         if (status === 'sendet') return;
         setStatus('sendet');
+        const wahl = jahr && hatJahresabo(paket) ? `${paket}, ${ANFRAGE_FELDER.jahresabo}` : paket;
         const honig = (e.currentTarget.elements.namedItem('bot-field') as HTMLInputElement | null)?.value ?? '';
         const body = new URLSearchParams();
         body.append('form-name', 'contact');
@@ -99,7 +107,7 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
         body.append('email', email.trim());
         body.append('phone', telefon.trim());
         body.append('subject', ANFRAGE_BETREFF);
-        body.append('message', anfrageNachricht(paket, website, nachricht));
+        body.append('message', anfrageNachricht(wahl, website, nachricht));
         try {
             const res = await fetch('/__forms.html', {
                 method: 'POST',
@@ -111,7 +119,7 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
         } catch {
             // lokal (ohne Netlify) und bei Netzfehlern: Hinweis, dann vorbefülltes Kontaktformular
             setStatus('fehler');
-            const ziel = anfrageKontaktHref(firma, paket, website, nachricht);
+            const ziel = anfrageKontaktHref(firma, wahl, website, nachricht);
             weiterTimer.current = setTimeout(() => router.push(ziel), ANFRAGE_WEITERLEITUNG_MS);
         }
     }
@@ -121,7 +129,7 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
     return (
         <section id={ANFRAGE_ID} className={cn('relative py-16 lg:py-24 scroll-mt-24', hintergrund === 'surface' ? 'bg-surface' : 'bg-background')} data-anfrage="">
             {/* Sprungziele der Paketkarten (#anfrage-starter …): scrollen ohne JavaScript, das Formular liest den Hash */}
-            {Object.keys(ANFRAGE_PAKET_NACH_ID).map((id) => (
+            {Object.keys(ANFRAGE_PAKET_NACH_ID).flatMap((id) => [id, `${id}-jahr`]).map((id) => (
                 <span key={id} id={`${ANFRAGE_ID}-${id}`} className="absolute top-0 block scroll-mt-24" aria-hidden="true" />
             ))}
             <div className="container mx-auto px-4">
@@ -189,6 +197,12 @@ export function AnfrageFormular({ hintergrund = 'background' }: { hintergrund?: 
                                                     </option>
                                                 ))}
                                             </select>
+                                            {hatJahresabo(paket) && (
+                                                <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-text-primary" data-anfrage-jahr="">
+                                                    <input type="checkbox" checked={jahr} onChange={(e) => setJahr(e.target.checked)} className="size-5 shrink-0 accent-[var(--primary)]" />
+                                                    {ANFRAGE_FELDER.jahresabo}, {JAHR_RABATT_PROZENT} % günstiger
+                                                </label>
+                                            )}
                                         </div>
                                         <div>
                                             <label htmlFor="anfrage-website" className={LABEL}>

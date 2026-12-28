@@ -1,0 +1,20 @@
+/*
+ * Umschalter «Monatlich | Jährlich» (28.12.2026), ganz ohne JavaScript: Beide Preise stehen im HTML in derselben
+ * Rasterzelle, das gewählte Optionsfeld macht einen davon sichtbar. Darum springt beim Umschalten nichts, und ohne `:has()`
+ * oder ohne JavaScript bleibt der Monatspreis stehen. `visibility: hidden` nimmt den anderen Preis auch für Screenreader weg.
+ */
+.variante {
+    display: grid;
+}
+.variante > * {
+    grid-area: 1 / 1;
+}
+.variante > [data-abo='jahr'] {
+    visibility: hidden;
+}
+.bereich:has(input[value='jahr']:checked) .variante > [data-abo='jahr'] {
+    visibility: visible;
+}
+.bereich:has(input[value='jahr']:checked) .variante > [data-abo='monat'] {
+    visibility: hidden;
+}

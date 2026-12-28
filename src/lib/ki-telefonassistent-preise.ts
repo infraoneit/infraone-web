@@ -18,6 +18,10 @@
  * steht ohne Zusatz in den Paketen; nur «Termine im Microsoft-365-Kalender» ist noch in
  * Entwicklung. Was beim Starter steht, steht auch bei Business und Enterprise (konsistent).
  * Beträge unverändert.
+ *
+ * [28.12.2026] Monats- und Jahresabo: Es gibt nur EINE Betragsliste (preisMonat). Jahrespreise rechnet `jahresPreis()` aus
+ * dem festen Rabatt; gleiche Beträge wie im Konto. Das Jahresabo läuft zwölf
+ * Monate und wird im Voraus verrechnet, das Monatsabo ist monatlich kündbar. Einrichtung und Zusatzminute sind gleich.
  */
 import { inEntwicklung } from '@/lib/in-entwicklung';
 
@@ -32,6 +36,15 @@ export const WAEHRUNG = 'CHF';
 // auch die einmalige Einrichtung und die Abrechnung nach Gesprächsminute.
 export const MWST_HINWEIS = 'inkl. MwSt.';
 export const LAUFZEIT_HINWEIS = 'monatlich kündbar';
+
+/** Rabatt des Jahresabos gegenüber zwölf Monatspreisen */
+export const JAHR_RABATT_PROZENT = 15;
+export const JAHR_LAUFZEIT_HINWEIS = 'zwölf Monate, im Voraus verrechnet';
+export const ABO_TEXT = {
+    monat: 'Monatlich',
+    jahr: 'Jährlich',
+    vorteil: `${JAHR_RABATT_PROZENT} % günstiger`,
+} as const;
 
 export interface KiPaket {
     id: 'lite' | 'starter' | 'business' | 'enterprise';
@@ -133,9 +146,21 @@ export function chf(betrag: number): string {
     return nach ? `${mitApostroph}.${nach}` : mitApostroph;
 }
 
+/** Jahresabo eines Monatspreises: Betrag im Jahr und umgerechnet je Monat (auf Rappen genau) */
+export function jahresPreis(preisMonat: number): { jahr: number; proMonat: number } {
+    // in Rappen rechnen: 49 × 12 × 0,85 ergibt als Fliesskommazahl nicht genau 499.80
+    const jahrRappen = Math.round((preisMonat * 100 * 12 * (100 - JAHR_RABATT_PROZENT)) / 100);
+    return { jahr: jahrRappen / 100, proMonat: Math.round(jahrRappen / 12) / 100 };
+}
+
 /** Preis eines Pakets als Text, z. B. «CHF 49» oder «auf Anfrage» */
 export function paketPreisText(p: KiPaket): string {
     return p.preisMonat === null ? 'auf Anfrage' : `${WAEHRUNG} ${chf(p.preisMonat)}`;
+}
+
+/** Umgerechneter Monatspreis im Jahresabo, z. B. «CHF 41.65» oder «auf Anfrage» */
+export function paketJahrText(p: KiPaket): string {
+    return p.preisMonat === null ? 'auf Anfrage' : `${WAEHRUNG} ${chf(jahresPreis(p.preisMonat).proMonat)}`;
 }
 
 /** Kleinster Monatspreis (für «ab CHF …» im Teaser) */

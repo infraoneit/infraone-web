@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { BookOpen, ListChecks, ShieldCheck } from 'lucide-react';
 import { generateFAQSchema } from '@/lib/seo/schema';
 import { kiMetadata } from '@/components/ki-telefonassistent/meta';
 import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
 import { Abschnitt, AbschlussCta, FaqListe, Querverweise, SeitenKopf } from '@/components/ki-telefonassistent/Bausteine';
+import { Beratung } from '@/components/ki-telefonassistent/Beratung';
 import { ALLE_FAQ, FAQ_KATEGORIEN, faqFuerSchema } from '@/components/ki-telefonassistent/inhalte/faq';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
 import { PRODUKT } from '@/lib/ki-produkt';
@@ -68,12 +68,9 @@ export default function FaqSeite() {
                     <a href="mailto:info@infraone.ch" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary">
                         info@infraone.ch
                     </a>{' '}
-                    oder{' '}
-                    <Link href="/kontakt" className="font-semibold text-text-primary underline underline-offset-4 decoration-primary">
-                        vereinbaren Sie ein Erstgespräch
-                    </Link>
-                    .
+                    oder sprechen Sie persönlich mit uns.
                 </p>
+                <Beratung anlass="Häufige Fragen" className="mt-6" />
             </Abschnitt>
 
             <Querverweise

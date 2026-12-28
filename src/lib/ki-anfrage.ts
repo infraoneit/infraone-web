@@ -7,7 +7,7 @@
  * Texte wortgleich aus dem Auftrag. Reines TypeScript ohne Imports (auch für die Node-Prüfskripte).
  */
 
-/** Anker der Section; `#anfrage-<paketid>` wählt das Paket vor */
+/** Anker der Section; `#anfrage-<paketid>` wählt das Paket vor, `#anfrage-<paketid>-jahr` zusätzlich das Jahresabo */
 export const ANFRAGE_ID = 'anfrage';
 
 /** Pfad der Hub-Seite mit Formular (für Knöpfe auf Seiten ohne eigenes Formular) */
@@ -40,6 +40,7 @@ export const ANFRAGE_FELDER = {
     website: 'Website der Firma',
     nachricht: 'Nachricht',
     optional: '(optional)',
+    jahresabo: 'Jahresabo',
 } as const;
 
 /** Auswahl «Paket» (Reihenfolge und Texte wortgleich), Vorgabe «Starter» */
@@ -64,10 +65,19 @@ export const ANFRAGE_FIRMA_SCHLUESSEL = 'ki-anfrage-firma';
 /** Wartezeit bis zur Weiterleitung auf /kontakt im Fehlerfall */
 export const ANFRAGE_WEITERLEITUNG_MS = 1500;
 
-/** `#anfrage-starter` → «Starter»; sonst null */
+/** `#anfrage-starter` oder `#anfrage-starter-jahr` → «Starter»; sonst null */
 export function paketAusHash(hash: string): AnfragePaket | null {
-    const m = /^#anfrage-([a-z]+)$/.exec(hash);
+    const m = /^#anfrage-([a-z]+)(?:-jahr)?$/.exec(hash);
     return m ? (ANFRAGE_PAKET_NACH_ID[m[1]] ?? null) : null;
+}
+
+export function jahrAusHash(hash: string): boolean {
+    return paketAusHash(hash) !== null && hash.endsWith('-jahr');
+}
+
+/** Enterprise ist Verhandlungssache, «Noch unsicher» hat keinen Preis */
+export function hatJahresabo(paket: AnfragePaket): boolean {
+    return paket === 'Lite' || paket === 'Starter' || paket === 'Business';
 }
 
 /** Feld «message» für Netlify: «Paket: … / Website: … / Nachricht: …» */

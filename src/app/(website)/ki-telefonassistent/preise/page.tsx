@@ -4,11 +4,12 @@ import { JsonLd } from '@/components/ki-telefonassistent/JsonLd';
 import { kiKrumen, kiSeitenSchemas } from '@/components/ki-telefonassistent/Brotkrumen';
 import { Abschnitt, AbschlussCta, FaqListe, Prosa, Querverweise, SeitenKopf, type FaqEintrag } from '@/components/ki-telefonassistent/Bausteine';
 import { EntwurfsBand, PaketKarten, PreisDetails } from '@/components/ki-telefonassistent/Preise';
+import { Beratung } from '@/components/ki-telefonassistent/Beratung';
 import { AnfrageFormular } from '@/components/ki-telefonassistent/AnfrageFormular';
 import { RoiRechner } from '@/components/ki-telefonassistent/RoiRechner';
 import { faqNachIds } from '@/components/ki-telefonassistent/inhalte/faq';
 import { KI_BASIS, KI_PREISE_PFAD } from '@/components/ki-telefonassistent/seiten';
-import { chf, EINRICHTUNG_EINMALIG, MWST_HINWEIS, PAKETE, PREISE_FREIGEGEBEN, WAEHRUNG } from '@/lib/ki-telefonassistent-preise';
+import { chf, EINRICHTUNG_EINMALIG, JAHR_RABATT_PROZENT, LAUFZEIT_HINWEIS, MWST_HINWEIS, PAKETE, PREISE_FREIGEGEBEN, WAEHRUNG } from '@/lib/ki-telefonassistent-preise';
 import { generateKiTelefonassistentServiceSchema } from '@/lib/seo/schema';
 import { KALENDER_SATZ } from '@/lib/in-entwicklung';
 import { PRODUKT } from '@/lib/ki-produkt';
@@ -96,6 +97,7 @@ export default function PreiseSeite() {
                 <div className="mt-6 max-md:mt-4">
                     <PreisDetails />
                 </div>
+                <Beratung anlass="Preisseite" className="mt-6 max-md:mt-4" />
             </Abschnitt>
 
             {/* [31.10.2026] AUFTRAG-114: «Anfragen» der Paketkarten springt hierher (#anfrage-<paketid>) */}
@@ -117,7 +119,7 @@ export default function PreiseSeite() {
             <Abschnitt id="aufbau" titel="So setzt sich der Preis zusammen" hintergrund="surface" sprungziel>
                 <Prosa>
                     <p>
-                        <strong>Monatliches Paket.</strong> Es deckt den Betrieb des Assistenten, die enthaltenen Gesprächsminuten und die Funktionen des Pakets. Gesprächsnotiz per E-Mail, Transkript und Zusammenfassung, Wissen aus Ihrer Website und Antworten rund um die Uhr sind in jedem Paket enthalten.
+                        <strong>Monatspreis oder Jahresabo.</strong> Das Paket deckt den Betrieb des Assistenten, die enthaltenen Gesprächsminuten und die Funktionen des Pakets. Gesprächsnotiz per E-Mail, Transkript und Zusammenfassung, Wissen aus Ihrer Website und Antworten rund um die Uhr sind in jedem Paket enthalten. Das Monatsabo ist {LAUFZEIT_HINWEIS}. Das Jahresabo läuft zwölf Monate, wird im Voraus verrechnet und kostet {JAHR_RABATT_PROZENT} % weniger. Sie bezahlen auf Rechnung.
                     </p>
                     <p>
                         <strong>Einmalige Einrichtung.</strong> Wir lesen Ihre Website, prüfen das Wissen mit Ihnen, richten Begrüssung, Öffnungszeiten und Regeln ein und schalten die Rufumleitung oder eine neue Nummer auf.

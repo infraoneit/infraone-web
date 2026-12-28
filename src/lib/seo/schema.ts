@@ -390,7 +390,7 @@ export function renderJsonLd(schema: any): string {
  */
 
 import { BASE_URL } from '@/lib/constants';
-import { PAKETE, PREISE_FREIGEGEBEN } from '@/lib/ki-telefonassistent-preise';
+import { PAKETE, PREISE_FREIGEGEBEN, jahresPreis } from '@/lib/ki-telefonassistent-preise';
 // [01.11.2026] AUFTRAG-116: Aktualitätssignale (Git-Daten je Seite) und Hub-Pfad für speakable
 import { datumTag, seitenDatum } from '@/lib/seo/lastmod';
 import { KI_BASIS } from '@/components/ki-telefonassistent/seiten';
@@ -1624,21 +1624,29 @@ export function generateKiTelefonassistentOfferCatalog() {
     return {
         '@type': 'OfferCatalog',
         name: `Pakete ${PRODUKT} (KI-Telefonassistent)`,
-        itemListElement: PAKETE.filter((p) => p.preisMonat !== null).map((p) => ({
-            '@type': 'Offer',
-            name: `${PRODUKT} ${p.name}`,
-            description: p.merkmale.join(', '),
-            price: String(p.preisMonat),
-            priceCurrency: 'CHF',
-            priceSpecification: {
-                '@type': 'UnitPriceSpecification',
-                price: String(p.preisMonat),
+        // [28.12.2026] je Paket zwei Angebote: Monatsabo und Jahresabo (Jahresbetrag, im Voraus verrechnet)
+        itemListElement: PAKETE.flatMap((p) => {
+            if (p.preisMonat === null) return [];
+            const angebot = (name: string, preis: string, unitCode: 'MON' | 'ANN') => ({
+                '@type': 'Offer',
+                name,
+                description: p.merkmale.join(', '),
+                price: preis,
                 priceCurrency: 'CHF',
-                unitCode: 'MON',
-                valueAddedTaxIncluded: true, // [10.12.2026] Inhaber: alle Preise inkl. MwSt.
-            },
-            seller: { '@id': `${BASE_URL}/#organization` },
-        })),
+                priceSpecification: {
+                    '@type': 'UnitPriceSpecification',
+                    price: preis,
+                    priceCurrency: 'CHF',
+                    unitCode,
+                    valueAddedTaxIncluded: true, // [10.12.2026] Inhaber: alle Preise inkl. MwSt.
+                },
+                seller: { '@id': `${BASE_URL}/#organization` },
+            });
+            return [
+                angebot(`${PRODUKT} ${p.name}`, String(p.preisMonat), 'MON'),
+                angebot(`${PRODUKT} ${p.name}, Jahresabo`, jahresPreis(p.preisMonat).jahr.toFixed(2), 'ANN'),
+            ];
+        }),
     };
 }
 

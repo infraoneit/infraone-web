@@ -85,7 +85,7 @@ export function SeitenKopf({
                             </p>
                             {hinweis}
                             {kompakt && (
-                                <Link href={KI_BASIS + '#live-test'} data-onecall-start="" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#006454] px-4 text-sm font-semibold text-white hover:bg-[#004c43] dark:bg-[#cbf581] dark:text-[#102d35] focus-visible:ring-2 focus-visible:ring-primary">
+                                <Link href={KI_BASIS + '#live-test'} data-onecall-start="" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary">
                                     <PhoneCall size={16} aria-hidden="true" /> Gratis testen
                                 </Link>
                             )}
