@@ -4,19 +4,10 @@ import type { ReactNode } from 'react';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { generateBreadcrumbListSchema, generateWebPageSchema } from '@/lib/seo/schema';
 import { BASE_URL } from '@/lib/constants';
-import {
-    DS_ABSCHNITTE,
-    DS_DIENSTLEISTER,
-    DS_DIENSTLEISTER_SPALTEN,
-    DS_EINLEITUNG,
-    DS_META,
-    DS_STAND,
-    DS_TITEL,
-} from '@/lib/datenschutz';
+import { DS_ABSCHNITTE, DS_EINLEITUNG, DS_META, DS_STAND, DS_TITEL, type DsBlock } from '@/lib/datenschutz';
 
 /*
- * [31.10.2026] AUFTRAG-114: Datenschutzerklärung neu aufgebaut, Texte wortgleich aus dem Auftrag
- * (Quelle: src/lib/datenschutz.ts). Überschriften als h2 mit Ankern; #testanruf-ki-telefonassistent
+ * [31.10.2026] AUFTRAG-114: Datenschutzerklärung neu aufgebaut. Alle Texte stehen in src/lib/datenschutz.ts. Überschriften als h2 mit Ankern; #testanruf-ki-telefonassistent
  * verlinkt die Demo, #dienstleister der Satz «Welche das sind, steht in unserer Datenschutzerklärung»,
  * #formulare das Anfrageformular. Nur hier stehen die Namen der KI-Anbieter.
  */
@@ -56,15 +47,15 @@ function mitVerweisen(text: string): ReactNode[] {
     });
 }
 
-function DienstleisterTabelle() {
+function Tabelle({ titel, spalten, zeilen }: Extract<DsBlock, { art: 'tabelle' }>) {
     return (
-        // mobil horizontal scrollbar; per Tastatur erreichbar (scrollbarer Bereich)
-        <div className="my-6 overflow-x-auto rounded-xl border border-border" role="region" aria-label="Dienstleister (Auftragsbearbeiter)" tabIndex={0}>
-            <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
-                <caption className="sr-only">Dienstleister (Auftragsbearbeiter)</caption>
+        // mobil horizontal scrollbar; per Tastatur erreichbar (scrollbarer Bereich). Zwei Spalten passen auch aufs Handy.
+        <div className="my-6 overflow-x-auto rounded-xl border border-border" role="region" aria-label={titel} tabIndex={0}>
+            <table className={`w-full border-collapse text-left text-sm ${spalten.length > 2 ? 'min-w-[44rem]' : ''}`}>
+                <caption className="sr-only">{titel}</caption>
                 <thead className="bg-surface">
                     <tr>
-                        {DS_DIENSTLEISTER_SPALTEN.map((s) => (
+                        {spalten.map((s) => (
                             <th key={s} scope="col" className="px-4 py-3 font-semibold text-text-primary">
                                 {s}
                             </th>
@@ -72,19 +63,40 @@ function DienstleisterTabelle() {
                     </tr>
                 </thead>
                 <tbody>
-                    {DS_DIENSTLEISTER.map(([name, zweck, ort, hinweis]) => (
+                    {zeilen.map(([name, ...werte]) => (
                         <tr key={name} className="border-t border-border align-top">
                             <th scope="row" className="px-4 py-3 font-semibold text-text-primary">
                                 {name}
                             </th>
-                            <td className="px-4 py-3">{zweck}</td>
-                            <td className="px-4 py-3">{ort}</td>
-                            <td className="px-4 py-3">{hinweis}</td>
+                            {werte.map((wert, i) => (
+                                <td key={i} className="px-4 py-3">
+                                    {wert}
+                                </td>
+                            ))}
                         </tr>
                     ))}
                 </tbody>
             </table>
         </div>
+    );
+}
+
+function Block(b: DsBlock) {
+    if (b.art === 'tabelle') return <Tabelle {...b} />;
+    if (b.art === 'p') return <p>{mitVerweisen(b.text)}</p>;
+    if (b.art === 'liste') {
+        return (
+            <ul className="mb-4 list-disc space-y-2 pl-6 marker:text-primary">
+                {b.punkte.map((punkt) => (
+                    <li key={punkt}>{mitVerweisen(punkt)}</li>
+                ))}
+            </ul>
+        );
+    }
+    return (
+        <h3 id={b.id} className="text-lg font-semibold text-text-primary mt-6 mb-2 scroll-mt-28">
+            {b.text}
+        </h3>
     );
 }
 
@@ -121,17 +133,9 @@ export default function DatenschutzPage() {
                                     <h2 id={a.id} className="text-xl font-bold text-text-primary mt-10 mb-4 scroll-mt-28">
                                         {a.titel}
                                     </h2>
-                                    {a.bloecke.map((b, i) =>
-                                        b.art === 'tabelle' ? (
-                                            <DienstleisterTabelle key={i} />
-                                        ) : b.art === 'h3' ? (
-                                            <h3 key={i} className="text-lg font-semibold text-text-primary mt-6 mb-2">
-                                                {b.text}
-                                            </h3>
-                                        ) : (
-                                            <p key={i}>{mitVerweisen(b.text)}</p>
-                                        ),
-                                    )}
+                                    {a.bloecke.map((b, i) => (
+                                        <Block key={i} {...b} />
+                                    ))}
                                 </div>
                             ))}
 

@@ -130,15 +130,39 @@ pruefe('Schalter an: wennRegistrierung wählt «an»', rAn.wennRegistrierung('an
 pruefe('Schalter aus: nurMitRegistrierung leer', rAus.nurMitRegistrierung([1, 2]).length === 0);
 pruefe('Schalter an: nurMitRegistrierung vollständig (Kopie)', JSON.stringify(rAn.nurMitRegistrierung([1, 2])) === '[1,2]');
 
-// Datenschutzerklärung: Satz zur Registrierung nur mit Schalter (Datei bleibt ohne Imports)
+// Datenschutzerklärung (Datei bleibt ohne Imports). [01.01.2027] Das OneCall-Konto ist öffentlich und verweist hierher, darum steht
+// alles dazu in jeder Fassung. Am Schalter hängt nur, was die Website selbst tut: die Links zum Konto.
 const dsAus = await ladeMit('lib/datenschutz.ts', undefined, 'standard');
 const dsAn = await ladeMit('lib/datenschutz.ts', '1', 'an');
-pruefe('Datenschutz aus: kein Wort zur Registrierung oder zum Portal-Link', !/Registrierung|onecall\.infraone\.ch/.test(JSON.stringify(dsAus.DS_ABSCHNITTE)));
-const dsText = (ds) => JSON.stringify(ds.DS_ABSCHNITTE);
-pruefe('Datenschutz an: Konto-Links ohne Kontaktdaten, Konto, Termin und Cookie beschrieben', /nie Ihren Namen, Ihre Telefonnummer oder Inhalte aus dem Gespräch/.test(dsText(dsAn)) && /"OneCall-Konto"/.test(dsText(dsAn)) && /"Beratungstermin und Rückruf"/.test(dsText(dsAn)) && /«onecall_konto»/.test(dsText(dsAn)));
-// Mit Schalter kommen nur Absätze dazu; jeder Absatz der Fassung ohne Schalter steht unverändert auch in der anderen
-pruefe('Datenschutz: Schalter ergänzt nur, ändert nichts', dsAus.DS_ABSCHNITTE.every((a, i) => dsAn.DS_ABSCHNITTE[i].id === a.id && a.bloecke.every((b) => dsAn.DS_ABSCHNITTE[i].bloecke.some((x) => JSON.stringify(x) === JSON.stringify(b)))));
-pruefe('Datenschutz: Stand je Fassung', dsAus.DS_STAND === 'Stand: 31. Oktober 2026' && dsAn.DS_STAND === 'Stand: 28. Dezember 2026');
+const dsBloecke = (ds) => ds.DS_ABSCHNITTE.flatMap((a) => a.bloecke.map((b) => JSON.stringify(b)));
+const dsNurAn = dsBloecke(dsAn).filter((b) => !dsBloecke(dsAus).includes(b));
+pruefe('Datenschutz: Schalter ergänzt nur den Satz zu den Links', dsBloecke(dsAus).every((b) => dsBloecke(dsAn).includes(b)) && dsNurAn.length === 1 && /Die Links zum OneCall-Konto .* nie Ihren Namen, Ihre Telefonnummer oder Inhalte aus dem Gespräch/.test(dsNurAn[0]), dsNurAn.join(' | '));
+/** Lesbarer Text eines Abschnitts, mit `teil` nur ab dessen Zwischentitel bis zum nächsten */
+const dsLesen = (id, teil) => {
+    const { bloecke } = dsAus.DS_ABSCHNITTE.find((a) => a.id === id) ?? { bloecke: [] };
+    const von = teil ? bloecke.findIndex((b) => b.art === 'h3' && b.id === teil) : 0;
+    const bis = teil ? bloecke.findIndex((b, i) => i > von && b.art === 'h3') : -1;
+    return von < 0 ? '' : bloecke.slice(von, bis < 0 ? undefined : bis).map((b) => b.text ?? b.punkte?.join('\n') ?? b.zeilen.map((z) => z.join(': ')).join('\n')).join('\n');
+};
+const DS_FAKTEN = [
+    ['Zusammenfassung macht Google, OpenAI kommt im Dienst nicht vor', 'ki-telefonassistent', '', [/Hören, Sprechen und Zusammenfassen übernehmen Modelle von Google/, /nicht zum Training/, /bis zu 55 Tage/], /OpenAI/],
+    ['Keine Kopie der Notiz bei uns', 'ki-telefonassistent', 'gespraech', [/Von dieser E-Mail behalten wir keine Kopie/]],
+    ['Tonaufnahme durch Kunde und InfraOne, immer mit Ansage', 'ki-telefonassistent', 'tonaufnahme', [/Der Kunde schaltet sie in seinem Konto ein/, /InfraOne schaltet sie .*Qualität zu prüfen.*Störung/, /E-Mail/, /sagt der Assistent zu Beginn/, /nach 30 Tagen/, /letzten drei Ziffern/]],
+    ['Kalender: nur besetzte Zeiten, Limited Use', 'ki-telefonassistent', 'kalender', [/Microsoft oder Google/, /Titel, Orte und Namen .* rufen wir nicht ab/, /verschlüsselt/, /«Trennen»/, /Google API Services User Data Policy.*Limited Use/, /nicht, um KI-Modelle zu trainieren/]],
+    ['Termine: SMS, Link', 'ki-telefonassistent', 'termine', [/SMS über peoplefone/, /verschieben oder absagen/]],
+    ['Ausgehende Anrufe: Verantwortung, Werbung, Sperre', 'ki-telefonassistent', 'ausgehende-anrufe', [/dafür verantwortlich, dass er diese Personen anrufen darf/, /vorab informiert und ihre Zustimmung einholt/, /sofort gesperrt/, /Prüfwert/, /nie auf/]],
+    ['Pflichten des Kunden', 'ki-telefonassistent', 'pflichten', [/eigenen Datenschutzerklärung/, /Berufsgeheimnis/, /Gesundheitsdaten/]],
+    ['Konto: Server, Website einlesen, Zahlung, Löschen', 'ki-telefonassistent', 'onecall-konto', [/portal\.infraone\.ch/, /Infomaniak in der Schweiz/, /Website einlesen/, /Hilfe-Chat/, /TWINT oder Kreditkarte, wickelt der Zahlungsdienst Payrexx/, /auf Rechnung, fragen wir keine Kartendaten ab/, /selbst löschen, solange kein Abo läuft/]],
+    ['Beratung: Kalender und Teams', 'ki-telefonassistent', 'beratung', [/Microsoft 365/, /Microsoft Teams/]],
+    ['Fristen', 'aufbewahrung', '', [/30, 90 oder 180 Tage oder ein Jahr/, /ohne eigene Wahl 90 Tage/, /Tonaufnahmen: 30 Tage/, /zwölf Monate/, /Hilfe-Chat: 30 Tage/, /180 Tage nach dem Termin/, /zehn Jahre/, /zwei Jahre/, /Sicherungen: 14 Tage/, /Zugriffsprotokolle.*: 14 Tage/, /sieben Tage/]],
+    ['Cookies des Kontos', 'cookies', '', [/«onecall_konto»/, /«onecall_warten»/]],
+];
+for (const [titel, id, teil, muster, nie] of DS_FAKTEN) {
+    const text = dsLesen(id, teil);
+    pruefe(`Datenschutz: ${titel}`, muster.every((m) => m.test(text)) && !nie?.test(text), muster.filter((m) => !m.test(text)).join(' ') || (text ? 'zu viel' : 'fehlt'));
+}
+pruefe('Datenschutz: Stand in jeder Fassung', dsAus.DS_STAND === 'Stand: 1. Januar 2027' && dsAn.DS_STAND === dsAus.DS_STAND);
+pruefe('Datenschutz: jeder Verweis «Ziffer N» führt zu einem Abschnitt', [...JSON.stringify(dsAn.DS_ABSCHNITTE).matchAll(/Ziffer (\d+)/g)].every(([, n]) => dsAn.DS_ABSCHNITTE.some((a) => a.titel.startsWith(`${n}. `))));
 
 // Der Schalter wird nur an den vorgesehenen Stellen gelesen, immer als exakter statischer Ausdruck (Next ersetzt ihn beim Bauen)
 const SCHALTER_AUSDRUCK = "process.env.NEXT_PUBLIC_ONECALL_REGISTRATION === '1'";

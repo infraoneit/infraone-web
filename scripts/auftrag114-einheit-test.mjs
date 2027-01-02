@@ -149,8 +149,14 @@ for (const zeile of teil3.split('\n')) {
 }
 const sollStand = sollAbschnitte.length ? (sollAbschnitte[sollAbschnitte.length - 1].strom.find((s) => s.startsWith('Stand:')) ?? '') : '';
 if (sollStand) sollAbschnitte[sollAbschnitte.length - 1].strom = sollAbschnitte[sollAbschnitte.length - 1].strom.filter((s) => s !== sollStand);
+// [29.12.2026] Nachträge tragen `nachtrag` und gehören nicht zum Auftragstext
+// [01.01.2027] Auftrag des Inhabers: Ziffer 6 neu gefasst (Aufzeichnung, Kalender, Pflichten des Kunden), Ziffer 8 «Aufbewahrung» neu.
+// Was dort stehen muss, prüft onecall-ui-test.mjs. Die Ziffern danach zählen eins weiter.
+const NEU_GEFASST = ['ki-telefonassistent'];
+const nummer = (titel) => titel.replace(/^(\d+)/, (n) => String(Number(n) >= 8 ? Number(n) + 1 : Number(n)));
 const istStrom = (a) =>
     a.bloecke
+        .filter((b) => !b.nachtrag)
         .map((b) =>
             b.art === 'h3'
                 ? `[h3] ${b.text}`
@@ -161,16 +167,65 @@ const istStrom = (a) =>
         .join(' ');
 pruefe('P3: Auftrag Abschnitt 3 gelesen (11 Abschnitte, H1, Einleitung, Stand)', sollAbschnitte.length === 11 && !!sollH1 && !!sollEinleitung && !!sollStand, `${sollAbschnitte.length} Abschnitte`);
 pruefe('P3: H1 wortgleich', ds.DS_TITEL === sollH1, ds.DS_TITEL);
-pruefe('P3: Einleitung wortgleich', norm(ds.DS_EINLEITUNG) === norm(sollEinleitung));
-pruefe('P3: «Stand: 31. Oktober 2026» wortgleich', ds.DS_STAND === sollStand, ds.DS_STAND);
-pruefe('P3: Reihenfolge, Titel und Anker (id) der 11 Abschnitte exakt', JSON.stringify(ds.DS_ABSCHNITTE.map((a) => [a.titel, a.id])) === JSON.stringify(sollAbschnitte.map((a) => [a.titel, a.id])), ds.DS_ABSCHNITTE.map((a) => a.id).join(','));
-for (const soll of sollAbschnitte) {
+// Bewusst geänderte Sätze seit AUFTRAG-114: [Abschnitt, alter Satz aus dem Auftrag, Satz heute]. Der Vergleich bleibt
+// wortgleich; jeder alte Satz muss im Auftrag genau einmal stehen, sonst schlägt die Prüfung fehl.
+const GEAENDERT = [
+    // [30.12.2026] keine Gedankenstriche
+    ['einleitung', 'was mit Ihren Daten passiert – auf dieser Website', 'was mit Ihren Daten passiert: auf dieser Website'],
+    // Dezember 2026 (Commit 96782c0): Turnstile vor dem Testanruf, Produktkataloge, kein Abgleich mit dem Handelsregister mehr
+    [
+        'testanruf-ki-telefonassistent',
+        'Danach rufen unsere Systeme die öffentlich erreichbaren Seiten der Website ab (Startseite, Impressum) und gleichen den Firmennamen mit dem Zentralen Firmenindex des Bundes (Zefix) ab. Der Testanruf steht nur für im Handelsregister eingetragene Firmen offen und richtet sich an deren Inhaber oder Mitarbeitende.',
+        'Vor der Prüfung und vor dem Anruf prüft Cloudflare Turnstile Ihren Browser anhand von IP-Adresse und Browsermerkmalen. Danach rufen unsere Systeme die öffentlich erreichbaren Seiten der Website ab, darunter verlinkte Unterseiten und unterstützte statische Produktkataloge.',
+    ],
+    [
+        'testanruf-ki-telefonassistent',
+        'Aus den öffentlichen Texten der Website erstellt ein Textmodell von OpenAI ein Kurzprofil: Firmenname, Leistungen, Öffnungszeiten, Kontaktangaben, Logo und Farben.',
+        'Aus den öffentlichen Texten der Website erstellen unsere Systeme nach festen Regeln ein Kurzprofil: Firmenname, Leistungen, Öffnungszeiten, Kontaktangaben, Logo und Farben. Bei Bedarf ergänzt ein Textmodell von OpenAI das Profil.',
+    ],
+    ['testanruf-ki-telefonassistent', 'höchstens zwei Stunden, die Handelsregister-Bestätigung höchstens dreissig Minuten, dann werden sie gelöscht.', 'höchstens zwei Stunden, dann wird es gelöscht.'],
+    // [30.12.2026] «Wortlaut» statt «Transkript», «nach jedem Gespräch» statt «nach jedem Anruf»
+    ['testanruf-ki-telefonassistent', 'eine Zusammenfassung und das Transkript.', 'eine Zusammenfassung und den Wortlaut.'],
+    ['ki-telefonassistent', 'Der Kunde erhält nach jedem Anruf eine Notiz per E-Mail mit Name, Firma, Anliegen, Rückrufnummer, Zusammenfassung und Transkript.', 'Der Kunde erhält nach jedem Gespräch eine Notiz per E-Mail mit Name, Firma, Anliegen, Rückrufnummer, Zusammenfassung und Wortlaut.'],
+    ['dienstleister', 'Inhaltsfilter-DNS beim Testanruf |', 'Inhaltsfilter-DNS und Browserprüfung (Turnstile) beim Testanruf |'],
+    ['dienstleister', 'beim Filter nur der Hostname [zeile] Zefix, Bundesamt für Justiz | Abgleich des Firmennamens beim Testanruf | Schweiz | öffentliches Register', 'beim Filter nur der Hostname; bei Turnstile IP-Adresse und Browsermerkmale'],
+    ['cookies', 'Ihre Wahl zwischen heller und dunkler Darstellung', 'Zusätzlich setzt OneCall das notwendige Cookie «onecall_scan_bind» (Laufzeit 2 Stunden); es verbindet die Website-Prüfung mit Ihrem Browser. Ihre Wahl zwischen heller und dunkler Darstellung'],
+    // [01.01.2027] Zusammenfassungen macht Google, OpenAI nur noch das Website-Profil; neue Ziffer 8; Aufzeichnung auch durch InfraOne
+    ['testanruf-ki-telefonassistent', 'Die Zusammenfassung des Gesprächs erstellt ein Textmodell von OpenAI.', 'Auch die Zusammenfassung des Gesprächs erstellt ein Modell von Google.'],
+    ['testanruf-ki-telefonassistent', '(siehe Ziffer 8)', '(siehe Ziffer 9)'],
+    [
+        'dienstleister',
+        'Sprachmodell Gemini: Hören und Sprechen im Gespräch | USA und EU | bezahlte Stufe, kein Training mit Ihren Daten, Standardvertragsklauseln',
+        'Modelle der Reihe Gemini: Hören, Sprechen und Zusammenfassen im Gespräch; Einlesen der Website und Hilfe-Chat im OneCall-Konto | USA, EU und weitere Länder mit Rechenzentren von Google | bezahlte Stufe, kein Training mit Ihren Daten, Standardvertragsklauseln; Aufbewahrung bis zu 55 Tage, um Missbrauch zu erkennen',
+    ],
+    ['dienstleister', 'Textmodell: Website-Profil und Gesprächszusammenfassung', 'Textmodell: Website-Profil beim Testanruf'],
+    ['dienstleister', 'E-Mail-Postfächer und Kalender (Microsoft 365)', 'E-Mail-Postfächer, Kalender und Videogespräche (Microsoft 365, Teams)'],
+    ['dienstleister', 'USA und EU | beim Filter nur der Hostname; bei Turnstile IP-Adresse und Browsermerkmale', 'USA und EU | beim Filter nur der Hostname; bei Turnstile IP-Adresse und Browsermerkmale [zeile] Payrexx AG, Thun | Zahlungen mit TWINT und Kreditkarte im OneCall-Konto | Anbieter mit Sitz in der Schweiz | Kartendaten geben Sie direkt bei Payrexx ein'],
+    ['datensicherheit', 'Gespräche werden nicht als Tonaufnahme gespeichert.', 'Tonaufnahmen gibt es nur mit Ansage zu Beginn des Gesprächs (Ziffer 6).'],
+    // [30.12.2026] keine Gedankenstriche
+    ['meta', 'beim KI-Telefonassistenten passiert – Hosting', 'beim KI-Telefonassistenten passiert. Hosting'],
+];
+const nichtGefunden = [];
+const sollHeute = (id, text) => {
+    let s = norm(text);
+    for (const [wo, alt, neu] of GEAENDERT) {
+        if (wo !== id) continue;
+        if (s.split(norm(alt)).length !== 2) nichtGefunden.push(`${id}: ${alt.slice(0, 60)}`);
+        s = s.replace(norm(alt), () => norm(neu));
+    }
+    return s;
+};
+pruefe('P3: Einleitung wortgleich (mit dokumentierter Änderung)', norm(ds.DS_EINLEITUNG) === sollHeute('einleitung', sollEinleitung), ds.DS_EINLEITUNG);
+pruefe('P3: Stand nachgeführt («Stand: 1. Januar 2027», Auftrag: 31. Oktober 2026)', ds.DS_STAND === 'Stand: 1. Januar 2027' && sollStand === 'Stand: 31. Oktober 2026', ds.DS_STAND);
+pruefe('P3: Reihenfolge, Titel und Anker (id) der 11 Abschnitte exakt, dazu Ziffer 8', JSON.stringify(ds.DS_ABSCHNITTE.filter((a) => !a.nachtrag).map((a) => [a.titel, a.id])) === JSON.stringify(sollAbschnitte.map((a) => [nummer(a.titel), a.id])) && ds.DS_ABSCHNITTE.filter((a) => a.nachtrag).map((a) => a.titel).join() === '8. Wie lange wir Daten aufbewahren', ds.DS_ABSCHNITTE.map((a) => a.id).join(','));
+for (const soll of sollAbschnitte.filter((a) => !NEU_GEFASST.includes(a.id))) {
     const ist = ds.DS_ABSCHNITTE.find((a) => a.id === soll.id);
-    const gleich = !!ist && norm(istStrom(ist)) === norm(soll.strom.join(' '));
+    const sollText = sollHeute(soll.id, soll.strom.join(' '));
+    const gleich = !!ist && norm(istStrom(ist)) === sollText;
     let detail = '';
     if (!gleich && ist) {
         const a = norm(istStrom(ist));
-        const b = norm(soll.strom.join(' '));
+        const b = sollText;
         let i = 0;
         while (i < a.length && a[i] === b[i]) i++;
         detail = `ab Zeichen ${i}: ist «${a.slice(i, i + 60)}» / soll «${b.slice(i, i + 60)}»`;
@@ -178,8 +233,11 @@ for (const soll of sollAbschnitte) {
     pruefe(`P3: Text wortgleich — ${soll.titel}`, gleich, detail);
 }
 pruefe('P3: Anker #testanruf-ki-telefonassistent bleibt (Demo verlinkt ihn)', ds.DS_ABSCHNITTE.some((a) => a.id === 'testanruf-ki-telefonassistent') && lies('src/components/tools/KiDemo.tsx').includes('/datenschutz#testanruf-ki-telefonassistent'));
-pruefe('P3: Dienstleister-Tabelle 8 Zeilen × 4 Spalten', ds.DS_DIENSTLEISTER.length === 8 && ds.DS_DIENSTLEISTER.every((r) => r.length === 4));
-pruefe('P3: Metadaten wortgleich (title, description)', ds.DS_META.titel === 'Datenschutzerklärung | InfraOne IT Solutions' && AUFTRAG_NORM.includes(norm(`description «${ds.DS_META.beschreibung}»`)), ds.DS_META.beschreibung);
+// Zefix entfällt seit Dezember 2026, Payrexx ist dazugekommen
+pruefe('P3: Dienstleister-Tabelle 8 Zeilen × 4 Spalten', ds.DS_DIENSTLEISTER.length === 8 && ds.DS_DIENSTLEISTER.every((r) => r.length === 4), ds.DS_DIENSTLEISTER.map((r) => r[0]).join(' | '));
+const metaAuftrag = /description «([^»]+)»/.exec(AUFTRAG_NORM)?.[1] ?? '';
+pruefe('P3: Metadaten wortgleich (title, description; mit dokumentierter Änderung)', ds.DS_META.titel === 'Datenschutzerklärung | InfraOne IT Solutions' && sollHeute('meta', metaAuftrag) === norm(ds.DS_META.beschreibung), ds.DS_META.beschreibung);
+pruefe('P3: jede dokumentierte Änderung ersetzt genau einen Satz aus dem Auftrag', nichtGefunden.length === 0, nichtGefunden.join(' | '));
 const dsSeite = lies('src/app/(website)/datenschutz/page.tsx');
 pruefe('P3: Seite nutzt title.absolute (ohne Vorlage «| InfraOne»), Tabelle als <table> in overflow-x-auto', /title: \{ absolute: DS_META\.titel \}/.test(dsSeite) && /overflow-x-auto[\s\S]*<table/.test(dsSeite) && /max-w-3xl mx-auto/.test(dsSeite) && /prose/.test(dsSeite));
 

@@ -166,9 +166,11 @@ pruefe('Demo: Mikrofon wird vor dem Schein und nur aus dem Klick angefragt', dem
 const FREMD = /#(?:cbf581|006454|004c43|00503f|00453e|102d35|188571|d3e2de|eef7f4|dfece8|c9d8d4|c4ddd9|f3f6f5|46605f|37585b|4b6268|56706e|446362|3d5a61|38535a|375853|6b8288|bff9c8|9af4ac|a1c8ab|e2f3e5|c3efd0|4d6654|45614f|185f40|146733|143c28|0e3528)/i;
 const dateien = readdirSync(path.join(ROOT, 'src'), { recursive: true, withFileTypes: true }).filter((d) => d.isFile() && /\.(?:tsx?|css)$/.test(d.name)).map((d) => path.join(d.parentPath, d.name));
 const mitHost = dateien.filter((d) => /onecall\.infraone\.ch/.test(readFileSync(d, 'utf8'))).map((d) => path.basename(d)).sort();
-pruefe('Host: nur in der Konstante und im Text der Datenschutzerklärung', gleich(mitHost, ['datenschutz.ts', 'onecall-adressen.ts']), mitHost.join(','));
+// [02.01.2027] Die Datenschutzerklärung nennt schon portal.infraone.ch, wo das Konto öffentlich läuft. Die Konstante steckt hinter dem
+// ausgeschalteten Schalter und zieht mit der neuen Website nach.
+pruefe('Host: nur in der Konstante', gleich(mitHost, ['onecall-adressen.ts']), mitHost.join(','));
 const subdomains = new Set([conf, ...dateien.map((d) => readFileSync(d, 'utf8'))].flatMap((t) => t.match(/\b[a-z0-9-]+\.infraone\.ch/g) ?? []));
-pruefe('Host: keine weiteren Subdomains im Code', gleich([...subdomains].sort(), ['onecall.infraone.ch', 'www.infraone.ch']), [...subdomains].join(', '));
+pruefe('Host: keine weiteren Subdomains im Code', gleich([...subdomains].sort(), ['onecall.infraone.ch', 'portal.infraone.ch', 'www.infraone.ch']), [...subdomains].join(', '));
 const fremd = dateien.filter((d) => FREMD.test(readFileSync(d, 'utf8')));
 pruefe('Farben: keine fremden Töne in src', dateien.length > 100 && fremd.length === 0, fremd.join(', '));
 const dunkel = dateien.filter((d) => /hover:bg-\[#1a6a2e\]|bg-\[#1f7a35\][^'"`]*hover:/.test(readFileSync(d, 'utf8')));

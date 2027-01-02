@@ -401,7 +401,7 @@ try {
                     h2: [...main.querySelectorAll('h2')].map((h) => [h.id, h.textContent.trim()]),
                     h3: [...main.querySelectorAll('h3')].map((h) => h.textContent.trim()),
                     text: main.innerText,
-                    tabelle: wrap ? { klasse: wrap.className, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, overflowX: getComputedStyle(wrap).overflowX, zeilen: main.querySelectorAll('table tbody tr').length, kopf: [...main.querySelectorAll('table thead th')].map((t) => t.textContent.trim()) } : null,
+                    tabelle: wrap ? { klasse: wrap.className, scrollW: wrap.scrollWidth, clientW: wrap.clientWidth, overflowX: getComputedStyle(wrap).overflowX, zeilen: wrap.querySelectorAll('tbody tr').length, kopf: [...wrap.querySelectorAll('thead th')].map((t) => t.textContent.trim()) } : null,
                     seiteBreite: document.documentElement.scrollWidth,
                     fenster: window.innerWidth,
                 };
@@ -409,12 +409,12 @@ try {
             if (name === '1280') {
                 check('P3 /datenschutz: <title> «Datenschutzerklärung | InfraOne IT Solutions»', s.titel === ds.DS_META.titel, s.titel);
                 check('P3 /datenschutz: Meta-Description wortgleich', s.beschreibung === ds.DS_META.beschreibung, s.beschreibung);
-                check('P3 /datenschutz: H1 und 11 h2 mit den Ankern aus dem Auftrag', s.h1 === ds.DS_TITEL && JSON.stringify(s.h2) === JSON.stringify(ds.DS_ABSCHNITTE.map((a) => [a.id, a.titel])), s.h2.map((x) => x[0]).join(','));
+                check('P3 /datenschutz: H1 und alle h2 mit ihren Ankern', s.h1 === ds.DS_TITEL && JSON.stringify(s.h2) === JSON.stringify(ds.DS_ABSCHNITTE.map((a) => [a.id, a.titel])), s.h2.map((x) => x[0]).join(','));
                 const sollH3 = ds.DS_ABSCHNITTE.flatMap((a) => a.bloecke.filter((b) => b.art === 'h3').map((b) => b.text));
-                check('P3 /datenschutz: fünf h3 im Abschnitt Testanruf', JSON.stringify(s.h3) === JSON.stringify(sollH3), s.h3.join(', '));
-                const texte = [ds.DS_EINLEITUNG, ...ds.DS_ABSCHNITTE.flatMap((a) => a.bloecke.filter((b) => b.art === 'p').map((b) => b.text)), ds.DS_STAND];
+                check('P3 /datenschutz: alle Zwischentitel', JSON.stringify(s.h3) === JSON.stringify(sollH3), s.h3.join(', '));
+                const texte = [ds.DS_EINLEITUNG, ...ds.DS_ABSCHNITTE.flatMap((a) => a.bloecke.flatMap((b) => (b.art === 'p' ? [b.text] : b.art === 'liste' ? b.punkte : b.art === 'tabelle' ? b.zeilen.flat() : []))), ds.DS_STAND];
                 const fehlend = texte.filter((t) => !norm(s.text).includes(norm(t)));
-                check(`P3 /datenschutz: alle ${texte.length} Absätze sichtbar und wortgleich`, fehlend.length === 0, fehlend.map((t) => t.slice(0, 60)).join(' | '));
+                check(`P3 /datenschutz: alle ${texte.length} Absätze, Listenpunkte und Zellen sichtbar und wortgleich`, fehlend.length === 0, fehlend.map((t) => t.slice(0, 60)).join(' | '));
                 const zellen = ds.DS_DIENSTLEISTER.flat();
                 check('P3 /datenschutz: Tabelle «Dienstleister» als <table>, 4 Spalten, 8 Zeilen, alle Zellen', s.tabelle && JSON.stringify(s.tabelle.kopf) === JSON.stringify([...ds.DS_DIENSTLEISTER_SPALTEN]) && s.tabelle.zeilen === 8 && zellen.every((z) => norm(s.text).includes(norm(z))), JSON.stringify(s.tabelle?.kopf));
                 check('P3 /datenschutz: Namen der KI-Anbieter stehen hier (Gemini, OpenAI)', /Gemini/.test(s.text) && /OpenAI/.test(s.text));
